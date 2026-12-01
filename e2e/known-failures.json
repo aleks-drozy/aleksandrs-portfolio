@@ -1,0 +1,41 @@
+{
+  "about": "Failures that exist on master at c2d2176, measured on 2026-12-01. The list may only shrink: a failure not listed here fails the run, and an entry that no longer fails fails the run until it is deleted. Scopes and rules are in e2e/helpers/known-failures.ts. The list is empty by the end of WP-11a.",
+  "axe": [
+    {
+      "rule": "heading-order",
+      "nodes": 4,
+      "routes": ["/"],
+      "note": "Heading levels skip from h2 to h4 and h5 on the homepage."
+    },
+    {
+      "rule": "scrollable-region-focusable",
+      "nodes": 1,
+      "routes": ["/"],
+      "viewports": ["375x812"],
+      "modes": ["reduced-motion", "no-webgl"],
+      "note": "The static Fig. 02b figure has a sideways scrolling region (.overflow-x-auto) that keyboard users cannot reach."
+    },
+    {
+      "rule": "landmark-one-main",
+      "nodes": 1,
+      "routes": ["/this-page-does-not-exist"],
+      "note": "The default not-found page has no main landmark."
+    },
+    {
+      "rule": "region",
+      "nodes": 2,
+      "routes": ["/this-page-does-not-exist"],
+      "note": "The default not-found page has content outside any landmark."
+    }
+  ],
+  "scrollWidth": [
+    {
+      "scrollWidth": 382,
+      "routes": ["/"],
+      "viewports": ["320x256", "360x640", "375x812"],
+      "note": "The contact email link is 358 px wide and ends at 382."
+    }
+  ],
+  "console": [],
+  "checks": []
+}
