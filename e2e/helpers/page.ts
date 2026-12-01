@@ -1,0 +1,122 @@
+import { expect, type Download, type Page } from '@playwright/test'
+
+// Disclosure buttons (Fig. 02a, Fig. 02b) carry aria-controls; the menu button does not.
+const CLOSED_DISCLOSURE = 'main button[aria-expanded="false"][aria-controls]'
+
+// Opens every closed disclosure in main and waits until each panel shows what
+// this mode should show: a WebGL canvas, or the static SVG figure.
+// Returns how many panels were opened (0 on routes without figures).
+export async function openFigurePanels(page: Page, kind: 'webgl' | 'fallback'): Promise<number> {
+  const panelIds: string[] = []
+  const closed = page.locator(CLOSED_DISCLOSURE)
+  while ((await closed.count()) > 0) {
+    const button = closed.first()
+    const id = await button.getAttribute('aria-controls')
+    await button.click()
+    await expect(page.locator(`button[aria-controls="${id}"]`)).toHaveAttribute('aria-expanded', 'true')
+    panelIds.push(id!)
+  }
+  for (const id of panelIds) {
+    const panel = page.locator(`[id="${id}"]`)
+    if (kind === 'webgl') {
+      await expect(panel.locator('canvas'), `panel ${id} should render its WebGL scene`).toHaveCount(1, { timeout: 20_000 })
+    } else {
+      await expect(panel.locator('svg[role="img"]').first(), `panel ${id} should show its static figure`).toBeVisible()
+      await expect(panel.locator('canvas')).toHaveCount(0)
+    }
+  }
+  await page.waitForLoadState('networkidle')
+  return panelIds.length
+}
+
+// Scrolls through the whole page so scroll-triggered blocks reveal themselves,
+// returns to the top, and waits for finite animations and transitions to end.
+export async function revealAll(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    // 'instant' overrides any CSS smooth scrolling, so each jump lands at once.
+    const jump = (top: number) => window.scrollTo({ top, behavior: 'instant' })
+    const step = Math.max(200, Math.floor(window.innerHeight * 0.6))
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+      jump(y)
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 30)))
+    }
+    jump(document.documentElement.scrollHeight)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    jump(0)
+  })
+  await settleAnimations(page)
+}
+
+// Waits until no finite animation or transition is running, and stays quiet
+// for three checks in a row, so a transition that starts late is caught too.
+export async function settleAnimations(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const pause = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)))
+    let quiet = 0
+    for (let i = 0; i < 200 && quiet < 3; i++) {
+      const running = document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity)
+      if (running.length === 0) {
+        quiet++
+        await pause()
+      } else {
+        quiet = 0
+        await Promise.all(running.map((a) => a.finished.catch(() => undefined)))
+      }
+    }
+  })
+}
+
+export async function documentSize(page: Page) {
+  return page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+    scrollHeight: document.documentElement.scrollHeight,
+  }))
+}
+
+export type PageProblem = {
+  kind: 'console-error' | 'console-warning' | 'page-error' | 'request-failed' | 'bad-status'
+  text: string
+  url?: string
+  resourceType?: string
+}
+
+// Collects console errors and warnings, uncaught page errors, failed requests
+// and error responses from the moment it is called.
+export function watchPage(page: Page): PageProblem[] {
+  const problems: PageProblem[] = []
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') problems.push({ kind: 'console-error', text: msg.text(), url: msg.location().url })
+    if (msg.type() === 'warning') problems.push({ kind: 'console-warning', text: msg.text(), url: msg.location().url })
+  })
+  page.on('pageerror', (error) => problems.push({ kind: 'page-error', text: error.message }))
+  page.on('requestfailed', (request) =>
+    problems.push({
+      kind: 'request-failed',
+      text: `${request.failure()?.errorText ?? 'failed'} ${request.url()}`,
+      url: request.url(),
+      resourceType: request.resourceType(),
+    }),
+  )
+  page.on('response', (response) => {
+    if (response.status() >= 400) problems.push({ kind: 'bad-status', text: `${response.status()} ${response.url()}`, url: response.url() })
+  })
+  return problems
+}
+
+// Resolves with the first download started by the page or by any page it opens
+// (a CV link with target="_blank" downloads in the new tab).
+export function waitForAnyDownload(page: Page, timeout = 15_000): Promise<Download> {
+  const context = page.context()
+  return new Promise<Download>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`no download within ${timeout} ms`)), timeout)
+    const done = (download: Download) => {
+      clearTimeout(timer)
+      resolve(download)
+    }
+    page.once('download', done)
+    context.on('page', (opened) => opened.once('download', done))
+  })
+}

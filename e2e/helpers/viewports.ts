@@ -1,0 +1,22 @@
+// The viewport sets from section 5.1 of the refresh plan, in CSS px.
+// playwright.config.ts turns every entry into a project named `<set>-<width>x<height>`.
+
+export type Viewport = { width: number; height: number }
+
+const vp = (width: number, height: number): Viewport => ({ width, height })
+
+export const VIEWPORT_SETS = {
+  // Every browser spec, the axe scan, the visual review.
+  core: [vp(375, 812), vp(768, 1024), vp(1024, 700), vp(1440, 900)],
+  // Sideways scroll, the menu, the header. 320 x 256 stands for 400% zoom on a
+  // 1280 x 1024 screen; 667 x 375 is a phone held sideways.
+  reflow: [vp(320, 256), vp(360, 640), vp(375, 812), vp(667, 375), vp(768, 1024), vp(1024, 700)],
+  // The first screen rules in section 3 (fold.spec.ts arrives with WP-10).
+  fold: [vp(375, 667), vp(375, 812), vp(1024, 700), vp(1366, 650), vp(1366, 768), vp(1536, 730), vp(1440, 900)],
+} as const
+
+export type ViewportSet = keyof typeof VIEWPORT_SETS
+
+export function viewportName({ width, height }: Viewport): string {
+  return `${width}x${height}`
+}
