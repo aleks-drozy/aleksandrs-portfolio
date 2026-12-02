@@ -4,6 +4,8 @@ import { ProjectLinks } from '@/components/ProjectLinks'
 import { MAIN_ID } from '@/components/SkipLink'
 import { site } from '@/lib/data'
 import { archiveIntro, archiveList } from '@/lib/exhibit-gate'
+import { archiveMetadata } from '@/lib/metadata'
+import { SITE_HOST } from '@/lib/site-url'
 
 // /archive (plan sections 3 and 4.5): every project outside Selected work as a
 // ledger row: its name, its status in words, one line, and the Case study,
@@ -12,12 +14,8 @@ import { archiveIntro, archiveList } from '@/lib/exhibit-gate'
 
 const CONTAINER = 'mx-auto w-full max-w-[1180px] px-6 sm:px-8'
 
-export const metadata: Metadata = {
-  title: 'Archive | Aleksandrs Drozdovs',
-  description:
-    'Projects outside Selected work, each with its status in words, one line, and links to its case study, source and live page where they exist.',
-  alternates: { canonical: '/archive' },
-}
+// Title, description, canonical and link preview fields (WP-13).
+export const metadata: Metadata = archiveMetadata()
 
 export default function ArchivePage() {
   const archive = archiveList()
@@ -79,7 +77,7 @@ export default function ArchivePage() {
         <div className={`${CONTAINER} flex flex-col items-center justify-between gap-3 py-9 font-mono text-[11px] tracking-[0.04em] text-ink-3 sm:flex-row`}>
           <span>© 2026 Aleksandrs Drozdovs</span>
           <Link href="/" className="hover:text-cobalt">
-            aleksandrs-portfolio.vercel.app
+            {SITE_HOST}
           </Link>
         </div>
       </footer>

@@ -34,6 +34,16 @@ import {
   selectedWorkTitle,
 } from './exhibit-gate'
 import { FYP_RESULTS } from './fyp-data'
+import {
+  ARCHIVE_DESCRIPTION,
+  ARCHIVE_TITLE,
+  caseDescription,
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  NOT_FOUND_DESCRIPTION,
+  NOT_FOUND_TITLE,
+  titleFor,
+} from './metadata'
 
 // H-04 reads the site's copy through this file: the text each place on the
 // site shows, and the number tokens in it. src/content/claims-ledger.ts must
@@ -144,6 +154,13 @@ export function dataModuleText(): PlacedText[] {
   const r = FYP_RESULTS.inSample
   add('fig:01', r.netPnl, r.winRate, r.profitFactor)
   add('fig:01', heroFigure.caption, ...heroFigure.rows.flatMap((row) => [row.label, row.value, row.link?.text]))
+
+  // What a search result or a shared link shows (WP-13): each route's title
+  // and description, and (from the link preview step on) the words on its image.
+  add('meta:home', HOME_TITLE, HOME_DESCRIPTION)
+  add('meta:archive', ARCHIVE_TITLE, ARCHIVE_DESCRIPTION)
+  add('meta:not-found', NOT_FOUND_TITLE, NOT_FOUND_DESCRIPTION)
+  for (const cs of caseStudies) add(`meta:case:${cs.slug}`, titleFor(cs.title), caseDescription(cs.slug))
 
   return out
 }

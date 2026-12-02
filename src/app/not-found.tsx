@@ -1,9 +1,13 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { MAIN_ID } from '@/components/SkipLink'
+import { notFoundMetadata } from '@/lib/metadata'
 
-// Any address the site does not have. It answers 404 (Next.js sets the
-// status) and carries main#main, so the skip link from the root layout has a
-// target here too (A-02). Its title, noindex and styling details are WP-13.
+// Any address the site does not have (S-06). It answers 404 and Next.js marks
+// it noindex (both set by Next.js for a not-found page), and it carries
+// main#main, so the skip link from the root layout has a target here too (A-02).
+export const metadata: Metadata = notFoundMetadata()
+
 export default function NotFound() {
   return (
     <main id={MAIN_ID} tabIndex={-1} className="mx-auto w-full max-w-[820px] px-6 py-24 sm:px-8 md:py-32">

@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteNav } from '@/components/SiteNav'
 import { Hero } from '@/components/Hero'
@@ -23,6 +24,7 @@ import {
   character,
 } from '@/lib/data'
 import { getCaseStudy } from '@/lib/case-studies'
+import { homeMetadata, jsonLdScript, profilePageJsonLd } from '@/lib/metadata'
 import {
   archiveList,
   archiveTitle,
@@ -46,23 +48,14 @@ const [emailUser, emailDomain] = site.email.split('@')
 const work = selectedWork()
 const archive = archiveList()
 
-const personLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  jobTitle: 'Software Engineer',
-  email: `mailto:${site.email}`,
-  url: 'https://aleksandrs-portfolio.vercel.app',
-  address: { '@type': 'PostalAddress', addressLocality: 'Dublin', addressCountry: 'IE' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Maynooth University' },
-  sameAs: [site.github, site.linkedin],
-  knowsAbout: ['Software Engineering', 'Full-stack development', 'AI agents', 'Quantitative trading', 'Next.js', 'TypeScript'],
-}
+// Title, description, canonical and link preview fields (WP-13).
+export const metadata: Metadata = homeMetadata()
 
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
+      {/* A ProfilePage about a Person: city only, no phone (S-05). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(profilePageJsonLd()) }} />
       <SiteNav />
 
       {/* The skip link's target (A-02). The header stays outside main. */}

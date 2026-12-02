@@ -8,6 +8,8 @@ import { EquityCurve } from '@/components/EquityCurve'
 import { ReadingRule } from '@/components/ReadingRule'
 import { MAIN_ID } from '@/components/SkipLink'
 import { site } from '@/lib/data'
+import { caseStudyMetadata } from '@/lib/metadata'
+import { SITE_HOST } from '@/lib/site-url'
 
 const CONTAINER = 'mx-auto w-full max-w-[820px] px-6 sm:px-8'
 
@@ -17,16 +19,11 @@ export function generateStaticParams() {
   return caseStudies.map((c) => ({ slug: c.slug }))
 }
 
+// Its own canonical address, title, description and link preview fields;
+// noindex for Speed-to-Lead (WP-13, src/lib/metadata.ts).
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const cs = getCaseStudy(slug)
-  if (!cs) return { title: 'Case study not found' }
-  const description = cs.summary ?? cs.sections[0]?.paragraphs?.[0] ?? cs.title
-  return {
-    title: `${cs.title} | Aleksandrs Drozdovs`,
-    description,
-    openGraph: { title: `${cs.title} | Aleksandrs Drozdovs`, description, type: 'article' },
-  }
+  return caseStudyMetadata(slug)
 }
 
 export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -162,7 +159,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         <div className="mx-auto flex w-full max-w-[1180px] flex-col items-center justify-between gap-3 px-6 py-9 font-mono text-[11px] tracking-[0.04em] text-ink-3 sm:flex-row sm:px-8">
           <span>© 2026 Aleksandrs Drozdovs</span>
           <Link href="/" className="hover:text-cobalt">
-            aleksandrs-portfolio.vercel.app
+            {SITE_HOST}
           </Link>
         </div>
       </footer>

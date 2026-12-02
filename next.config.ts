@@ -2,6 +2,7 @@ import type { NextConfig } from 'next'
 import { PHASE_PRODUCTION_BUILD } from 'next/constants'
 import { assertReleaseReady } from './src/content/claims-ledger'
 import { assertExhibitGate } from './src/lib/exhibit-gate'
+import { isIndexable } from './src/lib/site-url'
 
 export const nextConfig: NextConfig = {
   images: {
@@ -16,6 +17,10 @@ export const nextConfig: NextConfig = {
         source: '/cv.pdf',
         headers: [{ key: 'Content-Disposition', value: 'inline; filename="Aleksandrs-Drozdovs-CV.pdf"' }],
       },
+      // A preview or development deployment is never indexed (S-07): every
+      // response says so, the PDF and the images included, beside the
+      // noindex in each page and a robots.txt that allows nothing.
+      ...(isIndexable() ? [] : [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }]),
     ]
   },
 }

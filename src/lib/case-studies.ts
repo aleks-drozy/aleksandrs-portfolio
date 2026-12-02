@@ -392,7 +392,8 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'speed-to-lead',
     kicker: 'AI agent · product demo',
-    title: 'Speed-to-Lead AI Agent',
+    // Unlisted, noindex and out of the sitemap (plan section 4.6, src/lib/metadata.ts).
+    title: 'Speed-to-Lead (scripted demo)',
     year: '2026',
     howBuilt: { lead: 'B', ending: 'none' },
     stack: ['JavaScript', 'HTML/CSS', 'GitHub Pages'],

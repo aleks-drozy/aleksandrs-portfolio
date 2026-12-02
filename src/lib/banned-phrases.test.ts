@@ -97,7 +97,9 @@ describe('the site', () => {
     const places = new Set(shown.map((t) => t.place))
     expect([...places].filter((p) => p.startsWith('case:'))).toHaveLength(20)
     expect(places).toContain('home:experience:DLT Capital')
-    expect(places).toContain('file:src/app/layout.tsx')
+    // Titles, descriptions and link preview text (WP-13), which until then sat in src/app/layout.tsx.
+    expect(places).toContain('meta:home')
+    expect([...places].filter((p) => p.startsWith('meta:case:'))).toHaveLength(20)
   })
 
   it.each(RULES.map((r) => [r.phrase, r] as const))('never shows "%s"', (_phrase, rule) => {
