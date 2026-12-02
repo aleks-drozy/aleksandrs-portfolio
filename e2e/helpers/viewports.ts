@@ -32,6 +32,7 @@ export const SPEC_SETS = {
   'no-webgl': ['core'],
   'route-change': ['core'],
   'no-dashes': ['core'],
+  'text-size': ['core'],
   reflow: ['reflow', 'core'],
   'stat-values': ['reflow', 'core'],
   fold: ['fold'],

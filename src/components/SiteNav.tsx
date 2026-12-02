@@ -55,7 +55,7 @@ export function SiteNav() {
             <li key={l.id}>
               <a
                 href={`#${l.id}`}
-                className={`relative py-1 font-mono text-xs uppercase tracking-[0.05em] transition-colors after:absolute after:bottom-0 after:left-0 after:h-px after:bg-cobalt after:transition-all after:duration-300 hover:text-ink ${
+                className={`relative py-1 font-mono text-xs uppercase tracking-[0.08em] transition-colors after:absolute after:bottom-0 after:left-0 after:h-px after:bg-cobalt after:transition-all after:duration-300 hover:text-ink ${
                   active === l.id ? 'text-ink after:w-full' : 'text-ink-3 after:w-0'
                 }`}
               >
@@ -105,7 +105,7 @@ export function SiteNav() {
                 <a
                   href={`#${l.id}`}
                   onClick={() => setOpen(false)}
-                  className="block py-3 font-mono text-sm uppercase tracking-[0.05em] text-ink-2"
+                  className="block py-3 font-mono text-sm uppercase tracking-[0.08em] text-ink-2"
                 >
                   {l.label}
                 </a>
@@ -117,7 +117,7 @@ export function SiteNav() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
-                className="block py-3 font-mono text-sm uppercase tracking-[0.05em] text-cobalt"
+                className="block py-3 font-mono text-sm uppercase tracking-[0.08em] text-cobalt"
               >
                 Download CV ↗
               </a>

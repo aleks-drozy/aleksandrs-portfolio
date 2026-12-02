@@ -26,7 +26,7 @@ export function Disclosure({ label, hint, children }: DisclosureProps) {
       >
         <span>
           {label}
-          {hint && <span className="ml-3 text-[10px] uppercase tracking-[0.12em] text-ink-3">{hint}</span>}
+          {hint && <span className="ml-3 text-xs uppercase tracking-[0.08em] text-ink-3">{hint}</span>}
         </span>
         <span aria-hidden="true" className="shrink-0 text-ink-3">
           {open ? '− close' : '+ open'}

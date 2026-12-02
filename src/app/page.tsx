@@ -50,7 +50,7 @@ function SectionHeader({ eyebrow, title, index }: { eyebrow: string; title: stri
           {title}
         </h2>
       </div>
-      <span className="hidden shrink-0 font-mono text-xs tracking-[0.1em] text-ink-3 sm:block">{index}</span>
+      <span className="hidden shrink-0 font-mono text-xs tracking-[0.08em] text-ink-3 sm:block">{index}</span>
     </div>
   )
 }
@@ -77,7 +77,7 @@ export default function Home() {
                 />
                 <div className="leading-tight">
                   <div className="font-serif text-lg text-ink">{site.name}</div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">Dublin · Maynooth 2026</div>
+                  <div className="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">Dublin · Maynooth 2026</div>
                 </div>
               </div>
               <span className="eyebrow">
@@ -114,7 +114,7 @@ export default function Home() {
                     <dd data-stat-value className="whitespace-nowrap font-serif text-[1.9rem] leading-none tracking-[-0.01em] text-cobalt">
                       <MetricValue value={m.value} duration={1.2} />
                     </dd>
-                    <dt className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">
+                    <dt className="mt-2 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
                       <a href={m.href} className="border-b border-transparent transition-colors hover:border-cobalt hover:text-cobalt">
                         {m.label} ↓
                       </a>
@@ -159,7 +159,7 @@ export default function Home() {
                 >
                   <div className="pt-1 font-mono text-xs tracking-[0.06em] text-cobalt">
                     {ex.fig}
-                    <span className="mt-1.5 block text-[10px] uppercase tracking-[0.12em] text-ink-3">{ex.kicker}</span>
+                    <span className="mt-1.5 block text-xs uppercase tracking-[0.08em] text-ink-3">{ex.kicker}</span>
                   </div>
 
                   <div>
@@ -213,7 +213,7 @@ export default function Home() {
                           <div data-stat-value className="whitespace-nowrap font-serif text-[1.35rem] leading-none tracking-[-0.01em] text-ink">
                             <MetricValue value={s.value} duration={1.2} />
                           </div>
-                          <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{s.label}</div>
+                          <div className="mt-1 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{s.label}</div>
                         </div>
                       ))}
                     </div>
@@ -257,8 +257,8 @@ export default function Home() {
                 >
                   <div className="pt-0.5 font-mono text-xs tracking-[0.06em] text-cobalt">
                     {c.repo}
-                    <span className="mt-1.5 block text-[10px] uppercase tracking-[0.12em] text-ink-3">{c.org}</span>
-                    <span className="mt-1 block text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                    <span className="mt-1.5 block text-xs uppercase tracking-[0.08em] text-ink-3">{c.org}</span>
+                    <span className="mt-1 block text-xs uppercase tracking-[0.08em] text-ink-3">
                       Merged {c.merged}
                     </span>
                   </div>
@@ -365,7 +365,7 @@ export default function Home() {
                 </Reveal>
 
                 <Reveal className="border-t border-hair py-5">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">Certifications</div>
+                  <div className="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">Certifications</div>
                   <ul className="mt-2.5 flex flex-col gap-1.5">
                     {education.certifications.map((c) => (
                       <li key={c} className="text-sm text-ink-2">
@@ -387,7 +387,7 @@ export default function Home() {
             <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
               {skillGroups.map((g, i) => (
                 <Reveal key={g.name} delay={i * 60}>
-                  <h5 className="mb-3.5 border-b border-hair pb-2.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">
+                  <h5 className="mb-3.5 border-b border-hair pb-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
                     {g.name}
                   </h5>
                   <ul className="flex flex-col gap-2">
@@ -415,7 +415,7 @@ export default function Home() {
               {character.map((c, i) => (
                 <Reveal key={c.title} delay={i * 80} className="border-t border-ink pt-5">
                   <div className="font-mono text-xs tracking-[0.06em] text-cobalt">0{i + 1}</div>
-                  <h4 className="mb-2.5 mt-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink">{c.title}</h4>
+                  <h4 className="mb-2.5 mt-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink">{c.title}</h4>
                   <p className="text-[0.95rem] leading-relaxed text-ink-2">{c.copy}</p>
                 </Reveal>
               ))}

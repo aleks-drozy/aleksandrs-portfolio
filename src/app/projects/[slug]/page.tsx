@@ -40,7 +40,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           <Link href="/" className="font-mono text-[13px] font-semibold tracking-[0.04em] text-ink">
             A<span className="text-cobalt">·</span>DROZDOVS
           </Link>
-          <Link href="/#work" className="font-mono text-xs uppercase tracking-[0.05em] text-ink-3 hover:text-cobalt">
+          <Link href="/#work" className="font-mono text-xs uppercase tracking-[0.08em] text-ink-3 hover:text-cobalt">
             ← All work
           </Link>
         </div>
@@ -54,7 +54,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </h1>
 
         {/* meta strip */}
-        <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4 border-y border-hair py-5 font-mono text-[11px] uppercase tracking-[0.08em]">
+        <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4 border-y border-hair py-5 font-mono text-xs uppercase tracking-[0.08em]">
           <div>
             <dt className="text-ink-3">Year</dt>
             <dd className="mt-1 text-ink">{cs.year}</dd>
@@ -104,7 +104,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                 >
                   <MetricValue value={m.value} duration={1.2} />
                 </div>
-                <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{m.label}</div>
+                <div className="mt-2 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{m.label}</div>
               </div>
             ))}
           </div>
@@ -142,7 +142,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
         {/* footer nav */}
         <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-hair pt-8">
-          <Link href="/#work" className="font-mono text-xs uppercase tracking-[0.05em] text-cobalt hover:underline">
+          <Link href="/#work" className="font-mono text-xs uppercase tracking-[0.08em] text-cobalt hover:underline">
             ← Back to all work
           </Link>
           <a href={`mailto:${site.email}`} className="btn btn-primary">
