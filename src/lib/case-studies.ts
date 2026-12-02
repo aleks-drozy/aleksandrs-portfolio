@@ -1,3 +1,4 @@
+import type { HowBuilt } from './how-built'
 import { STATUS } from './statuses'
 
 export type CaseLink = { label: string; href: string }
@@ -11,7 +12,8 @@ export type CaseStudy = {
   year: string
   summary?: string
   timeline?: string
-  role?: string
+  // The "How it was built" line: approved constants only (src/lib/how-built.ts).
+  howBuilt: HowBuilt
   stack: string[]
   links: CaseLink[]
   metrics?: CaseMetric[]
@@ -26,7 +28,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'JARVIS: voice-controlled AI assistant',
     year: '2026',
     timeline: 'Open source · built in public',
-    role: 'Solo: design, agent, infra',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Claude agent', 'Electron', 'whisper.cpp', 'PowerShell', 'Windows Task Scheduler', 'Telegram Bot API', 'REST APIs'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/jarvis' }],
     metrics: [
@@ -82,7 +84,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Personal Performance OS',
     year: '2026',
     timeline: STATUS.dailyAtlas,
-    role: 'Solo full-stack',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Groq (Llama 3.3 70B)', 'Vitest', 'Playwright'],
     links: [{ label: 'Live app (DailyAtlas)', href: 'https://dailyatlas.vercel.app' }],
     metrics: [
@@ -119,7 +121,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Maken: AI weight-cut SaaS',
     year: '2026',
     timeline: STATUS.maken,
-    role: 'Solo full-stack',
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['Next.js 16', 'TypeScript', 'Supabase', 'Groq AI', 'Upstash Redis', 'Resend', 'PWA'],
     links: [{ label: 'Live app', href: 'https://maken-coach.vercel.app' }],
     metrics: [
@@ -157,7 +159,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'NASDAQ-100 FYP Strategy',
     year: '2026',
     timeline: 'Final-year project',
-    role: 'Research, implementation, evaluation',
+    howBuilt: 'not-stated',
     stack: ['Pine Script v6', 'TradingView', 'NQ1! futures', 'Walk-forward analysis'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/fyp-trading-strategy' },
@@ -205,7 +207,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Quant Strategy Research Program',
     year: '2026',
     timeline: 'Six pre-registered phases',
-    role: 'Research design, engineering, statistics',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'pandas', 'NumPy', 'pytest', 'GitHub Actions', 'Walk-forward analysis', 'Bootstrap inference'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/fyp-strategy-engine' },
@@ -253,7 +255,7 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant research',
     title: 'Monte Carlo Robustness Study',
     year: '2026',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'pandas', 'NumPy', 'Monte Carlo'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/Trading-Strategy-Monte-Carlo-Simulation' }],
     sections: [
@@ -278,7 +280,7 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant research',
     title: 'Polymarket Favourite Bias',
     year: '2026',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'pandas', 'Pre-registration'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/polymarket-favourite-bias' }],
     metrics: [
@@ -308,7 +310,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Dublin Bikes Forecast',
     year: '2026',
     timeline: STATUS.offline,
-    role: 'Solo: research, engineering, ops, design',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'scikit-learn', 'pandas', 'GitHub Actions', 'Oracle Cloud VM'],
     links: [
       { label: 'Public scoreboard', href: 'https://aleks-drozy.github.io/dublin-bikes-forecast/' },
@@ -359,7 +361,7 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant research',
     title: 'Football Career Trajectory Model',
     year: '2026',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'pandas', 'Monte Carlo', 'FBref data'],
     links: [
       { label: 'Live explorer', href: 'https://aleks-drozy.github.io/football-trajectory/' },
@@ -392,7 +394,7 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'AI agent · product demo',
     title: 'Speed-to-Lead AI Agent',
     year: '2026',
-    role: 'Solo: product, engineering, demo',
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['JavaScript', 'HTML/CSS', 'GitHub Pages'],
     links: [
       { label: 'Live demo', href: 'https://aleks-drozy.github.io/speed-to-lead-demo/' },
@@ -431,7 +433,7 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Full-stack',
     title: 'Trading Analytics Dashboard',
     year: '2026',
-    role: 'Solo full-stack',
+    howBuilt: { lead: 'B', ending: 'tests' },
     timeline: '230+ commits',
     stack: ['TypeScript', 'Next.js', 'Python', 'FastAPI', 'Vitest', 'Vercel'],
     links: [
@@ -460,7 +462,7 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant infra',
     title: 'Vectorised Backtesting Engine',
     year: '2026',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'pandas', 'numpy', 'yfinance', 'GitHub Actions'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/aleksander-backtest-engine' }],
     sections: [
@@ -485,7 +487,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Options Pricing Engine',
     year: '2026',
     timeline: 'Built in one day',
-    role: 'Solo: research, engineering, validation',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'Black-Scholes', 'CRR Binomial Trees', 'Monte Carlo', 'Implied Volatility'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/options-pricing-engine' },
@@ -532,7 +534,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'jobq: Durable Job Queue (Go)',
     year: '2026',
     timeline: 'Built from scratch, standard library only',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Go', 'Write-Ahead Log', 'Property-Based Testing'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/jobq' }],
     metrics: [
@@ -569,7 +571,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Ghost Bus Tracker',
     year: '2026',
     timeline: STATUS.offline,
-    role: 'Solo: research, engineering, ops',
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['Python', 'GTFS-Realtime', 'Oracle Cloud', 'systemd'],
     links: [
       { label: 'Public site', href: 'https://aleks-drozy.github.io/ghost-bus/' },
@@ -609,7 +611,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'registry-resolve',
     year: '2026',
     timeline: 'Real Irish government data, built in one week',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'DuckDB', 'Splink', 'pandas', 'Streamlit'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/registry-resolve' }],
     metrics: [
@@ -646,7 +648,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Irish Property Price Index',
     year: '2026',
     timeline: '797,774 real transactions, validated against the CSO',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'dbt', 'DuckDB', 'SQL'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/irish-property-price-index' },
@@ -688,7 +690,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Alpha Signal Lab',
     year: '2026',
     timeline: 'Zero-cost, built and shipped in one weekend',
-    role: 'Solo: research, engineering, validation',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'LightGBM', 'pandas', 'scikit-learn', 'SHAP', 'Plotly'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/alpha-signal-lab' },
@@ -729,7 +731,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Prompt Placebo',
     year: '2026',
     timeline: 'P3 complete, pre-registered before any full-run data existed',
-    role: 'Research design, LLM eval harness, statistics',
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['Python', 'Anthropic API', 'Paired-delta design', 'Bootstrap confidence intervals', 'Holm-Bonferroni correction', 'Pre-registration'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/prompt-placebo' }],
     metrics: [
@@ -778,7 +780,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Job-Hunt Analytics',
     year: '2026',
     timeline: 'One month of real, honestly-accumulated data',
-    role: 'Solo: ETL, privacy gate, analysis, dashboard',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'DuckDB', 'SQL', 'Plotly', 'pytest', 'GitHub Actions'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/job-hunt-analytics' },

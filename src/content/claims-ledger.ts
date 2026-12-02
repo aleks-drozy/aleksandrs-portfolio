@@ -17,6 +17,9 @@
 // that project's row on the homepage, "case:jobq" its case study page,
 // "fig:01" the hero figure, "file:..." text a source file shows itself.
 
+// Relative, because next.config.ts loads this file and does not resolve the @/ alias.
+import { howBuiltLine } from '../lib/how-built'
+
 export type LedgerStatus = 'ok' | 'pending'
 
 export type LedgerRow = {
@@ -44,6 +47,11 @@ export type LedgerRow = {
 
 export const SELF_REPORTED = 'self-reported, cv.md only'
 export const NEITHER = 'neither file'
+
+// The approved "How it was built" lines the case studies show (src/lib/how-built.ts).
+const LEAD_B = howBuiltLine({ lead: 'B', ending: 'none' })!
+const LEAD_B_TESTS = howBuiltLine({ lead: 'B', ending: 'tests' })!
+const LEAD_B_CI = howBuiltLine({ lead: 'B', ending: 'testsAndCi' })!
 
 const cv = (section: string) => `cv.md, ${section}`
 const digest = (section: string) => `article-digest.md, ${section}`
@@ -1397,45 +1405,58 @@ export const numberRows: LedgerRow[] = [
 // Claims in words
 // ---------------------------------------------------------------------------
 
-// The "How it was built" line of each case study is still the old "Role"
-// field. WP-06 replaces every one with an approved constant. The ending the
-// plan picks by fact ("Checked by tests and CI.", "Checked by tests.", or
-// none) is noted from cv.md.
-const HOW_BUILT: { slug: string; role: string; ending: string }[] = [
-  { slug: 'jarvis', role: 'Solo: design, agent, infra', ending: 'tests and CI (unit-tested collectors, GitHub Actions CI)' },
-  { slug: 'personal-performance-os', role: 'Solo full-stack', ending: 'tests and CI (792-test suite, auto-deploy CI)' },
-  { slug: 'maken', role: 'Solo full-stack', ending: 'no tests recorded, so no ending' },
-  { slug: 'fyp-trading-strategy', role: 'Research, implementation, evaluation', ending: 'build method not recorded (the not-stated list)' },
-  { slug: 'fyp-strategy-engine', role: 'Research design, engineering, statistics', ending: 'tests and CI (176-test suite with CI)' },
-  { slug: 'monte-carlo-robustness', role: 'Solo', ending: 'tests (28 tests, no CI recorded)' },
-  { slug: 'polymarket-favourite-bias', role: 'Solo', ending: 'tests (78 tests, no CI recorded)' },
-  { slug: 'dublin-bikes-forecast', role: 'Solo: research, engineering, ops, design', ending: 'tests (68 tests); GitHub Actions is in its stack, whether it runs the tests is not recorded' },
-  { slug: 'football-trajectory', role: 'Solo', ending: 'tests and CI (95-test CI suite)' },
-  { slug: 'speed-to-lead', role: 'Solo: product, engineering, demo', ending: 'no tests recorded, so no ending' },
-  { slug: 'trading-dashboard', role: 'Solo full-stack', ending: 'tests (no CI recorded)' },
-  { slug: 'backtest-engine', role: 'Solo', ending: 'tests and CI' },
-  { slug: 'options-pricing-engine', role: 'Solo: research, engineering, validation', ending: 'tests (59 tests, no CI recorded)' },
-  { slug: 'jobq', role: 'Solo', ending: 'tests (no CI recorded)' },
-  { slug: 'ghost-bus-tracker', role: 'Solo: research, engineering, ops', ending: 'no tests recorded, so no ending' },
-  { slug: 'registry-resolve', role: 'Solo', ending: 'tests (224 unit tests, no CI)' },
-  { slug: 'irish-property-price-index', role: 'Solo', ending: 'tests and CI (91 dbt tests, CI)' },
-  { slug: 'alpha-signal-lab', role: 'Solo: research, engineering, validation', ending: 'tests (8 leakage-audit tests, no CI recorded)' },
-  { slug: 'prompt-placebo', role: 'Research design, LLM eval harness, statistics', ending: 'no tests recorded, so no ending' },
-  { slug: 'job-hunt-analytics', role: 'Solo: ETL, privacy gate, analysis, dashboard', ending: 'tests and CI (164-test suite, gate enforced in CI)' },
+// The "How it was built" line of each case study (WP-06, H-06): approved
+// constants from src/lib/how-built.ts. Lead B ("Directed by me. Designed and
+// built with Claude Code.") is the weaker claim and stands everywhere until
+// Alex answers question 7; WP-07 moves a confirmed exhibit to lead A. The
+// ending is chosen by fact, and `why` records the fact from cv.md or
+// article-digest.md. `repo` is the public repo a reader can check; a private
+// repo has none, so its line is self-reported.
+const HOW_BUILT: { slug: string; line: string; why: string; repo?: string }[] = [
+  { slug: 'jarvis', line: LEAD_B_CI, why: 'unit-tested collectors, GitHub Actions CI', repo: 'jarvis' },
+  { slug: 'personal-performance-os', line: LEAD_B_CI, why: '792-test suite, auto-merge CI/CD (private repo)' },
+  { slug: 'maken', line: LEAD_B, why: 'no tests recorded, so no ending (private repo)' },
+  { slug: 'fyp-strategy-engine', line: LEAD_B_CI, why: '176-test suite with CI', repo: 'fyp-strategy-engine' },
+  { slug: 'monte-carlo-robustness', line: LEAD_B_TESTS, why: '28 tests, no CI recorded', repo: 'Trading-Strategy-Monte-Carlo-Simulation' },
+  { slug: 'polymarket-favourite-bias', line: LEAD_B_TESTS, why: '78 tests, no CI recorded', repo: 'polymarket-favourite-bias' },
+  { slug: 'dublin-bikes-forecast', line: LEAD_B_TESTS, why: '68-test suite; GitHub Actions is in its stack, but whether it runs the tests is not recorded', repo: 'dublin-bikes-forecast' },
+  { slug: 'football-trajectory', line: LEAD_B_CI, why: '95-test CI suite', repo: 'football-trajectory' },
+  { slug: 'speed-to-lead', line: LEAD_B, why: 'no tests recorded, so no ending', repo: 'speed-to-lead-demo' },
+  { slug: 'trading-dashboard', line: LEAD_B_TESTS, why: 'tests, no CI recorded', repo: 'Trading_Dashboard' },
+  { slug: 'backtest-engine', line: LEAD_B_CI, why: 'tests and CI', repo: 'aleksander-backtest-engine' },
+  { slug: 'options-pricing-engine', line: LEAD_B_TESTS, why: '59 tests, no CI recorded', repo: 'options-pricing-engine' },
+  { slug: 'jobq', line: LEAD_B_TESTS, why: 'crash harness and invariant tests, no CI recorded', repo: 'jobq' },
+  { slug: 'ghost-bus-tracker', line: LEAD_B, why: 'no tests recorded, so no ending', repo: 'ghost-bus' },
+  { slug: 'registry-resolve', line: LEAD_B_TESTS, why: '224 unit tests, no CI', repo: 'registry-resolve' },
+  { slug: 'irish-property-price-index', line: LEAD_B_CI, why: '91 dbt tests, CI on every push', repo: 'irish-property-price-index' },
+  { slug: 'alpha-signal-lab', line: LEAD_B_TESTS, why: '8 leakage-audit tests, no CI recorded', repo: 'alpha-signal-lab' },
+  { slug: 'prompt-placebo', line: LEAD_B, why: 'no tests recorded, so no ending', repo: 'prompt-placebo' },
+  { slug: 'job-hunt-analytics', line: LEAD_B_CI, why: '164-test suite, privacy gate enforced in CI', repo: 'job-hunt-analytics' },
 ]
 
-const howBuiltRows: LedgerRow[] = HOW_BUILT.map(({ slug, role, ending }) => ({
-  id: `how-built-${slug}`,
-  claim: `How it was built (${slug}): "${role}"`,
-  numbers: [],
-  shown: [cs(slug)],
-  quote: role,
-  source: cv('Technical Skills, proficiency line, and the project entry'),
-  evidence: gh(slug === 'ghost-bus-tracker' ? 'ghost-bus' : slug),
-  status: 'pending',
-  waitingOn: 'WP-06',
-  note: `Not an approved constant yet. Ending by fact: ${ending}.`,
-}))
+const howBuiltRows: LedgerRow[] = [
+  ...HOW_BUILT.map(({ slug, line, why, repo }) => ({
+    id: `how-built-${slug}`,
+    claim: `How it was built (${slug}): "${line}"`,
+    numbers: [],
+    shown: [cs(slug)],
+    quote: line,
+    source: cv('Technical Skills, proficiency line, and the project entry'),
+    evidence: repo ? gh(repo) : SELF_REPORTED,
+    status: 'ok' as const,
+    note: `Ending by fact: ${why}.`,
+  })),
+  {
+    id: 'how-built-fyp-trading-strategy',
+    claim: 'How it was built (fyp-trading-strategy): not stated',
+    numbers: [],
+    shown: [],
+    source: cv('Projects, Trading Indicator Tool (Final Year Project); the build method is not recorded'),
+    evidence: gh('fyp-trading-strategy'),
+    status: 'ok',
+    note: 'On the not-stated list in src/lib/how-built.ts: the line is left out until Alex says how the 2025 Pine Script was written (WP-00b item 6e).',
+  },
+]
 
 // Pre-registration evidence for the five studies behind the hero number: the
 // commit that fixed the pass rule, and the first commit with results.

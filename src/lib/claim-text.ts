@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 import { caseStudies } from './case-studies'
+import { howBuiltLine } from './how-built'
 import {
   alsoShipped,
   character,
@@ -93,7 +94,7 @@ export function dataModuleText(): PlacedText[] {
 
   for (const cs of caseStudies) {
     const place = `case:${cs.slug}`
-    add(place, cs.kicker, cs.title, cs.year, cs.summary, cs.timeline, cs.role, ...cs.stack)
+    add(place, cs.kicker, cs.title, cs.year, cs.summary, cs.timeline, howBuiltLine(cs.howBuilt), ...cs.stack)
     add(place, ...cs.links.map((l) => l.label))
     add(place, ...(cs.metrics ?? []).flatMap((m) => [m.value, m.label]))
     for (const s of cs.sections) add(place, s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? []))

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { caseStudies, getCaseStudy } from '@/lib/case-studies'
+import { howBuiltLine } from '@/lib/how-built'
 import { EquityCurve } from '@/components/EquityCurve'
 import { ReadingRule } from '@/components/ReadingRule'
 import { MetricValue } from '@/components/MetricValue'
@@ -31,6 +32,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const { slug } = await params
   const cs = getCaseStudy(slug)
   if (!cs) notFound()
+  const howBuilt = howBuiltLine(cs.howBuilt)
 
   return (
     <main>
@@ -59,12 +61,6 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             <dt className="text-ink-3">Year</dt>
             <dd className="mt-1 text-ink">{cs.year}</dd>
           </div>
-          {cs.role && (
-            <div>
-              <dt className="text-ink-3">Role</dt>
-              <dd className="mt-1 text-ink">{cs.role}</dd>
-            </div>
-          )}
           {cs.timeline && (
             <div>
               <dt className="text-ink-3">Status</dt>
@@ -72,6 +68,13 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             </div>
           )}
         </dl>
+
+        {/* how it was built: approved constants only, in sentence-case body type */}
+        {howBuilt && (
+          <p className="mt-5 max-w-[64ch] leading-relaxed text-ink-2">
+            <span className="font-medium text-ink">How it was built:</span> {howBuilt}
+          </p>
+        )}
 
         {/* stack + links */}
         <div className="mt-6 flex flex-wrap gap-2">
