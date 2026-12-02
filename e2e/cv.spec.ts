@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { isKnownCheckFailure } from './helpers/known-failures'
+import { knownCheckFailure } from './helpers/known-failures'
 import { waitForAnyDownload } from './helpers/page'
 import { viewportName } from './helpers/viewports'
 
@@ -26,11 +26,18 @@ test('every CV control on / points at /cv.pdf', async ({ page }) => {
 
 test(`the CV saves as ${CV_FILE_NAME}`, async ({ page }) => {
   const where = { route: '/', viewport: viewportName(page.viewportSize()!), mode: 'default' as const }
-  test.fail(isKnownCheckFailure('cv-download-file-name', where), 'listed in e2e/known-failures.json; WP-01 names the file')
+  // While the check is listed in e2e/known-failures.json, the file must save
+  // under the listed name. So a broken test still fails, and so does a fixed
+  // file name, until the entry is deleted.
+  const known = knownCheckFailure('cv-download-file-name', where)
   await page.goto('/')
   const control = page.locator('main').getByRole('link', { name: /\bCV\b/ }).first()
   await control.scrollIntoViewIfNeeded()
   const download = waitForAnyDownload(page)
   await control.click()
-  expect((await download).suggestedFilename()).toBe(CV_FILE_NAME)
+  const saved = (await download).suggestedFilename()
+  const message = known
+    ? `e2e/known-failures.json lists the CV as saving under ${known.actual} until ${known.owner}; if it now saves as ${CV_FILE_NAME}, delete the entry`
+    : undefined
+  expect(saved, message).toBe(known ? known.actual : CV_FILE_NAME)
 })

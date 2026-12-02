@@ -61,6 +61,11 @@ export default defineConfig({
     timeout: 300_000,
   },
   projects: [
+    // Unit checks of the known-failures ratchet itself; they open no page.
+    {
+      name: 'ratchet',
+      testMatch: /(^|[\\/])known-failures\.spec\.ts$/,
+    },
     {
       name: 'webgl-precondition',
       testMatch: /webgl-precondition\.spec\.ts$/,
