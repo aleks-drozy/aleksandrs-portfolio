@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { DotJoined } from '@/components/DotJoined'
 import { KeepHyphenated } from '@/components/KeepHyphenated'
 import { heroFigure } from '@/lib/data'
 import { FYP_EQUITY_POINTS, FYP_RESULTS } from '@/lib/fyp-data'
@@ -48,28 +49,16 @@ export function EquityCurve({ variant = 'full' }: { variant?: 'full' | 'hero' })
     >
       {hero ? (
         // Sentence case, as the spec gives it (plan section 3). Each separator
-        // is bound to the word after it, so a line break never leaves a dot
-        // hanging at the end of a line; a phrase may still wrap between its
-        // own words, never inside a hyphenated one.
-        <figcaption className="mb-3 font-mono text-xs leading-5 tracking-[0.02em] text-ink-3">
-          Fig. 01
-          {heroFigure.caption.split(' · ').map((part) => {
-            const [first, ...rest] = part.split(' ')
-            return (
-              <Fragment key={part}>
-                {' '}
-                <span className="whitespace-nowrap">
-                  · <span className="text-ink">{first}</span>
-                </span>
-                {rest.length > 0 && (
-                  <span className="text-ink">
-                    {' '}
-                    <KeepHyphenated text={rest.join(' ')} />
-                  </span>
-                )}
-              </Fragment>
-            )
-          })}
+        // is bound to the word before it, so no line starts with a dot (the
+        // round-3 designer review); a phrase may still wrap between its own
+        // words, never inside a hyphenated one. Balanced, so no word sits
+        // alone on the last line.
+        <figcaption className="mb-3 text-balance font-mono text-xs leading-5 tracking-[0.02em] text-ink-3">
+          <DotJoined
+            parts={['Fig. 01', ...heroFigure.caption.split(' · ')]}
+            partClassName={(i) => (i === 0 ? undefined : 'text-ink')}
+            dotClassName="text-ink-3"
+          />
         </figcaption>
       ) : (
         <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">

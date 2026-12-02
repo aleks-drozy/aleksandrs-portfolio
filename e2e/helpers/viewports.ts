@@ -62,6 +62,9 @@ export const SPEC_SETS = {
   reflow: ['reflow', 'core'],
   'stat-values': ['reflow', 'core'],
   fold: ['fold'],
+  // The round-3 designer review: no line of the identity line or the Fig. 01
+  // caption starts with a middle dot, from 320 up and at the fold sizes.
+  'middle-dots': ['header', 'fold'],
 } as const satisfies Record<string, readonly ViewportSet[]>
 
 export type SpecName = keyof typeof SPEC_SETS
