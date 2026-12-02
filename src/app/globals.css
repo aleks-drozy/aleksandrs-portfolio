@@ -34,10 +34,15 @@
 
 :root {
   color-scheme: light;
+  /* The sticky header on every route: a 4rem row and its 1 px bottom rule. */
+  --site-header-height: calc(4rem + 1px);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Anchor jumps and focus scrolling stop 16 px below the sticky header, so
+     nothing they bring into view lands under it (A-09). */
+  scroll-padding-top: calc(var(--site-header-height) + 16px);
 }
 
 body {

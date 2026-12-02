@@ -196,7 +196,7 @@ export default function Home() {
             </div>
 
             {/* The five studies behind the hero number (plan section 4.2): a plain list, not more exhibits. */}
-            <div id="verdicts" className="mt-14 scroll-mt-20 border-t border-ink pt-7">
+            <div id="verdicts" className="mt-14 border-t border-ink pt-7">
               <h3 className="max-w-[40ch] text-balance font-serif text-[1.3rem] font-medium leading-snug tracking-[-0.01em]">
                 {verdictsTitle}
               </h3>

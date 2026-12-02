@@ -41,6 +41,7 @@ export const SPEC_SETS = {
   'scroll-fade': ['core'],
   'reduced-motion': ['core'],
   'skip-link': ['core'],
+  'tab-walk': ['core', 'reflow'],
   reflow: ['reflow', 'core'],
   'stat-values': ['reflow', 'core'],
   fold: ['fold'],
