@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DASH_CODE_POINTS, findDashes } from './dashes'
+import { DASH_CODE_POINTS, findDashes, MINUS_SIGN, RENDERED_DASH_RULES } from './dashes'
 
 // H-01: no en dash, em dash or double hyphen used as a dash in any tracked
 // text file: the site's source and copy, its metadata, the README and the
@@ -58,6 +58,20 @@ describe('the dash rule', () => {
       '| a | b |\n|---|---|',
     ]
     for (const text of clean) expect(findDashes(text), text).toEqual([])
+  })
+})
+
+// The rendered scan (e2e/no-dashes.spec.ts) also refuses the minus sign: the
+// Fig. 02 toggle once read "minus sign, close", and a minus reads as a dash.
+describe('the rendered rule', () => {
+  it('finds a minus sign, as a marker or before a number', () => {
+    expect(findDashes(`${ch(MINUS_SIGN)} close`, RENDERED_DASH_RULES)).toHaveLength(1)
+    expect(findDashes(`${ch(MINUS_SIGN)}1%`, RENDERED_DASH_RULES)).toHaveLength(1)
+  })
+
+  it('still finds every dash, and leaves a hyphen-minus alone', () => {
+    expect(findDashes(`2025${ch(0x2013)}26`, RENDERED_DASH_RULES)).toHaveLength(1)
+    expect(findDashes('-1% after fees, -$4,600', RENDERED_DASH_RULES)).toEqual([])
   })
 })
 

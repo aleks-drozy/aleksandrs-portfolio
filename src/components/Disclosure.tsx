@@ -28,8 +28,11 @@ export function Disclosure({ label, hint, children }: DisclosureProps) {
           {label}
           {hint && <span className="ml-3 text-xs uppercase tracking-[0.08em] text-ink-3">{hint}</span>}
         </span>
-        <span aria-hidden="true" className="shrink-0 text-ink-3">
-          {open ? '− close' : '+ open'}
+        {/* The state in words, never a plus or minus sign: under the
+            marker rule a minus reads as a dash. Screen readers hear the
+            state from aria-expanded, so the word is hidden from them. */}
+        <span aria-hidden="true" data-disclosure-state className="shrink-0 text-ink-3">
+          {open ? 'Close' : 'Open'}
         </span>
       </button>
       {open && (

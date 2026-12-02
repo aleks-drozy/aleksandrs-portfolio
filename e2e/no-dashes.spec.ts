@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
-import { findDashes } from '../src/lib/dashes'
+import { findDashes, RENDERED_DASH_RULES } from '../src/lib/dashes'
 import { describeModes, figureKind, THREE_MODES } from './helpers/modes'
 import { openFigurePanels, revealAll } from './helpers/page'
 import { CHECKED_ROUTES, expectedStatus, OTHER_CASE_STUDY_ROUTES } from './helpers/routes'
 
-// H-01, rendered half: no en dash, em dash or double hyphen used as a dash in
-// what a page shows or says about itself. src/lib/no-dashes.test.ts checks
-// the source files with the same rule (src/lib/dashes.ts).
+// H-01, rendered half: no en dash, em dash, double hyphen used as a dash or
+// minus sign in what a page shows or says about itself. src/lib/no-dashes.test.ts
+// checks the source files with the same rule (src/lib/dashes.ts), less the
+// minus sign, which only a page may never show.
 //
 // Read per page: the title and every meta tag's content, the JSON-LD, every
 // text node in the body (hidden ones too, so a closed menu counts), the
@@ -51,7 +52,7 @@ async function pageText(page: Page): Promise<Part[]> {
 
 function dashes(parts: Part[]): string[] {
   return parts.flatMap((part) =>
-    findDashes(part.text).map((hit) => {
+    findDashes(part.text, RENDERED_DASH_RULES).map((hit) => {
       const around = part.text.slice(Math.max(0, hit.index - 30), hit.index + hit.match.length + 30)
       return `${part.where}: ${hit.rule} ${JSON.stringify(hit.match)} in ${JSON.stringify(around)}`
     }),

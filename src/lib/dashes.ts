@@ -1,6 +1,8 @@
 // H-01: what counts as a dash. No en dash, em dash or double hyphen used as
 // a dash may appear in any tracked text file (src/lib/no-dashes.test.ts) or
 // in any rendered page (e2e/no-dashes.spec.ts). Both checks use this rule.
+// The rendered scan also refuses the minus sign (RENDERED_DASH_RULES): on a
+// page a minus reads as a dash, and a negative figure uses a hyphen-minus.
 //
 // The characters are built from their code points, so this file and the
 // tests that use it never contain what they look for.
@@ -34,11 +36,21 @@ export const DASH_RULES: DashRule[] = [
   },
 ]
 
+// The minus sign. Source files may hold it (a regular expression that reads
+// an exponent such as 2.84e-14 written with it), so only the rendered scan
+// refuses it: a page never shows one, as a marker or before a number.
+export const MINUS_SIGN = 0x2212
+
+export const RENDERED_DASH_RULES: DashRule[] = [
+  ...DASH_RULES,
+  { name: 'minus sign', pattern: new RegExp(String.fromCodePoint(MINUS_SIGN), 'gu') },
+]
+
 export type DashHit = { rule: string; match: string; index: number }
 
-export function findDashes(text: string): DashHit[] {
+export function findDashes(text: string, rules: DashRule[] = DASH_RULES): DashHit[] {
   const hits: DashHit[] = []
-  for (const rule of DASH_RULES) {
+  for (const rule of rules) {
     for (const m of text.matchAll(rule.pattern)) hits.push({ rule: rule.name, match: m[0], index: m.index })
   }
   return hits.sort((a, b) => a.index - b.index)
