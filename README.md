@@ -8,7 +8,7 @@ Live at: [aleksandrs-portfolio.vercel.app](https://aleksandrs-portfolio.vercel.a
 
 ## Positioning
 
-The site is text first and makes no claim a reader cannot check. The first screen says who he is, his degree, his six-month full-time internship at DLT Capital, and how he builds: Java is his strongest language; in other languages Claude Code writes the code and tests decide whether it is done. Three numbers follow, each linking to the section that proves it, and the one with no public record is labelled self-reported. Fig. 01, the real equity curve of his final-year strategy, sits beside them with the verdict that disproved it.
+The site is text first. It makes no claim it cannot source, and it labels the ones a reader cannot check as self-reported. The first screen says who he is, his degree, his six-month full-time internship at DLT Capital, and how he builds: Java is his strongest language; in other languages Claude Code writes the code and tests decide whether it is done. Three numbers follow, each linking to the section that proves it, and the one with no public record is labelled self-reported. Fig. 01, the real equity curve of his final-year strategy, sits beside them with the verdict that disproved it.
 
 Below that the work comes in the order a hiring reader needs it: his own projects first, merged upstream pull requests, his experience and education, then a separate and clearly labelled block of Java projects that AI agents built, which are not presented as his own code.
 
@@ -67,7 +67,7 @@ Not listed anywhere: `/projects/speed-to-lead`, a scripted demo of an AI recepti
 
 ## Homepage sections
 
-In page order. The nav links Work, Open source, Experience, Skills, Character and Contact, and a CV button.
+In page order. One shared header on every route: from 1024 px the wordmark, the links Work, Open source, Experience, Archive and Contact, and a CV button; below 1024 the wordmark, a CV button and a menu. On the other routes the links are All work and Contact.
 
 - **First screen** (`#top`): name and status line, headline, three fact rows (degree, internship, how he builds), the CV and contact links, one sentence on a bug he caught, three numbers, and Fig. 01 with its verdict
 - **Selected work** (`#work`): Fig. 02 and Exhibits 03 to 08, each with one plain line and its Case study, Source and Live links; then the verdict list (`#verdicts`) of the studies published with their pass rule fixed before the run
@@ -104,3 +104,16 @@ npm run lighthouse   # against a running production server (see scripts/lighthou
 ```
 
 CI runs four jobs on every push: test, lint, build (with `npm audit --omit=dev`) and the browser tests.
+
+## The release gate
+
+A release build stops while anything the site shows is not ready to ship: a row of the claims ledger still pending (`src/content/claims-ledger.ts`), or the exhibit order not settled (`src/lib/exhibit-order.ts`). One error lists every open item from both. A build is a release build when it is asked for, or when Vercel builds production (`src/lib/release.ts`):
+
+```bash
+RELEASE=1 npm run build                 # the release check, locally
+node scripts/check-about-labels.mjs     # the seven AI-agent-built repos carry their About label
+```
+
+Vercel sets `VERCEL_ENV=production` for every build of `master`, so the gate fails closed: a merge while the gate is open fails its production build, and the site that is live stays live. Preview builds go ahead and show the weaker wording.
+
+CI has a fifth job, `release-gate`, on every pull request to `master`. It runs both commands above and stays red until the gates close. Do not merge into `master` while it is red.

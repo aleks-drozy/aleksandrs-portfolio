@@ -2,10 +2,9 @@
 // line made only from these approved constants: no free text, and no "Solo".
 // It replaces the old "Role" cell, which read as hand-written work.
 
-// Lead A is only for a project Alex has confirmed, at the question 7 gate,
-// that he can walk through at design level: the main design decisions and
-// one alternative he rejected. Until he answers, every stated line uses
-// lead B, the weaker claim. WP-07 ties lead A to the gate file.
+// Lead A is only for an exhibit whose how-built key in
+// src/lib/exhibit-order.ts says lead-a; a key is set only from content Alex
+// has approved. Until then every stated line uses lead B, the weaker claim.
 export const LEADS = {
   A: 'Designed and directed by me. Built with Claude Code.',
   B: 'Directed by me. Designed and built with Claude Code.',

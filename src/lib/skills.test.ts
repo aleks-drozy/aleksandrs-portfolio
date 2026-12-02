@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getCaseStudy } from './case-studies'
 import { dataModuleText } from './claim-text'
 import { skillGroups, STRONGEST_LANGUAGE, WORKING_KNOWLEDGE } from './data'
-import { archiveList, selectedWork } from './exhibit-gate'
+import { archiveList, selectedWork } from './exhibit-order'
 
 // H-09: Java stands alone under "Strongest language". Every language under
 // "Working knowledge, built with Claude Code" links a project on the site

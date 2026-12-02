@@ -1,6 +1,6 @@
 import { getCaseStudy } from './case-studies'
 import { OPEN_SOURCE, site } from './data'
-import { archiveList } from './exhibit-gate'
+import { archiveList } from './exhibit-order'
 import { SITE_HOST } from './site-url'
 
 // The words and sizes of the link preview images (O-01 to O-03, WP-13): the

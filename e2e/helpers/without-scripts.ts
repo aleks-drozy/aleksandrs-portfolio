@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { getCaseStudy } from '../../src/lib/case-studies'
 import { heroMetrics, site } from '../../src/lib/data'
-import { selectedWork } from '../../src/lib/exhibit-gate'
+import { selectedWork } from '../../src/lib/exhibit-order'
 import { describeModes } from './modes'
 import { CHECKED_ROUTES, expectedStatus } from './routes'
 import { FADE_DISTANCE, walkForFaint } from './visibility'

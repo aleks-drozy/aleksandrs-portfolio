@@ -1,7 +1,8 @@
 import type { NextConfig } from 'next'
 import { PHASE_PRODUCTION_BUILD } from 'next/constants'
-import { assertReleaseReady } from './src/content/claims-ledger'
-import { assertExhibitGate } from './src/lib/exhibit-gate'
+import { ledgerReport } from './src/content/claims-ledger'
+import { orderReport } from './src/lib/exhibit-order'
+import { assertRelease } from './src/lib/release'
 import { isIndexable } from './src/lib/site-url'
 
 export const nextConfig: NextConfig = {
@@ -25,14 +26,14 @@ export const nextConfig: NextConfig = {
   },
 }
 
-// A release build (RELEASE=1 npm run build) stops while any row of the claims
-// ledger is still pending (H-04), and while the exhibit walk-through gate is
-// open: an exhibit unanswered, or one of the first three not confirmed (H-07).
-// Other builds and the dev server are not affected.
+// A release build stops while any row of the claims ledger is still pending
+// (H-04), or while the exhibit order is not settled: a how-built key still
+// pending, or one of the first three exhibits not lead A (H-07). A release
+// build is RELEASE=1 or Vercel's production build (src/lib/release.ts), so a
+// merge to master fails its deploy, and the live site stays up, until both
+// are ready. Both checks run, and one error lists everything still open.
+// Preview builds and the dev server are not affected.
 export default function config(phase: string): NextConfig {
-  if (phase === PHASE_PRODUCTION_BUILD) {
-    assertReleaseReady(process.env)
-    assertExhibitGate(process.env)
-  }
+  if (phase === PHASE_PRODUCTION_BUILD) assertRelease(process.env, () => [ledgerReport(), orderReport()])
   return nextConfig
 }
