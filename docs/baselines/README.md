@@ -43,5 +43,23 @@ to another origin, so Lighthouse does not flag that it names the homepage.
 The canonical URLs are checked by their own tests (S-01), not by these
 scores. Compare local numbers only with local numbers.
 
-`/archive` joins the measured pages once WP-07 has built it. The scores and
-script weight are measured again straight after WP-03.
+`/archive` joins the measured pages once WP-07 has built it.
+
+## 2ebaa66 (after the WP-03 framework upgrade), measured 2026-12-02
+
+File: `2ebaa66-lighthouse.json`. Next.js 16.4.6, React 19.3.1, Chromium
+159.0.8154.6, Lighthouse 13.6.0, the same machine as the `c2d2176` row. This
+is the baseline that later work is compared with (V-04 and V-05), so the
+framework upgrade is never mixed into a later comparison.
+
+| Page | Preset | Performance | Accessibility | Best practices | SEO | LCP | CLS | Script weight |
+|---|---|---|---|---|---|---|---|---|
+| `/` | mobile | 100 | 98 | 100 | 100 | 905 ms | 0.0028 | 199,000 bytes (9 scripts) |
+| `/` | desktop | 100 | 98 | 100 | 100 | 245 ms | 0.0004 | 199,000 bytes (9 scripts) |
+| `/projects/options-pricing-engine` | mobile | 100 | 100 | 100 | 100 | 754 ms | 0.0021 | 189,045 bytes (8 scripts) |
+| `/projects/options-pricing-engine` | desktop | 100 | 100 | 100 | 100 | 205 ms | 0.0004 | 189,045 bytes (8 scripts) |
+
+All five runs gave the same four scores on every page and preset. The scores
+match `c2d2176`. Script weight rose by 5,781 bytes on `/` (3.0%) and by 5,175
+bytes on the case study (2.8%), in one script fewer on each page: that is the
+cost of the Next.js and React upgrade, and the reason this row exists.
