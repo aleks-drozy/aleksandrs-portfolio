@@ -1,14 +1,17 @@
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { dataModuleText, sourceFileText, type PlacedText } from './claim-text'
 
 // H-03: none of the banned words and stale phrases appears in what the site
 // shows: the data modules (homepage and all 20 case studies) and the text
-// the page and component files write themselves, metadata included. WP-17
-// adds README.md and PRODUCT.md to this scan when it rewrites them.
+// the page and component files write themselves, metadata included, and
+// the repo's README.md and PRODUCT.md (WP-17).
 
 const ROOT = path.resolve(__dirname, '../..')
+
+// The two documents a visitor to the public repo reads first.
+const REPO_DOCS = ['README.md', 'PRODUCT.md']
 
 function pageFiles(dir: string): string[] {
   const out: string[] = []
@@ -23,6 +26,7 @@ function pageFiles(dir: string): string[] {
 const shown: PlacedText[] = [
   ...dataModuleText(),
   ...[...pageFiles('src/app'), ...pageFiles('src/components')].flatMap((f) => sourceFileText(ROOT, f)),
+  ...REPO_DOCS.map((f) => ({ place: `file:${f}`, text: readFileSync(path.join(ROOT, f), 'utf8') })),
 ]
 
 type Rule = { phrase: string; pattern: RegExp; where?: (place: string) => boolean; why: string }
@@ -100,6 +104,8 @@ describe('the site', () => {
     // Titles, descriptions and link preview text (WP-13), which until then sat in src/app/layout.tsx.
     expect(places).toContain('meta:home')
     expect(places).toContain('og:home')
+    expect(places).toContain('file:README.md')
+    expect(places).toContain('file:PRODUCT.md')
     expect([...places].filter((p) => p.startsWith('meta:case:'))).toHaveLength(20)
     expect([...places].filter((p) => p.startsWith('og:case:'))).toHaveLength(20)
   })
