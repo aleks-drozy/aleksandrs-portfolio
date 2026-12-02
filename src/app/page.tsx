@@ -70,7 +70,7 @@ export default function Home() {
                   alt="Aleksandrs Drozdovs"
                   width={88}
                   height={88}
-                  priority
+                  preload
                   className="h-[68px] w-[68px] rounded-full border border-hair object-cover shadow-[0_8px_22px_-10px_rgba(18,21,28,0.45)] ring-1 ring-cobalt/10 sm:h-[76px] sm:w-[76px]"
                 />
                 <div className="leading-tight">
