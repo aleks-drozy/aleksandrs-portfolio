@@ -99,7 +99,9 @@ describe('the site', () => {
     expect(places).toContain('home:experience:DLT Capital')
     // Titles, descriptions and link preview text (WP-13), which until then sat in src/app/layout.tsx.
     expect(places).toContain('meta:home')
+    expect(places).toContain('og:home')
     expect([...places].filter((p) => p.startsWith('meta:case:'))).toHaveLength(20)
+    expect([...places].filter((p) => p.startsWith('og:case:'))).toHaveLength(20)
   })
 
   it.each(RULES.map((r) => [r.phrase, r] as const))('never shows "%s"', (_phrase, rule) => {

@@ -1,7 +1,5 @@
 # Aleksandrs Drozdovs Portfolio
 
-![Portfolio hero: Aleksandrs Drozdovs, software engineer with quant instincts (Dublin, Maynooth 2026), alongside the Fig. 01 FYP strategy equity curve](public/og.png)
-
 [![CI](https://github.com/aleks-drozy/aleksandrs-portfolio/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/aleks-drozy/aleksandrs-portfolio/actions/workflows/ci.yml)
 
 Personal portfolio for graduate software engineering, full-stack, data tooling, and quantitative developer roles.
