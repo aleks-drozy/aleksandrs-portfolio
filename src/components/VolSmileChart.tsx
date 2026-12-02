@@ -41,7 +41,7 @@ export function VolSmileChart() {
     <figure className="m-0 border border-hair bg-surface p-5 shadow-[0_18px_40px_-28px_rgba(18,21,28,0.35)]">
       <figcaption className="mb-3 flex items-baseline justify-between font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-3">
         <span>
-          Fig. 02b market data – <span className="text-ink">SPY implied-volatility smile</span>
+          Fig. 02b market data · <span className="text-ink">SPY implied-volatility smile</span>
         </span>
         <span>Static · reduced motion</span>
       </figcaption>

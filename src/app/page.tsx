@@ -345,7 +345,7 @@ export default function Home() {
                     {education.when} · {education.location}
                   </div>
                   <h4 className="mt-1.5 font-semibold">
-                    {education.degree} – {education.honours}
+                    {education.degree}, {education.honours}
                   </h4>
                   <div className="text-sm text-cobalt">{education.org}</div>
                   <p className="mt-3 text-sm leading-relaxed text-ink-2">

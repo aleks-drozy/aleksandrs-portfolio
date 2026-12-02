@@ -192,20 +192,20 @@ export const alsoShipped: AlsoShipped[] = [
   {
     title: 'Football Career Trajectory Model',
     blurb:
-      'Pre-registered Monte Carlo projection of young footballers’ careers on 24,057 FBref player-seasons, cross-checked on unseen 2025–26 data at six horizons. Verdict: NOT PROVEN, skilled but under-confident.',
+      'Pre-registered Monte Carlo projection of young footballers’ careers on 24,057 FBref player-seasons, cross-checked on unseen 2025/26 data at six horizons. Verdict: NOT PROVEN, skilled but under-confident.',
     slug: 'football-trajectory',
     github: 'https://github.com/aleks-drozy/football-trajectory',
     live: 'https://aleks-drozy.github.io/football-trajectory/',
   },
   {
-    title: 'JARVIS – voice-controlled AI assistant',
+    title: 'JARVIS: voice-controlled AI assistant',
     blurb:
-      'A personal AI butler that runs my mornings – now open source. A voice-controlled Iron-Man-style HUD (Electron, 100% local speech-to-text via whisper.cpp) sits on top of a scheduled, fully unattended agent pipeline that delivers a grounded morning brief to Telegram at 08:30, with two-way remote commands, DPAPI-encrypted credentials, and fail-closed safety rules. Elite interview stories – including a shipped-and-fixed command-injection bug – but no 2-minute demo: it is local, personal, and scheduled.',
+      'A personal AI butler that runs my mornings, now open source. A voice-controlled Iron-Man-style HUD (Electron, 100% local speech-to-text via whisper.cpp) sits on top of a scheduled, fully unattended agent pipeline that delivers a grounded morning brief to Telegram at 08:30, with two-way remote commands, DPAPI-encrypted credentials, and fail-closed safety rules. Elite interview stories (including a shipped-and-fixed command-injection bug), but no 2-minute demo: it is local, personal, and scheduled.',
     slug: 'jarvis',
     github: 'https://github.com/aleks-drozy/jarvis',
   },
   {
-    title: 'Maken – AI weight-cut SaaS',
+    title: 'Maken: AI weight-cut SaaS',
     blurb:
       'A weight-cut platform for judo and BJJ athletes, built by a 16-year black belt for his own sport. Live with alpha users: streaming AI estimates, Upstash Redis rate limiting, Resend email automation, an installable offline PWA, full technical SEO, and GDPR-compliant export and deletion.',
     slug: 'maken',
@@ -221,21 +221,21 @@ export const alsoShipped: AlsoShipped[] = [
   {
     title: 'NASDAQ-100 FYP Strategy',
     blurb:
-      'Final-year Pine Script v6 strategy for NQ1! E-mini futures using Inverse Fair Value Gaps, Change in State of Delivery, and a liquidity-sweep filter, with fixed risk rules and honestly documented out-of-sample caveats. Its own sequel, the Quant Strategy Research Program, put this edge on trial – and disproved it.',
+      'Final-year Pine Script v6 strategy for NQ1! E-mini futures using Inverse Fair Value Gaps, Change in State of Delivery, and a liquidity-sweep filter, with fixed risk rules and honestly documented out-of-sample caveats. Its own sequel, the Quant Strategy Research Program, put this edge on trial and disproved it.',
     slug: 'fyp-trading-strategy',
     github: 'https://github.com/aleks-drozy/fyp-trading-strategy',
   },
   {
     title: 'Monte Carlo Robustness Study',
     blurb:
-      'Monte Carlo stress-test of a real 72-trade NQ futures record – bootstrap resampling, order reshuffling, and drawdown-risk distributions, with an honest writeup of what survives.',
+      'Monte Carlo stress-test of a real 72-trade NQ futures record: bootstrap resampling, order reshuffling, and drawdown-risk distributions, with an honest writeup of what survives.',
     slug: 'monte-carlo-robustness',
     github: 'https://github.com/aleks-drozy/Trading-Strategy-Monte-Carlo-Simulation',
   },
   {
     title: 'Trading Analytics Dashboard',
     blurb:
-      '230+ commit full-stack trade journal and market-research app – Next.js dashboard, authenticated trade logging, analytics pages, a Python/FastAPI back end, tests, schemas, and Vercel deployment.',
+      '230+ commit full-stack trade journal and market-research app: Next.js dashboard, authenticated trade logging, analytics pages, a Python/FastAPI back end, tests, schemas, and Vercel deployment.',
     slug: 'trading-dashboard',
     github: 'https://github.com/aleks-drozy/Trading_Dashboard',
     live: 'https://tradingdashboard-one.vercel.app',
@@ -322,7 +322,7 @@ export type ExperienceEntry = {
 
 export const experience: ExperienceEntry[] = [
   {
-    when: 'Feb 2025 – Jul 2025',
+    when: 'Feb 2025 to Jul 2025',
     location: 'Maynooth',
     role: 'Quantitative Researcher & Software Engineer (Part-Time)',
     org: 'DLT Capital',
@@ -333,7 +333,7 @@ export const experience: ExperienceEntry[] = [
     ],
   },
   {
-    when: 'Jul 2023 – Apr 2025',
+    when: 'Jul 2023 to Apr 2025',
     location: 'Dublin',
     role: 'Sales Assistant (Part-Time) · Volunteer First Aider',
     org: 'Circle K · Resus First Aid Ireland',
@@ -355,7 +355,7 @@ export type Education = {
 }
 
 export const education: Education = {
-  when: 'Sept 2022 – Sept 2026',
+  when: 'Sept 2022 to Sept 2026',
   location: 'Maynooth, Ireland',
   degree: 'B.Sc. (Hons) Computer Science & Software Engineering',
   honours: '2:1 Honours',
@@ -368,7 +368,7 @@ export const education: Education = {
     'Software Testing & Verification',
     'Databases',
   ],
-  certifications: ['Claude Code 101 – Anthropic, 2026', 'Claude Platform 101 – Anthropic, 2026'],
+  certifications: ['Claude Code 101 (Anthropic, 2026)', 'Claude Platform 101 (Anthropic, 2026)'],
 }
 
 export type SkillGroup = { name: string; items: string[] }
