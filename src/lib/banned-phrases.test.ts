@@ -1,0 +1,107 @@
+import { readdirSync } from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { dataModuleText, sourceFileText, type PlacedText } from './claim-text'
+
+// H-03: none of the banned words and stale phrases appears in what the site
+// shows: the data modules (homepage and all 20 case studies) and the text
+// the page and component files write themselves, metadata included. WP-17
+// adds README.md and PRODUCT.md to this scan when it rewrites them.
+
+const ROOT = path.resolve(__dirname, '../..')
+
+function pageFiles(dir: string): string[] {
+  const out: string[] = []
+  for (const entry of readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+    const rel = `${dir}/${entry.name}`
+    if (entry.isDirectory()) out.push(...pageFiles(rel))
+    else if (entry.name.endsWith('.tsx') && !entry.name.includes('.test.')) out.push(rel)
+  }
+  return out
+}
+
+const shown: PlacedText[] = [
+  ...dataModuleText(),
+  ...[...pageFiles('src/app'), ...pageFiles('src/components')].flatMap((f) => sourceFileText(ROOT, f)),
+]
+
+type Rule = { phrase: string; pattern: RegExp; where?: (place: string) => boolean; why: string }
+
+// The two services whose hosting account was terminated (cv.md: offline since July 2026).
+const offlineService = (place: string) => /:(dublin-bikes-forecast|ghost-bus-tracker)$/.test(place)
+
+const RULES: Rule[] = [
+  { phrase: 'passionate', pattern: /\bpassionate\b/i, why: 'empty praise' },
+  { phrase: 'rockstar', pattern: /\brock ?star\b/i, why: 'empty praise' },
+  { phrase: 'ninja', pattern: /\bninja\b/i, why: 'empty praise' },
+  { phrase: '10x', pattern: /\b10x\b/i, why: 'empty praise' },
+  { phrase: 'guru', pattern: /\bguru\b/i, why: 'empty praise' },
+  { phrase: 'live SaaS', pattern: /\blive\s+SaaS\b/i, why: 'Maken is dormant and DailyAtlas is paused' },
+  { phrase: 'from scratch', pattern: /\bfrom scratch\b/i, why: 'reads as hand-written code (rule 2)' },
+  { phrase: 'Solo', pattern: /\bsolo\b/i, why: 'wrong for work built with Claude Code; covers "built solo"' },
+  { phrase: 'under review', pattern: /\bunder (active )?(maintainer )?review\b/i, why: 'the open pull request sentence is gone (section 4.3)' },
+  {
+    phrase: 'Part-Time beside DLT Capital',
+    pattern: /part[- ]time/i,
+    where: (place) => place === 'home:experience:DLT Capital',
+    why: 'cv.md: a full-time internship',
+  },
+  {
+    phrase: 'paused, for the two offline services',
+    pattern: /\bpaus(e|ed|ing)\b|\bsuspend|\bappeal\b|\bresum(e|es|ed)\b/i,
+    where: offlineService,
+    why: 'cv.md: offline since July 2026, the hosting account was terminated',
+  },
+]
+
+function hits(rule: Rule, texts: PlacedText[]): string[] {
+  return texts
+    .filter((t) => (rule.where ? rule.where(t.place) : true))
+    .filter((t) => rule.pattern.test(t.text))
+    .map((t) => `${t.place}: "${t.text.match(rule.pattern)![0]}" (${rule.why})`)
+}
+
+describe('the banned phrase rules', () => {
+  it.each([
+    ['A passionate 10x engineer', 'passionate'],
+    ['Solo: design, agent, infra', 'Solo'],
+    ['Ships production full-stack live SaaS', 'live SaaS'],
+    ['A job queue written from scratch in Go', 'from scratch'],
+    ['Nine more fixes are open under maintainer review.', 'under review'],
+  ])('finds "%s"', (text, phrase) => {
+    const rule = RULES.find((r) => r.phrase === phrase)!
+    expect(hits(rule, [{ place: 'home:intro', text }])).toHaveLength(1)
+  })
+
+  it('finds "Part-Time" only on the DLT Capital entry', () => {
+    const rule = RULES.find((r) => r.phrase === 'Part-Time beside DLT Capital')!
+    expect(hits(rule, [{ place: 'home:experience:DLT Capital', text: 'Software Engineer (Part-Time)' }])).toHaveLength(1)
+    expect(hits(rule, [{ place: 'home:experience:Circle K', text: 'Sales Assistant (Part-Time)' }])).toHaveLength(0)
+  })
+
+  it('finds "paused" only on the two offline services', () => {
+    const rule = RULES.find((r) => r.phrase === 'paused, for the two offline services')!
+    expect(hits(rule, [{ place: 'case:ghost-bus-tracker', text: 'Collection is paused.' }])).toHaveLength(1)
+    expect(hits(rule, [{ place: 'home:exhibit:dublin-bikes-forecast', text: 'an appeal is filed' }])).toHaveLength(1)
+    expect(hits(rule, [{ place: 'case:personal-performance-os', text: 'Paused, feature-complete' }])).toHaveLength(0)
+  })
+
+  it('leaves plain words alone', () => {
+    const text = 'Directed by me. Designed and built with Claude Code. Checked by tests and CI. Offline since July 2026.'
+    expect(RULES.flatMap((r) => hits(r, [{ place: 'case:ghost-bus-tracker', text }]))).toEqual([])
+  })
+})
+
+describe('the site', () => {
+  it('reads the homepage, all 20 case studies and the page files', () => {
+    const places = new Set(shown.map((t) => t.place))
+    expect([...places].filter((p) => p.startsWith('case:'))).toHaveLength(20)
+    expect(places).toContain('home:experience:DLT Capital')
+    expect(places).toContain('file:src/app/layout.tsx')
+  })
+
+  it.each(RULES.map((r) => [r.phrase, r] as const))('never shows "%s"', (_phrase, rule) => {
+    const found = hits(rule, shown)
+    expect(found, found.join('\n')).toEqual([])
+  })
+})
