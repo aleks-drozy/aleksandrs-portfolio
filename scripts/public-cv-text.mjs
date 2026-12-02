@@ -2,7 +2,7 @@
 //
 //   node scripts/public-cv-text.mjs                  public/cv.pdf as plain text
 //   node scripts/public-cv-text.mjs some/cv.html     a rendered CV page, tags stripped
-//   node scripts/public-cv-text.mjs --json [file]    { file, pageCount, lines } as JSON
+//   node scripts/public-cv-text.mjs --json [file]    { file, pageCount, lines, info } as JSON
 //
 // src/lib/public-cv.test.ts runs this script and checks the result. Read the
 // HTML text before rendering a new public/cv.pdf, and the PDF text after.
@@ -33,12 +33,29 @@ export function htmlText(html) {
   return tidy(text.split('\n'))
 }
 
-// Text of every page of a PDF. Items are grouped into lines by their baseline
-// and read left to right, with a space wherever the PDF leaves a gap.
+// The document information a PDF viewer shows (Title, Author, Subject,
+// Keywords, Creator, Producer and any custom entry) as plain strings. The
+// creation and modification dates are left out: they are digits by nature.
+function documentInfo(info) {
+  const out = {}
+  for (const [key, value] of Object.entries(info ?? {})) {
+    if (key === 'CreationDate' || key === 'ModDate') continue
+    if (typeof value === 'string') out[key] = value
+    else if (key === 'Custom' && value && typeof value === 'object') {
+      for (const [name, custom] of Object.entries(value)) out[`Custom.${name}`] = String(custom)
+    }
+  }
+  return out
+}
+
+// Text of every page of a PDF, and its document information. Items are
+// grouped into lines by their baseline and read left to right, with a space
+// wherever the PDF leaves a gap.
 export async function pdfText(data) {
   const task = getDocument({ data, isEvalSupported: false, verbosity: 0 })
   const pdf = await task.promise
   try {
+    const { info } = await pdf.getMetadata()
     const pages = []
     for (let n = 1; n <= pdf.numPages; n++) {
       const page = await pdf.getPage(n)
@@ -66,18 +83,19 @@ export async function pdfText(data) {
       pages.push(tidy(lines))
       page.cleanup()
     }
-    return pages
+    return { pages, info: documentInfo(info) }
   } finally {
     await task.destroy()
   }
 }
 
-// { file, pageCount, lines } for a .pdf or an .html file.
+// { file, pageCount, lines, info } for a .pdf, or { file, pageCount: null,
+// lines, info: {} } for an .html file.
 export async function readCvText(file = PUBLIC_CV) {
   const bytes = await readFile(file)
-  if (/\.html?$/i.test(file)) return { file, pageCount: null, lines: htmlText(bytes.toString('utf8')) }
-  const pages = await pdfText(new Uint8Array(bytes))
-  return { file, pageCount: pages.length, lines: pages.flat() }
+  if (/\.html?$/i.test(file)) return { file, pageCount: null, lines: htmlText(bytes.toString('utf8')), info: {} }
+  const { pages, info } = await pdfText(new Uint8Array(bytes))
+  return { file, pageCount: pages.length, lines: pages.flat(), info }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

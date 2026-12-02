@@ -21,7 +21,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const PDF = path.join(ROOT, 'public', 'cv.pdf')
 const SCRIPT = path.join(ROOT, 'scripts', 'public-cv-text.mjs')
 
-type CvText = { file: string; pageCount: number; lines: string[] }
+type CvText = { file: string; pageCount: number; lines: string[]; info: Record<string, string> }
 const cv: CvText = JSON.parse(execFileSync(process.execPath, [SCRIPT, '--json', PDF], { encoding: 'utf8' }))
 const text = cv.lines.join(' ')
 
@@ -31,7 +31,9 @@ const occurrences = (needle: string) => text.split(needle).length - 1
 // Nine or more digits in a run, with at most two spaces, dots, dashes or
 // brackets between neighbours, optionally after a plus sign.
 const PHONE_SHAPE = /\+?\d(?:[\s().-]{0,2}\d){8,}/
-const DASHES = new RegExp(`[${String.fromCodePoint(0x2012, 0x2013, 0x2014, 0x2015)}]|${'-'.repeat(2)}`)
+// U+2012 to U+2015, a double hyphen, or a hyphen with a space on each side
+// standing in for a dash (as in "Feb 2025 - Jul 2025").
+const DASHES = new RegExp(`[${String.fromCodePoint(0x2012, 0x2013, 0x2014, 0x2015)}]|${'-'.repeat(2)}|\\s-\\s`)
 
 // The six merged upstream pull requests in cv.md, Open Source Contributions.
 const MERGED_PULL_REQUESTS = [
@@ -43,8 +45,17 @@ const MERGED_PULL_REQUESTS = [
   ['yfinance', 2936],
 ] as const
 
-const AGENT_BUILT_LINE =
-  'AI-agent-built, commissioned by me: seven Java projects built by AI agents to a process I set up. I did not hand-write the code.'
+// WP-01: his own projects in the site's order, as many as fit one page.
+const OWN_PROJECTS = [
+  'Options Pricing Engine',
+  'Quantitative Strategy Research Program',
+  'jobq',
+  'Irish Property Price Index',
+  'registry-resolve',
+]
+
+const AGENT_BUILT_LABEL = 'AI-agent-built, commissioned by me:'
+const AGENT_BUILT_LINE = `${AGENT_BUILT_LABEL} seven Java projects built by AI agents to a process I set up. I did not hand-write the code.`
 
 const JAVA_AND_CLAUDE_CODE =
   /Java \(strongest; [^)]+\); working knowledge of [^.]+ through AI-assisted development \(Claude Code\), checked with tests\./
@@ -73,12 +84,19 @@ describe('public/cv.pdf', () => {
     expect(PHONE_SHAPE.test(text), 'public/cv.pdf has a phone-shaped number').toBe(false)
   })
 
+  it('has no phone-shaped number in its document information', () => {
+    expect(Object.keys(cv.info), 'the document information of public/cv.pdf was not read').toContain('Title')
+    for (const [field, value] of Object.entries(cv.info)) {
+      expect(PHONE_SHAPE.test(value), `the ${field} of public/cv.pdf has a phone-shaped number`).toBe(false)
+    }
+  })
+
   it('has no phone link', () => {
     expect(/\btel:/i.test(readFileSync(PDF, 'latin1')), 'public/cv.pdf links a phone number').toBe(false)
   })
 
-  it('has no en dash, em dash or double hyphen', () => {
-    expect(DASHES.test(text), 'public/cv.pdf has an en dash, em dash or double hyphen').toBe(false)
+  it('has no en dash, em dash, double hyphen or spaced hyphen used as a dash', () => {
+    expect(DASHES.test(text), 'public/cv.pdf has an en dash, em dash, double hyphen or spaced hyphen').toBe(false)
   })
 
   it('names the DLT Capital internship as full time, never part time', () => {
@@ -93,9 +111,22 @@ describe('public/cv.pdf', () => {
     expect(text.includes(`${repo} #${number}`), `${repo} #${number} is missing`).toBe(true)
   })
 
+  it.each(OWN_PROJECTS.map((name, index) => [index + 1, name] as const))(
+    'lists his own project %i, %s, in the site order',
+    (position, name) => {
+      const at = OWN_PROJECTS.map((project) => cv.lines.findIndex((line) => line.startsWith(`${project} |`)))
+      expect(at[position - 1], `${name} is missing`).toBeGreaterThan(-1)
+      if (position > 1) expect(at[position - 1], `${name} is out of order`).toBeGreaterThan(at[position - 2])
+    },
+  )
+
   it('says AI-agent-built once, in one grouped line for the seven projects', () => {
     expect(occurrences('AI-agent-built'), 'times AI-agent-built appears').toBe(1)
     expect(text.includes(AGENT_BUILT_LINE), 'the grouped AI-agent-built line is missing or changed').toBe(true)
+    expect(
+      cv.lines.some((line) => line.startsWith(`${AGENT_BUILT_LABEL} seven Java projects`)),
+      'the AI-agent-built label and its sentence do not start on the same line',
+    ).toBe(true)
   })
 
   it('says Java is the strongest language and the rest is built with Claude Code and checked with tests', () => {
@@ -116,12 +147,17 @@ describe('public/cv.pdf', () => {
 // link and from a shared link to /cv.pdf. e2e/cv.spec.ts checks the download
 // in a browser.
 const CV_FILE_NAME = 'Aleksandrs-Drozdovs-CV.pdf'
-const CV_HREFS = ['{site.cvUrl}', '"/cv.pdf"', "'/cv.pdf'", "{'/cv.pdf'}"]
+
+// An href refers to the CV when its source text names cv.pdf or cvUrl, in any
+// form: "/cv.pdf", {'/cv.pdf'}, {`/cv.pdf`}, {site.cvUrl} and so on.
+const refersToCv = (href: string | undefined) => href !== undefined && /cv\.pdf|cvUrl/.test(href)
 
 type CvLink = { where: string; download: string | undefined }
 
-// Every <a> in the site's source whose href is the CV, with the source text
-// of its download attribute.
+// Every JSX element in the site's source whose href refers to the CV, whatever
+// its tag (<a>, <Link> or any other), with the source text of its download
+// attribute. An href computed elsewhere is out of reach here; e2e/cv.spec.ts
+// checks every rendered CV link in a browser.
 function cvLinksIn(file: string): CvLink[] {
   const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const attribute = (element: ts.JsxOpeningLikeElement, name: string) =>
@@ -132,8 +168,7 @@ function cvLinksIn(file: string): CvLink[] {
   const visit = (node: ts.Node) => {
     if (
       (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
-      node.tagName.getText(source) === 'a' &&
-      CV_HREFS.includes(attribute(node, 'href') ?? '')
+      refersToCv(attribute(node, 'href'))
     ) {
       const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
       links.push({ where: `${path.relative(ROOT, file)}:${line}`, download: attribute(node, 'download') })
