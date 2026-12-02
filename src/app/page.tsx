@@ -332,7 +332,8 @@ export default function Home() {
                     <ul className="marker-list mt-3 flex flex-col gap-2">
                       {e.bullets.map((b, bi) => (
                         <li key={bi} className="pl-4 text-sm leading-relaxed text-ink-2">
-                          {b}
+                          {b.text}
+                          {b.note && <span className="mt-1 block text-[13px] text-ink-3">{b.note}</span>}
                         </li>
                       ))}
                     </ul>
@@ -349,12 +350,7 @@ export default function Home() {
                     {education.degree}, {education.honours}
                   </h4>
                   <div className="text-sm text-cobalt">{education.org}</div>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-2">
-                    Two live full-stack SaaS products on Next.js, TypeScript, and Supabase, backed by 790+ automated
-                    tests, CI/CD, and Row-Level Security on every table. Final-year project: an automated NASDAQ-100
-                    futures strategy, followed by a six-phase, pre-registered research program that honestly
-                    disproved its backtest edge. Industrial placement: DLT Capital.
-                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-2">{education.summary}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {education.coursework.map((c) => (
                       <span key={c} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-[11px] text-ink-3">

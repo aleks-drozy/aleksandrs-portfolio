@@ -314,34 +314,63 @@ export const ossContributions: OssContribution[] = [
 export const ossUnderReview =
   'Nine more fixes are open under maintainer review across scipy, splink, uvicorn, duckdb-python, quantstats, and soccerdata.'
 
+// A bullet may carry a note shown under it, such as the self-reported label
+// on a figure that has no public record.
+export type ExperienceBullet = { text: string; note?: string }
+
 export type ExperienceEntry = {
   when: string
   location: string
   role: string
   org: string
-  bullets: string[]
+  bullets: ExperienceBullet[]
 }
+
+// Roles, dates and bullets as cv.md gives them. The UPS role stays off the site.
+export const SELF_REPORTED_NOTE = 'Self-reported. There is no public record of this figure.'
 
 export const experience: ExperienceEntry[] = [
   {
     when: 'Feb 2025 to Jul 2025',
     location: 'Maynooth',
-    role: 'Quantitative Researcher & Software Engineer (Part-Time)',
+    role: 'Quantitative Researcher & Software Engineer (Full-Time Internship)',
     org: 'DLT Capital',
     bullets: [
-      'Built and tested automated Bitcoin and futures trading bots in PineScript on TradingView, encoding systematic entry, exit, position sizing, and risk-management logic.',
-      'Developed fully rules-based crypto and futures strategies, validated with statistical filters and strict risk controls.',
-      'Generated approximately $15,000 in live trading profit through disciplined, systematic execution.',
+      {
+        text: 'Researched and implemented systematic trading strategies that generated approximately $15,000 in live trading profit, applying technical analysis, statistical filters and strict risk rules.',
+        note: SELF_REPORTED_NOTE,
+      },
+      {
+        text: 'Built and tested automated trading systems for crypto and futures markets, encoding systematic entry/exit, position sizing and risk-management logic in PineScript on TradingView.',
+      },
+      {
+        text: 'Developed the supporting software and backtesting workflows used to research, validate and monitor live strategies, contributing to a more reliable and repeatable research process.',
+      },
     ],
   },
   {
     when: 'Jul 2023 to Apr 2025',
     location: 'Dublin',
-    role: 'Sales Assistant (Part-Time) · Volunteer First Aider',
-    org: 'Circle K · Resus First Aid Ireland',
+    role: 'Sales Assistant (Part-Time)',
+    org: 'Circle K',
     bullets: [
-      'Ran high-volume POS and cash handling under time pressure, holding accuracy and service standards through peak periods.',
-      'Volunteer first aider: assess and respond to medical emergencies calmly, documenting incidents to health-and-safety protocol.',
+      {
+        text: 'Operated POS and payment systems in a high-volume forecourt environment, resolving payment and system issues quickly while maintaining accurate cash handling.',
+      },
+      {
+        text: 'Kept stock levels and store standards under tight time pressure during peak trading, collaborating with colleagues to keep service moving.',
+      },
+    ],
+  },
+  {
+    when: 'Nov 2022 to present',
+    location: 'Dublin',
+    role: 'First Aid Assistant (Volunteer)',
+    org: 'Resus First Aid Ireland',
+    bullets: [
+      {
+        text: 'Assess and respond to medical emergencies calmly under pressure, completing accurate incident documentation and following health-and-safety protocols precisely.',
+      },
     ],
   },
 ]
@@ -352,23 +381,31 @@ export type Education = {
   degree: string
   honours: string
   org: string
+  summary: string
   coursework: string[]
   certifications: string[]
 }
 
+// cv.md Education. The modules are its list, in its order.
 export const education: Education = {
   when: 'Sept 2022 to Sept 2026',
   location: 'Maynooth, Ireland',
   degree: 'B.Sc. (Hons) Computer Science & Software Engineering',
   honours: '2:1 Honours',
   org: 'Maynooth University',
+  summary:
+    'Final-year project: an automated NASDAQ-100 futures strategy in PineScript, later rebuilt and stress-tested in Python as a six-phase, pre-registered research program that disproved its backtest edge. A team project in weekly sprints with a rotating scrum master. Industrial work placement at DLT Capital, February to July 2025.',
   coursework: [
     'Machine Learning & Neural Networks',
-    'AI & Language Processing',
+    'Artificial Intelligence & Language Processing',
     'Parallel & Distributed Systems',
     'Algorithms & Data Structures',
-    'Software Testing & Verification',
+    'Software Design',
+    'Testing & Verification',
+    'Operating Systems (Concurrency)',
+    'Computer Networks',
     'Databases',
+    'Theory of Computation',
   ],
   certifications: ['Claude Code 101 (Anthropic, 2026)', 'Claude Platform 101 (Anthropic, 2026)'],
 }

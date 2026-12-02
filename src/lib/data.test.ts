@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alsoShipped, exhibits, heroMetrics, site } from './data'
+import { alsoShipped, education, exhibits, experience, heroMetrics, site } from './data'
 import { getCaseStudy } from './case-studies'
 
 // Every card on the homepage links to /projects/[slug]. A slug that is
@@ -73,10 +73,42 @@ describe('site + hero', () => {
     }
   })
 
-  it('contact links are well-formed', () => {
+  it('contact links are well formed', () => {
     expect(site.email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
     expect(new URL(site.github).protocol).toBe('https:')
     expect(new URL(site.linkedin).protocol).toBe('https:')
     expect(site.cvUrl).toMatch(/^\//)
+  })
+})
+
+// WP-05: the record as cv.md gives it.
+describe('experience and education', () => {
+  const byOrg = (org: string) => experience.find((e) => e.org === org)
+
+  it('shows DLT Capital as a full-time internship, February to July 2025', () => {
+    const dlt = byOrg('DLT Capital')
+    expect(dlt?.role).toBe('Quantitative Researcher & Software Engineer (Full-Time Internship)')
+    expect(dlt?.when).toBe('Feb 2025 to Jul 2025')
+  })
+
+  it('labels the profit figure as self-reported, right under its bullet', () => {
+    const dlt = byOrg('DLT Capital')!
+    const profit = dlt.bullets.filter((b) => b.text.includes('$15,000'))
+    expect(profit).toHaveLength(1)
+    expect(profit[0].note).toBe('Self-reported. There is no public record of this figure.')
+    // No other bullet carries a note.
+    expect(dlt.bullets.filter((b) => b.note)).toHaveLength(1)
+  })
+
+  it('gives Circle K and the volunteer first aid role their own entries and dates', () => {
+    expect(byOrg('Circle K')?.when).toBe('Jul 2023 to Apr 2025')
+    expect(byOrg('Resus First Aid Ireland')?.when).toBe('Nov 2022 to present')
+    expect(experience.map((e) => e.org)).toEqual(['DLT Capital', 'Circle K', 'Resus First Aid Ireland'])
+  })
+
+  it('lists the modules cv.md lists, and no private test count in the summary', () => {
+    expect(education.coursework).toHaveLength(10)
+    expect(education.coursework).toContain('Theory of Computation')
+    expect(education.summary).not.toMatch(/790|SaaS/)
   })
 })

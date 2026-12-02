@@ -75,7 +75,9 @@ export function dataModuleText(): PlacedText[] {
   add('home:oss', ossIntro, ossUnderReview)
   for (const c of ossContributions) add(`home:oss:${c.repo}`, c.repo, c.org, `PR ${c.prNumber}`, `Merged ${c.merged}`, c.summary)
 
-  for (const e of experience) add(`home:experience:${e.org}`, e.when, e.location, e.role, e.org, ...e.bullets)
+  for (const e of experience) {
+    add(`home:experience:${e.org}`, e.when, e.location, e.role, e.org, ...e.bullets.flatMap((b) => [b.text, b.note]))
+  }
   add(
     'home:education',
     education.when,
@@ -83,6 +85,7 @@ export function dataModuleText(): PlacedText[] {
     education.degree,
     education.honours,
     education.org,
+    education.summary,
     ...education.coursework,
     ...education.certifications,
   )
