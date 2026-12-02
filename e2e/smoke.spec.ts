@@ -1,15 +1,17 @@
 import { expect, test } from '@playwright/test'
 import { compareConsole } from './helpers/known-failures'
-import { describeModes, figureKind, runsScripts, type Mode } from './helpers/modes'
+import { describeModes, figureKind, runsScripts, SMOKE_MODES, type Mode } from './helpers/modes'
 import { documentSize, openFigurePanels, revealAll, trackNetwork, watchPage, type PageProblem } from './helpers/page'
 import { CHECKED_ROUTES, expectedStatus, NOT_FOUND_ROUTE } from './helpers/routes'
 import { viewportName } from './helpers/viewports'
 
 // V-06: no console errors and no failed requests on any checked route, in
-// every mode that runs the site's own scripts plus JavaScript off. The
-// blocked-chunks mode fails requests on purpose, so it is not here.
+// every mode. The only failures a mode may cause are its own: JavaScript off
+// refuses script requests, and blocked-chunks aborts every script chunk.
 // Also logs the homepage height for M-09.
-const SMOKE_MODES: Mode[] = ['default', 'reduced-motion', 'no-webgl', 'no-js', 'forced-colors']
+
+// The script chunks that blocked-chunks mode aborts (SCRIPT_CHUNKS in helpers/modes.ts).
+const SCRIPT_CHUNK_URL = /\/_next\/static\/chunks\/[^/?#]+\.js(\?|#|$)/
 
 // Console warnings that are allowed, and why. Anything else fails.
 const ALLOWED_WARNINGS: { pattern: RegExp; why: string }[] = [
@@ -23,17 +25,23 @@ const ALLOWED_WARNINGS: { pattern: RegExp; why: string }[] = [
   },
 ]
 
+// The console line the browser writes for a resource that did not load.
+const lostResource = (p: PageProblem) => p.kind === 'console-error' && p.text.startsWith('Failed to load resource')
+
 function unexpected(problems: PageProblem[], route: string, pageUrl: string, mode: Mode): string[] {
   return problems
     .filter((p) => !(p.kind === 'console-warning' && ALLOWED_WARNINGS.some((a) => a.pattern.test(p.text))))
     // With JavaScript off the browser refuses every script request; that is the mode, not a fault.
     .filter((p) => !(mode === 'no-js' && p.kind === 'request-failed' && p.resourceType === 'script'))
+    // blocked-chunks aborts the script chunks on purpose, and the browser logs
+    // each one it lost. Any other failure in that mode counts.
+    .filter((p) => !(mode === 'blocked-chunks' && SCRIPT_CHUNK_URL.test(p.url ?? '') && (p.kind === 'request-failed' || lostResource(p))))
     .filter((p) => {
       // The not-found route answers 404 by design; its status is asserted on its own.
       if (route !== NOT_FOUND_ROUTE || p.url !== pageUrl) return true
-      return !(p.kind === 'bad-status' || (p.kind === 'console-error' && p.text.startsWith('Failed to load resource')))
+      return !(p.kind === 'bad-status' || lostResource(p))
     })
-    .map((p) => `${p.kind}: ${p.text}`)
+    .map((p) => `${p.kind}: ${p.text}${p.url && !p.text.includes(p.url) ? ` (${p.url})` : ''}`)
 }
 
 describeModes(SMOKE_MODES, (mode) => {

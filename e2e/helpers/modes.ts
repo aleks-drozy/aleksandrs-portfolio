@@ -7,6 +7,9 @@ export type Mode = (typeof MODES)[number]
 // The three modes the axe scan and the reflow check run in.
 export const THREE_MODES = ['default', 'reduced-motion', 'no-webgl'] as const satisfies readonly Mode[]
 
+// The smoke spec (V-06: no console errors in any mode) runs in every mode.
+export const SMOKE_MODES = MODES
+
 type ContextOptions = Parameters<typeof test.use>[0]
 
 // Context options per mode. The config already pins the defaults
