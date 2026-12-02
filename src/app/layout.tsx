@@ -3,6 +3,7 @@ import { Fraunces } from 'next/font/google'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { SkipLink } from '@/components/SkipLink'
+import { RouteFocusReset } from '@/components/RouteFocusReset'
 import './globals.css'
 
 const fraunces = Fraunces({
@@ -56,6 +57,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* First in the tab order on every route, before any header (A-02). */}
         <SkipLink />
+        {/* After a client-side route change, Tab starts again at the skip link (R-03). */}
+        <RouteFocusReset />
         {children}
       </body>
     </html>

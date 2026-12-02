@@ -5,8 +5,8 @@ import { CHECKED_ROUTES } from './helpers/routes'
 
 // R-03 (plan section 5.6): no smooth scrolling anywhere. In-page jumps land at
 // once, and after following an exhibit link with Enter the new page is at the
-// top and the route announcer names the new page. The skip link assertion
-// joins in WP-11a.
+// top, its first Tab stop is the skip link (added in WP-11a) and the route
+// announcer names the new page.
 //
 // Runs with and without reduced motion: neither may animate a scroll.
 
@@ -121,7 +121,7 @@ describeModes(['default', 'reduced-motion'], () => {
     ).toBeLessThanOrEqual(LANDING_TOLERANCE)
   })
 
-  test('following an exhibit link with Enter lands at the top and announces the new page by its title or h1', async ({ page }) => {
+  test('following an exhibit link with Enter lands at the top, starts Tab at the skip link and announces the new page by its title or h1', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' })
     const homeTitle = await page.title()
 
@@ -166,5 +166,13 @@ describeModes(['default', 'reduced-motion'], () => {
     // site, so either is accepted; nothing else is. WP-13 gives every route its
     // own title and tightens this to the title alone.
     await expect(page.locator('#__next-route-announcer__')).toHaveText(new RegExp(`^(${escapeRegExp(newTitle)}|${escapeRegExp(heading)})$`))
+
+    // The first Tab stop on the new page is its skip link, shown on focus,
+    // and the page is still at the top.
+    await page.keyboard.press('Tab')
+    const skip = page.getByRole('link', { name: 'Skip to main content' })
+    await expect(skip).toBeFocused()
+    await expect(skip).toBeInViewport()
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
   })
 })
