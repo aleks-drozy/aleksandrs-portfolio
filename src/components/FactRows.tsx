@@ -14,7 +14,7 @@ export function FactRows() {
           className="grid grid-cols-1 gap-0.5 border-t border-hair py-2.5 short:py-2 short-narrow:gap-0 short-narrow:py-1.5 md:grid-cols-[7.5rem_minmax(0,1fr)] md:gap-x-4"
         >
           <dt className="font-mono text-xs uppercase leading-5 tracking-[0.08em] text-ink-3 short-narrow:leading-4 md:pt-px">{row.term}</dt>
-          <dd className="text-sm leading-normal text-ink md:text-[15px]">
+          <dd className="text-pretty text-sm leading-normal text-ink md:text-[15px]">
             {row.value.map((part, i) =>
               typeof part === 'string' ? (
                 part

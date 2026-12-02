@@ -38,7 +38,7 @@ export function Hero({ container }: { container: string }) {
               className="h-11 w-11 rounded-full border border-hair object-cover ring-1 ring-cobalt/10 sm:h-14 sm:w-14 md:row-span-2 md:h-16 md:w-16"
             />
             <p className="font-serif text-xl leading-tight text-ink md:self-end md:text-[22px]">{site.name}</p>
-            <p className="col-span-2 text-sm leading-snug text-ink-2 md:col-span-1 md:col-start-2 md:self-start">{site.status}</p>
+            <p className="col-span-2 text-pretty text-sm leading-snug text-ink-2 md:col-span-1 md:col-start-2 md:self-start">{site.status}</p>
           </div>
 
           {/* 2. Headline: plain text, no entrance animation, no per-word spans. */}
@@ -88,7 +88,7 @@ export function Hero({ container }: { container: string }) {
           {/* 5 and 6. The proof strip: the lede, then the three numbers, each a link. */}
           <div className="mt-6 border-t border-hair pt-5 short:mt-5 short:pt-4">
             {/* At most 48 characters per line: about 21.5em of Geist at 16 px. */}
-            <p data-first-screen="lede" className="max-w-[21.5em] text-base leading-relaxed text-ink-2">
+            <p data-first-screen="lede" className="max-w-[21.5em] text-pretty text-base leading-relaxed text-ink-2">
               <KeepHyphenated text={site.lede} />
             </p>
             <ul data-first-screen="numbers" className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-y-3 sm:gap-y-2">
