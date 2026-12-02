@@ -3,10 +3,10 @@
   "axe": [
     {
       "rule": "heading-order",
-      "nodes": 4,
+      "nodes": 3,
       "routes": ["/"],
       "owner": "WP-11a",
-      "note": "Heading levels skip from h2 to h4 and h5 on the homepage."
+      "note": "Heading levels skip from h2 to h4 and h5 on the homepage (Experience, Stack, Character). WP-07 removed the fourth, the Also shipped cards."
     },
     {
       "rule": "scrollable-region-focusable",

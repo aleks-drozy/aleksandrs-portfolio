@@ -33,6 +33,7 @@ export const SPEC_SETS = {
   'route-change': ['core'],
   'no-dashes': ['core'],
   'text-size': ['core'],
+  archive: ['core'],
   reflow: ['reflow', 'core'],
   'stat-values': ['reflow', 'core'],
   fold: ['fold'],

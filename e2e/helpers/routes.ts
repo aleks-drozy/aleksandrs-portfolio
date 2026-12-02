@@ -1,12 +1,13 @@
 import { caseStudies } from '../../src/lib/case-studies'
 
-// The routes every browser spec checks (plan section 5.1).
-// `/archive` joins this list in WP-07, the package that builds it.
+// The routes every browser spec checks (plan section 5.1). `/archive`
+// joined in WP-07, the package that built it.
 
 export const NOT_FOUND_ROUTE = '/this-page-does-not-exist'
 
 export const CHECKED_ROUTES = [
   '/',
+  '/archive',
   '/projects/options-pricing-engine',
   // Renders Fig. 01, the equity curve.
   '/projects/fyp-trading-strategy',

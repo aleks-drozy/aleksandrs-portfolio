@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { fontsReady, lineBoxes } from './helpers/page'
-import { CHECKED_ROUTES, expectedStatus, NOT_FOUND_ROUTE, OTHER_CASE_STUDY_ROUTES } from './helpers/routes'
+import { CHECKED_ROUTES, expectedStatus, OTHER_CASE_STUDY_ROUTES } from './helpers/routes'
 import { viewportName } from './helpers/viewports'
 
 // M-02: no number breaks across lines inside a value. Every hero number,
@@ -73,9 +73,11 @@ for (const route of CHECKED_ROUTES) {
   test(`stat values stay whole: ${route}`, async ({ page }) => {
     const response = await page.goto(route, { waitUntil: 'networkidle' })
     expect(response?.status()).toBe(expectedStatus(route))
-    // The homepage has three hero numbers and the exhibit stats; a case study has its metrics.
+    // The homepage has three hero numbers and the exhibit stats; a case study
+    // has its metrics. /archive is a list of lines and shows no stat values.
     if (route === '/') expect(await page.locator(VALUES).count()).toBeGreaterThan(3)
-    else if (route !== NOT_FOUND_ROUTE) expect(await page.locator(VALUES).count()).toBeGreaterThan(0)
+    else if (route.startsWith('/projects/')) expect(await page.locator(VALUES).count()).toBeGreaterThan(0)
+    else expect(await page.locator(VALUES).count(), `${route} should show no stat values`).toBe(0)
     const problems = await wholeValueProblems(page, route)
     expect(problems, `at ${viewportName(page.viewportSize()!)}:\n${problems.join('\n')}`).toEqual([])
   })
