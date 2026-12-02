@@ -47,3 +47,32 @@ jobs:
       - run: npm ci
 
       - run: npm run build
+
+  # Browser suite: builds and starts the production site, then runs the
+  # Playwright specs in Chromium (WebGL through SwiftShader, see
+  # playwright.config.ts) against e2e/known-failures.json.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps --only-shell chromium
+
+      - run: npm run e2e
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
