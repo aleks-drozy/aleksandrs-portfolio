@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alsoShipped, countWord, education, exhibits, experience, heroMetrics, ossContributions, ossIntro, site } from './data'
+import { alsoShipped, character, countWord, education, exhibits, experience, heroMetrics, ossContributions, ossIntro, site } from './data'
 import { getCaseStudy } from './case-studies'
 
 // Every card on the homepage links to /projects/[slug]. A slug that is
@@ -172,6 +172,22 @@ describe('hero numbers', () => {
   it('labels the trading profit as self-reported', () => {
     const profit = heroMetrics.find((m) => m.value.includes('$'))
     expect(profit?.label).toMatch(/self-reported/i)
+  })
+})
+
+// WP-06: the Character panels say what his part is and what Claude Code does,
+// and keep only what cv.md says.
+describe('character panels', () => {
+  it('has a "How I work with AI" panel that names his part and Claude Code’s', () => {
+    const ai = character.find((c) => c.title === 'How I work with AI')
+    expect(ai?.copy).toContain('I set the question, the design and what counts as a pass. Claude Code writes the code.')
+    expect(ai?.copy).toMatch(/Tests, CI and a real browser decide whether it is done/)
+    expect(ai?.copy).toMatch(/AI agents built them to a process I set up, I did not hand-write the code/)
+  })
+
+  it('drops the claims cv.md does not make', () => {
+    const all = character.map((c) => `${c.title} ${c.copy}`).join(' ')
+    expect(all).not.toMatch(/walk through the reasoning|every architecture call|pairing partner|commit history|All-Ireland|\bI write\b|human-directed/i)
   })
 })
 

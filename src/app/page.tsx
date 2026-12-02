@@ -19,6 +19,7 @@ import {
   experience,
   education,
   skillGroups,
+  STRONGEST_LANGUAGE,
   character,
 } from '@/lib/data'
 import { getCaseStudy } from '@/lib/case-studies'
@@ -374,20 +375,40 @@ export default function Home() {
         {/* ---------- SKILLS ---------- */}
         <section id="skills" className="border-t border-hair">
           <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Toolbox" title="The stack I can actually work in." index="06 / STACK" />
+            <SectionHeader eyebrow="Stack" title="What I build with" index="06 / STACK" />
 
-            <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
               {skillGroups.map((g, i) => (
                 <Reveal key={g.name} delay={i * 60}>
                   <h5 className="mb-3.5 border-b border-hair pb-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
                     {g.name}
                   </h5>
+                  {g.note && <p className="mb-3.5 text-[13px] leading-snug text-ink-2">{g.note}</p>}
                   <ul className="flex flex-col gap-2">
-                    {g.items.map((s) => (
-                      <li key={s} className="text-sm text-ink">
-                        {s}
-                      </li>
-                    ))}
+                    {g.items.map((s) => {
+                      // Each working-knowledge language links a project on this site that uses it.
+                      const project = g.linkProjects && s.project ? getCaseStudy(s.project) : undefined
+                      return (
+                        <li
+                          key={s.name}
+                          className={
+                            g.name === STRONGEST_LANGUAGE
+                              ? 'font-serif text-[1.35rem] leading-tight text-ink'
+                              : 'text-sm text-ink'
+                          }
+                        >
+                          {s.name}
+                          {project && (
+                            <Link
+                              href={`/projects/${project.slug}`}
+                              className="block text-[13px] leading-snug text-ink-3 transition-colors hover:text-cobalt"
+                            >
+                              {project.title}
+                            </Link>
+                          )}
+                        </li>
+                      )
+                    })}
                   </ul>
                 </Reveal>
               ))}

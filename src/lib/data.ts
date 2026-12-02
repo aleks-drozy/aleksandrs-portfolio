@@ -199,7 +199,7 @@ export const exhibits: Exhibit[] = [
     kicker: 'Systems programming',
     title: 'jobq: Durable Job Queue (Go)',
     blurb:
-      'A durable job queue written from scratch in Go, standard library only: at-least-once delivery, actor-per-topic concurrency, leases with lazy expiry, and a CRC-checked, group-committed write-ahead log that cuts per-operation cost from 550µs to 65µs under sixteen producers. A crash harness kills the process cold, mid-write, across five rounds: zero acknowledged jobs lost, zero resurrected. Conservation and unique-settlement invariants hold under the race detector across thousands of randomized interleavings.',
+      'A durable job queue in Go, standard library only: at-least-once delivery, actor-per-topic concurrency, leases with lazy expiry, and a CRC-checked, group-committed write-ahead log that cuts per-operation cost from 550µs to 65µs under sixteen producers. A crash harness kills the process cold, mid-write, across five rounds: zero acknowledged jobs lost, zero resurrected. Conservation and unique-settlement invariants hold under the race detector across thousands of randomized interleavings.',
     tags: ['Go', 'Write-Ahead Log', 'Property-Based Testing'],
     stats: [
       { value: '65µs', label: 'Per-op under 16 producers' },
@@ -430,31 +430,84 @@ export const education: Education = {
   certifications: ['Claude Code 101 (Anthropic, 2026)', 'Claude Platform 101 (Anthropic, 2026)'],
 }
 
-export type SkillGroup = { name: string; items: string[] }
+// The Stack section, "What I build with" (WP-06, H-09). Java stands alone as
+// the strongest language; its basis line is his own words from cv.md, the
+// same words the public CV uses (question 6, a merge gate). Every other
+// language is working knowledge, built with Claude Code and checked with
+// tests, and links a project on this site that uses it. Tools are cut to
+// what the projects on the site use: each names one (a case study slug).
+// Pine Script stays off this list until Alex says how the 2025 strategy was
+// written (WP-00b item 6e); its case study states no build method either.
+export type SkillItem = { name: string; project?: string }
+export type SkillGroup = { name: string; note?: string; items: SkillItem[]; linkProjects?: boolean }
+
+export const STRONGEST_LANGUAGE = 'Strongest language'
+export const WORKING_KNOWLEDGE = 'Working knowledge'
 
 export const skillGroups: SkillGroup[] = [
-  { name: 'Languages', items: ['Python', 'TypeScript', 'JavaScript', 'Go', 'Java', 'C++', 'SQL', 'PowerShell', 'PineScript', 'HTML & CSS'] },
-  { name: 'Frameworks', items: ['React', 'Next.js', 'Node.js', 'Express', 'FastAPI', 'pandas', 'NumPy', 'Tailwind CSS', 'Framer Motion'] },
-  { name: 'AI & ML', items: ['LLM integration (Anthropic, Groq)', 'AI agents & tool-use (MCP, Claude Code)', 'Prompt engineering', 'Applied ML & meta-labelling'] },
-  { name: 'Testing & Tools', items: ['Vitest', 'Playwright', 'pytest', 'Git & GitHub Actions', 'Supabase', 'PostgreSQL', 'MongoDB', 'Vercel', 'Jupyter', 'Postman', 'TradingView'] },
+  {
+    name: STRONGEST_LANGUAGE,
+    note: 'The first language I learned, the one I used most at college, and the language of all my LeetCode practice.',
+    items: [{ name: 'Java' }],
+  },
+  {
+    name: WORKING_KNOWLEDGE,
+    note: 'Built with Claude Code and checked with tests.',
+    linkProjects: true,
+    items: [
+      { name: 'Python', project: 'options-pricing-engine' },
+      { name: 'TypeScript', project: 'trading-dashboard' },
+      { name: 'Go', project: 'jobq' },
+      { name: 'SQL', project: 'irish-property-price-index' },
+      { name: 'PowerShell', project: 'jarvis' },
+    ],
+  },
+  {
+    name: 'Data and research',
+    items: [
+      { name: 'pandas', project: 'fyp-strategy-engine' },
+      { name: 'NumPy', project: 'fyp-strategy-engine' },
+      { name: 'pytest', project: 'fyp-strategy-engine' },
+      { name: 'scikit-learn', project: 'alpha-signal-lab' },
+      { name: 'LightGBM', project: 'alpha-signal-lab' },
+      { name: 'dbt', project: 'irish-property-price-index' },
+      { name: 'DuckDB', project: 'irish-property-price-index' },
+      { name: 'Splink', project: 'registry-resolve' },
+    ],
+  },
+  {
+    name: 'Tools',
+    items: [
+      { name: 'Claude Code', project: 'options-pricing-engine' },
+      { name: 'Anthropic API', project: 'prompt-placebo' },
+      { name: 'Next.js', project: 'trading-dashboard' },
+      { name: 'FastAPI', project: 'trading-dashboard' },
+      { name: 'Supabase', project: 'personal-performance-os' },
+      { name: 'Electron', project: 'jarvis' },
+      { name: 'GitHub Actions', project: 'fyp-strategy-engine' },
+      { name: 'Vercel', project: 'trading-dashboard' },
+    ],
+  },
 ]
 
 export type CharacterPanel = { title: string; copy: string }
 
+// WP-06: the judo and trading panels keep only what cv.md says. The coaching
+// sentence waits on WP-00b item 6a: it is cut if Alex says no.
 export const character: CharacterPanel[] = [
   {
     title: 'Judo: 16 years, black belt',
     copy:
-      'Multiple All-Ireland medals, and I have represented Ireland at international level. These days I give back as much as I compete: I coach kids at my club and train and coach alongside Irish judo pathway members. Competing taught me to stay composed when things get ugly and to lose without excuses; coaching taught me to break hard things down until they are teachable. It also pointed me at a real problem to solve: I built Maken, an AI weight-cut SaaS, for athletes like me.',
+      'Black belt, with 16 years of competitive judo at regional, national and international level. Multiple Irish national medals, and I have represented Ireland at international competitions. I coach kids at my club and train and coach alongside Irish judo pathway members.',
   },
   {
     title: 'Algorithmic trading',
     copy:
-      'Funded-account holder with verified real payouts, focused on NASDAQ-100 E-mini futures during NY morning sessions. I write strategies, test assumptions, and execute with predefined risk. It is a useful pressure test for engineering judgment: vague thinking gets punished quickly, and the only thing that survives is a system you can actually trust.',
+      'Funded-account holder with verified real payouts. I develop and trade systematic strategies, bridging quantitative research with live execution.',
   },
   {
-    title: 'AI-assisted, human-directed',
+    title: 'How I work with AI',
     copy:
-      'I use Claude Code the way I would use a fast pairing partner: it accelerates implementation and red-teams my decisions when I ask it to, and the commit history on these repos says so openly. Every statistical method, every architecture call, and every decision about what to hedge or cut is mine, and I can walk through the reasoning on any commit. Verification is the part I never delegate: tests, CI, and driving the thing in a real browser before calling it done.',
+      'I set the question, the design and what counts as a pass. Claude Code writes the code. Tests, CI and a real browser decide whether it is done. Seven Java projects on my GitHub are different: AI agents built them to a process I set up, I did not hand-write the code, and each README says so.',
   },
 ]

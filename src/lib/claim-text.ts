@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
-import { caseStudies } from './case-studies'
+import { caseStudies, getCaseStudy } from './case-studies'
 import { howBuiltLine } from './how-built'
 import {
   alsoShipped,
@@ -89,7 +89,10 @@ export function dataModuleText(): PlacedText[] {
     ...education.coursework,
     ...education.certifications,
   )
-  for (const g of skillGroups) add('home:skills', g.name, ...g.items)
+  for (const g of skillGroups) {
+    const titles = g.linkProjects ? g.items.map((i) => (i.project ? getCaseStudy(i.project)?.title : undefined)) : []
+    add('home:skills', g.name, g.note, ...g.items.map((i) => i.name), ...titles)
+  }
   character.forEach((c, i) => add(`home:character:${i + 1}`, c.title, c.copy))
 
   for (const cs of caseStudies) {

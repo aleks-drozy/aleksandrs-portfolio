@@ -533,7 +533,7 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Systems programming',
     title: 'jobq: Durable Job Queue (Go)',
     year: '2026',
-    timeline: 'Built from scratch, standard library only',
+    timeline: 'Go standard library only',
     howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Go', 'Write-Ahead Log', 'Property-Based Testing'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/jobq' }],
@@ -546,7 +546,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'What it is',
         paragraphs: [
-          'A durable, single-node job queue written from scratch in Go using only the standard library, the systems-programming piece, built to be explained rather than just to run. At-least-once delivery, leases with lazy expiry, retries with per-job attempt budgets, delayed jobs, and dead-letter queues.',
+          'A durable, single-node job queue in Go using only the standard library, the systems-programming piece, built to be explained rather than just to run. At-least-once delivery, leases with lazy expiry, retries with per-job attempt budgets, delayed jobs, and dead-letter queues.',
         ],
       },
       {
