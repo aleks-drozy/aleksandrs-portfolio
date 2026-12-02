@@ -4,12 +4,17 @@
 // how-built key in EXHIBIT_KEYS below, and everything that depends on it
 // reads it from here:
 //   - "lead-a": listed in Selected work, and its case study says lead A;
+//   - "lead-b": listed in Selected work, and its case study says lead B;
 //   - "archive": listed at the end of the archive instead, with lead B;
 //   - "pending": listed with lead B, the weaker claim, until its key is set.
 // The shared note under the Selected work heading uses the plan's own note
-// only once every listed exhibit is lead A; until then it is lead B. A
-// release build (src/lib/release.ts) stops while any key is pending or while
-// one of the first three listed exhibits is not lead A.
+// only once every listed exhibit is lead A; otherwise it is lead B.
+//
+// A release build (src/lib/release.ts) stops while any key is pending, while
+// Selected work would be empty, or while the order is not one of the two
+// closed answers: the first three listed exhibits all lead A (the plan's
+// rule), or every listed exhibit lead B in the plan's order (the plan
+// amendment of 2026-12-02). A mix of lead A and lead B keeps the first rule.
 //
 // Keys are set only from content Alex has approved. An agent never sets one.
 
@@ -18,19 +23,20 @@ import { OPEN_SOURCE, archiveProjects, countWord, exhibits, type ArchiveEntry, t
 import { LEADS, type HowBuilt } from './how-built'
 import { assertRelease, type Env, type ReleaseReport } from './release'
 
-export type ExhibitKey = 'pending' | 'lead-a' | 'archive'
+export type ExhibitKey = 'pending' | 'lead-a' | 'lead-b' | 'archive'
 
 export type ExhibitKeys = Readonly<Record<string, ExhibitKey>>
 
-// One key per exhibit. All pending on 2026-12-02.
+// One key per exhibit. Set on 2026-12-02 from Alex's answer: all seven stay
+// listed, in the plan's order, with lead B.
 export const EXHIBIT_KEYS: ExhibitKeys = {
-  'options-pricing-engine': 'pending',
-  'fyp-strategy-engine': 'pending',
-  jobq: 'pending',
-  'irish-property-price-index': 'pending',
-  'registry-resolve': 'pending',
-  'alpha-signal-lab': 'pending',
-  'prompt-placebo': 'pending',
+  'options-pricing-engine': 'lead-b',
+  'fyp-strategy-engine': 'lead-b',
+  jobq: 'lead-b',
+  'irish-property-price-index': 'lead-b',
+  'registry-resolve': 'lead-b',
+  'alpha-signal-lab': 'lead-b',
+  'prompt-placebo': 'lead-b',
 }
 
 // Only Fig. 02 renders a real figure (Fig. 02a and Fig. 02b), so it alone is
@@ -67,18 +73,28 @@ export function howBuiltFor(slug: string, how: HowBuilt, keys: ExhibitKeys = EXH
   return { ...how, lead: isExhibit && keyOf(slug, keys) === 'lead-a' ? 'A' : 'B' }
 }
 
-// What stops a release: a key still pending, a first-three exhibit that is
-// not lead A, or a key for something that is not an exhibit.
+// Every exhibit listed in Selected work is keyed lead-b: the second closed
+// answer, plan order with lead B for all.
+export function allLeadB(keys: ExhibitKeys = EXHIBIT_KEYS): boolean {
+  const listed = selectedWork(keys)
+  return listed.length > 0 && listed.every((ex) => keyOf(ex.slug, keys) === 'lead-b')
+}
+
+// What stops a release: a key still pending, an empty Selected work list, a
+// first-three exhibit that is not lead A (unless every listed exhibit is
+// lead B), or a key for something that is not an exhibit.
 export function orderProblems(keys: ExhibitKeys = EXHIBIT_KEYS): string[] {
   const problems: string[] = []
   for (const ex of exhibits) {
     if (keyOf(ex.slug, keys) === 'pending') problems.push(`${ex.slug} has no how-built key yet`)
   }
-  selectedWork(keys)
-    .slice(0, 3)
-    .forEach((ex, i) => {
+  const listed = selectedWork(keys)
+  if (listed.length === 0) problems.push('Selected work would be empty: every exhibit is keyed to the archive')
+  if (!allLeadB(keys)) {
+    listed.slice(0, 3).forEach((ex, i) => {
       if (keyOf(ex.slug, keys) !== 'lead-a') problems.push(`${ex.slug} is number ${i + 1} in Selected work but is not lead A`)
     })
+  }
   for (const slug of Object.keys(keys)) {
     if (!exhibits.some((ex) => ex.slug === slug)) problems.push(`${slug} has a key but is not an exhibit`)
   }
@@ -105,13 +121,15 @@ export function selectedWorkTitle(keys: ExhibitKeys = EXHIBIT_KEYS): string {
 
 // The shared note under the Selected work heading. The plan's note claims
 // the design, so it is used only once every listed exhibit carries lead A
-// ("Designed and directed by me"); until then the note is lead B, the same
+// ("Designed and directed by me"); otherwise the note is lead B, the same
 // approved words each case study shows.
 export const HOW_THESE_WERE_BUILT = 'How these were built:'
 export const SETTLED_NOTE = 'I set the question, the design and what counts as a pass. Claude Code writes the code. Tests decide whether it is done.'
 
 export function selectedWorkNote(keys: ExhibitKeys = EXHIBIT_KEYS): string {
-  return orderSettled(keys) ? SETTLED_NOTE : LEADS.B
+  const listed = selectedWork(keys)
+  const allLeadA = listed.length > 0 && listed.every((ex) => keyOf(ex.slug, keys) === 'lead-a')
+  return orderSettled(keys) && allLeadA ? SETTLED_NOTE : LEADS.B
 }
 
 export function archiveTitle(keys: ExhibitKeys = EXHIBIT_KEYS): string {
