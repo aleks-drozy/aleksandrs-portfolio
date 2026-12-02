@@ -33,6 +33,7 @@ export const SPEC_SETS = {
   'route-change': ['core'],
   'no-dashes': ['core'],
   reflow: ['reflow', 'core'],
+  'stat-values': ['reflow', 'core'],
   fold: ['fold'],
 } as const satisfies Record<string, readonly ViewportSet[]>
 

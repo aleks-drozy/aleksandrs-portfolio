@@ -196,3 +196,27 @@ export async function fontsReady(page: Page): Promise<void> {
     await document.fonts.ready
   })
 }
+
+// How many line boxes each element's text takes up. The text's client rects
+// are taken top to bottom; a rect starts a new line when its top is more
+// than half its own height below the current line's top. (Grouping by
+// vertical overlap would miss a wrap in tightly set text, where the glyph
+// boxes of two lines overlap.)
+export async function lineBoxes(locator: Locator): Promise<number[]> {
+  return locator.evaluateAll((elements) =>
+    elements.map((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).sort((a, b) => a.top - b.top)
+      let lines = 0
+      let lineTop = -Infinity
+      for (const rect of rects) {
+        if (rect.top - lineTop > rect.height / 2) {
+          lines++
+          lineTop = rect.top
+        }
+      }
+      return lines
+    }),
+  )
+}

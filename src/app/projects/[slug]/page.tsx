@@ -9,6 +9,8 @@ import { site } from '@/lib/data'
 
 const CONTAINER = 'mx-auto w-full max-w-[820px] px-6 sm:px-8'
 
+const HAS_NUMBER = /\d/
+
 export function generateStaticParams() {
   return caseStudies.map((c) => ({ slug: c.slug }))
 }
@@ -89,12 +91,17 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           </div>
         )}
 
-        {/* metrics */}
+        {/* metrics: one column on a phone, so no value or label is squeezed.
+            A value with a number in it never breaks across lines; a value in
+            words, such as a verdict, may wrap between them in a narrow cell. */}
         {cs.metrics && (
-          <div className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-hair bg-hair sm:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-hair bg-hair sm:grid-cols-2 lg:grid-cols-4">
             {cs.metrics.map((m) => (
               <div key={m.label} className="bg-surface px-4 py-5">
-                <div className="font-serif text-[1.6rem] leading-none tracking-[-0.01em] text-cobalt">
+                <div
+                  data-stat-value
+                  className={`${HAS_NUMBER.test(m.value) ? 'whitespace-nowrap ' : ''}font-serif text-[1.6rem] leading-none tracking-[-0.01em] text-cobalt`}
+                >
                   <MetricValue value={m.value} duration={1.2} />
                 </div>
                 <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{m.label}</div>

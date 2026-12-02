@@ -111,7 +111,7 @@ export default function Home() {
               <dl className="mt-9 flex flex-wrap gap-9">
                 {heroMetrics.map((m) => (
                   <div key={m.label}>
-                    <dd className="font-serif text-[1.9rem] leading-none tracking-[-0.01em] text-cobalt">
+                    <dd data-stat-value className="whitespace-nowrap font-serif text-[1.9rem] leading-none tracking-[-0.01em] text-cobalt">
                       <MetricValue value={m.value} duration={1.2} />
                     </dd>
                     <dt className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">
@@ -207,10 +207,10 @@ export default function Home() {
                   </div>
 
                   {ex.stats && (
-                    <div className="flex gap-6 md:flex-col md:gap-4 md:pt-1 md:text-right">
+                    <div className="flex flex-wrap gap-x-6 gap-y-4 md:flex-col md:flex-nowrap md:gap-4 md:pt-1 md:text-right">
                       {ex.stats.map((s) => (
                         <div key={s.label}>
-                          <div className="font-serif text-[1.35rem] leading-none tracking-[-0.01em] text-ink">
+                          <div data-stat-value className="whitespace-nowrap font-serif text-[1.35rem] leading-none tracking-[-0.01em] text-ink">
                             <MetricValue value={s.value} duration={1.2} />
                           </div>
                           <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{s.label}</div>

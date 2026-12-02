@@ -1,9 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { caseStudies } from '../src/lib/case-studies'
 import { findDashes } from '../src/lib/dashes'
 import { describeModes, figureKind, THREE_MODES } from './helpers/modes'
 import { openFigurePanels, revealAll } from './helpers/page'
-import { CHECKED_ROUTES, expectedStatus } from './helpers/routes'
+import { CHECKED_ROUTES, expectedStatus, OTHER_CASE_STUDY_ROUTES } from './helpers/routes'
 
 // H-01, rendered half: no en dash, em dash or double hyphen used as a dash in
 // what a page shows or says about itself. src/lib/no-dashes.test.ts checks
@@ -75,14 +74,10 @@ describeModes(THREE_MODES, (mode) => {
 })
 
 // Every other case study, as served, in the default mode.
-const OTHER_CASE_STUDIES = caseStudies
-  .map((cs) => `/projects/${cs.slug}`)
-  .filter((route) => !(CHECKED_ROUTES as readonly string[]).includes(route))
-
 test('no dashes: every other case study', async ({ page }) => {
-  expect(OTHER_CASE_STUDIES.length).toBeGreaterThan(0)
+  expect(OTHER_CASE_STUDY_ROUTES.length).toBeGreaterThan(0)
   const found: string[] = []
-  for (const route of OTHER_CASE_STUDIES) {
+  for (const route of OTHER_CASE_STUDY_ROUTES) {
     const response = await page.goto(route)
     expect(response?.status(), route).toBe(200)
     found.push(...dashes(await pageText(page)).map((line) => `${route} ${line}`))
