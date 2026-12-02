@@ -13,6 +13,8 @@ export const site = {
     'Computer Science & Software Engineering graduate (Maynooth, 2026). I ship production systems end to end: live SaaS, an agentic AI assistant, a durable job queue in Go, and five pre-registered research programs that publish their verdict even when the answer is no. Five fixes merged upstream into other teams’ codebases.',
   email: 'aleksandrs.drozdovs2005@gmail.com',
   cvUrl: '/cv.pdf',
+  // The name the CV saves under. next.config.ts sends the same name for /cv.pdf.
+  cvFileName: 'Aleksandrs-Drozdovs-CV.pdf',
   github: 'https://github.com/aleks-drozy',
   linkedin: 'https://www.linkedin.com/in/aleksandrsdrozdovs/',
 }

@@ -64,7 +64,7 @@ export function SiteNav() {
             </li>
           ))}
           <li>
-            <a href={site.cvUrl} className="btn btn-ghost !min-h-9 !px-4 text-xs" target="_blank" rel="noopener noreferrer">
+            <a href={site.cvUrl} download={site.cvFileName} className="btn btn-ghost !min-h-9 !px-4 text-xs">
               CV
             </a>
           </li>
@@ -114,12 +114,11 @@ export function SiteNav() {
             <li>
               <a
                 href={site.cvUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                download={site.cvFileName}
                 onClick={() => setOpen(false)}
                 className="block py-3 font-mono text-sm uppercase tracking-[0.08em] text-cobalt"
               >
-                Download CV ↗
+                Download CV
               </a>
             </li>
           </ul>

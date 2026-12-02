@@ -42,13 +42,5 @@
       "note": "Hydration text mismatch with reduced motion on: the count-up numbers (MetricValue) render the counter on the server and plain text on the client. WP-09 removes them."
     }
   ],
-  "checks": [
-    {
-      "check": "cv-download-file-name",
-      "actual": "cv.pdf",
-      "routes": ["/"],
-      "owner": "WP-01",
-      "note": "The CV saves as cv.pdf. WP-01 names it Aleksandrs-Drozdovs-CV.pdf; whichever of the two fast lane pull requests merges second deletes this entry."
-    }
-  ]
+  "checks": []
 }
