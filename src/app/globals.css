@@ -77,6 +77,25 @@ body {
   background: color-mix(in srgb, var(--color-ink-3) 60%, transparent);
 }
 
+/* ---- the one marker: a 6 px cobalt square ---- */
+/* It sits before every eyebrow label and every bullet in a .marker-list.
+   Nothing on the page that marks an item may read as a dash. */
+.eyebrow::before,
+.marker-list > li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--color-cobalt);
+  flex: none;
+}
+@media (forced-colors: active) {
+  .eyebrow::before,
+  .marker-list > li::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
 /* ---- eyebrow / mono micro-label ---- */
 .eyebrow {
   font-family: var(--font-mono);
@@ -88,16 +107,17 @@ body {
   align-items: center;
   gap: 0.625rem;
 }
-.eyebrow::before {
-  content: "";
-  width: 22px;
-  height: 1px;
-  background: var(--color-cobalt);
-  display: inline-block;
-  flex: none;
+
+/* ---- bullet list: the marker hangs in the item's left padding ---- */
+.marker-list > li {
+  position: relative;
 }
-.eyebrow--plain::before {
-  display: none;
+.marker-list > li::before {
+  position: absolute;
+  left: 0;
+  /* centred on the first line; the em value is for browsers without lh */
+  top: 0.6em;
+  top: calc(0.5lh - 3px);
 }
 
 /* ---- buttons ---- */

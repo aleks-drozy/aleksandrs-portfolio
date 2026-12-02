@@ -327,10 +327,9 @@ export default function Home() {
                     </div>
                     <h4 className="mt-1.5 font-semibold">{e.role}</h4>
                     <div className="text-sm text-cobalt">{e.org}</div>
-                    <ul className="mt-3 flex flex-col gap-2">
+                    <ul className="marker-list mt-3 flex flex-col gap-2">
                       {e.bullets.map((b, bi) => (
-                        <li key={bi} className="pl-4 text-sm leading-relaxed text-ink-2 [text-indent:-1rem]">
-                          <span className="mr-2 text-cobalt">—</span>
+                        <li key={bi} className="pl-4 text-sm leading-relaxed text-ink-2">
                           {b}
                         </li>
                       ))}

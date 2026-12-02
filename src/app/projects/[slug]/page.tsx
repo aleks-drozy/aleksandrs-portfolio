@@ -121,10 +121,9 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                 </p>
               ))}
               {s.bullets && (
-                <ul className="mt-3 flex flex-col gap-2.5">
+                <ul className="marker-list mt-3 flex flex-col gap-2.5">
                   {s.bullets.map((b, i) => (
-                    <li key={i} className="pl-5 leading-relaxed text-ink-2 [text-indent:-1.25rem]">
-                      <span className="mr-2.5 text-cobalt">—</span>
+                    <li key={i} className="pl-5 leading-relaxed text-ink-2">
                       {b}
                     </li>
                   ))}
