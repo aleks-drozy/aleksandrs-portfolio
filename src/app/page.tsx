@@ -11,6 +11,7 @@ import { MetricValue } from '@/components/MetricValue'
 import { Disclosure } from '@/components/Disclosure'
 import { SectionHeader } from '@/components/SectionHeader'
 import { ProjectLinks } from '@/components/ProjectLinks'
+import { AgentBuiltBlock } from '@/components/AgentBuiltBlock'
 import {
   site,
   heroMetrics,
@@ -333,6 +334,14 @@ export default function Home() {
                 </Reveal>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* ---------- AI-AGENT-BUILT ---------- */}
+        {/* After his own record and before the archive; no nav item (plan section 4.4). */}
+        <section id="ai-built" className="border-t border-hair">
+          <div className={`${CONTAINER} py-20 md:py-28`}>
+            <AgentBuiltBlock />
           </div>
         </section>
 

@@ -4,6 +4,10 @@ import ts from 'typescript'
 import { caseStudies, getCaseStudy } from './case-studies'
 import { howBuiltLine } from './how-built'
 import {
+  AGENT_BUILT_LABEL,
+  AGENT_BUILT_ROLE_LINE,
+  agentBuilt,
+  agentBuiltRepos,
   character,
   education,
   experience,
@@ -110,6 +114,10 @@ export function dataModuleText(): PlacedText[] {
     ...education.coursework,
     ...education.certifications,
   )
+  // The AI-agent-built block: its heading, lead, role line and footnote, then one place per repo row.
+  add('home:agent-built', AGENT_BUILT_LABEL, agentBuilt.title, agentBuilt.lead, `${agentBuilt.roleLineIntro} ${AGENT_BUILT_ROLE_LINE}`, agentBuilt.footnote)
+  for (const r of agentBuiltRepos) add(`home:agent-built:${r.repo}`, AGENT_BUILT_LABEL, r.repo, r.line, `${r.tests} JUnit tests`)
+
   for (const g of skillGroups) {
     const titles = g.linkProjects ? g.items.map((i) => (i.project ? getCaseStudy(i.project)?.title : undefined)) : []
     add('home:skills', g.name, g.note, ...g.items.flatMap((i) => [i.name, i.detail]), ...titles)

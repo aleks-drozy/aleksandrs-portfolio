@@ -319,6 +319,69 @@ export const archiveProjects: ArchiveEntry[] = [
   },
 ]
 
+// The AI-agent-built block (plan section 4.4, WP-08, H-05): seven Java repos
+// that AI agents built to a process Alex set up. The plan was written for six;
+// bond-auction-recompute was published on 2026-12-02 and is the seventh. The
+// block sits after Experience and before the archive, has no nav item, and
+// is never part of Selected work, a hero number or the Stack section. Every
+// row carries the label; the role line is quoted character for character.
+// Lines and test counts are from cv.md and article-digest.md.
+export const AGENT_BUILT_LABEL = 'AI-agent-built'
+export const AGENT_BUILT_ROLE_LINE = 'Commissioned by Alex. Researched, chosen, designed, written and tested by AI agents.'
+
+export type AgentBuiltRepo = { repo: string; line: string; tests: number }
+
+export const agentBuiltRepos: AgentBuiltRepo[] = [
+  {
+    repo: 'webhook-reliability-lab',
+    line: 'Sends signed webhooks with duplicates, late and forged deliveries to a correct receiver and to 13 receivers broken on purpose. Everything is local and made up.',
+    tests: 95,
+  },
+  {
+    repo: 'fund-report-preflight',
+    line: 'Checks a fund manager’s AIFMD Annex IV report before upload against ESMA’s schema and 21 of the Central Bank of Ireland’s 183 published data-quality codes. Not a compliance tool; submits nothing.',
+    tests: 99,
+  },
+  {
+    repo: 'eu261-rules-engine',
+    line: 'EU261 flight delay and cancellation rules as decision tables, each row citing its article, with 70 worked cases. Not legal advice.',
+    tests: 237,
+  },
+  {
+    repo: 'route-reconcile',
+    line: 'Compares a model of Linux kernel routes with an invented switch table, shows where traffic would differ and plans the fixes in a safe order. The switch table format is invented.',
+    tests: 261,
+  },
+  {
+    repo: 'failover-bench',
+    line: 'Simulates a three-link gateway under the Linux bonding active-backup rules and replays any run exactly from a seed. A model, not tested against a real kernel or hardware.',
+    tests: 213,
+  },
+  {
+    repo: 'defined-terms-check',
+    line: 'Reads a contract draft and lists defined terms that are missing, unused, defined twice or inconsistent. Fixed rules, not an LLM. Not legal advice.',
+    tests: 115,
+  },
+  {
+    repo: 'bond-auction-recompute',
+    line: 'Rebuilds the published prices of US Treasury note and bond auctions from their yields with the regulation’s formulas, in exact fractions. Works from a dated copy of public results; not investment advice.',
+    tests: 240,
+  },
+]
+
+export const agentBuiltUrl = (repo: string) => `https://github.com/aleks-drozy/${repo}`
+
+const agentCount = countWord(agentBuiltRepos.length)
+
+export const agentBuilt = {
+  title: `${countWord(agentBuiltRepos.length, { capital: true })} Java projects built by AI agents, commissioned by me.`,
+  // His part first; every role in the process named as an AI agent.
+  lead: `I set up the process, commissioned each project and chose to publish it. Everything else was done by AI agents (Claude Code) working from a spec: a separate agent that wrote the expected answers, builder agents, a test-engineer agent, four reviewer agents, CI, and a five-seat board of AI reviewers that had to approve the result. I did not hand-write the code, and each README says so. These ${agentCount} are not evidence of my own Java.`,
+  roleLineIntro: 'Every README says:',
+  footnote:
+    'Test totals are from each repo’s latest CI run, checked on 1 December 2026 (bond-auction-recompute on 2 December). Each total includes one skipped test.',
+}
+
 // A bullet may carry a note shown under it, such as the self-reported label
 // on a figure that has no public record.
 export type ExperienceBullet = { text: string; note?: string }
