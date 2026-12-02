@@ -1,4 +1,4 @@
-# Backtest Engine — Design Spec
+# Backtest Engine: Design Spec
 
 **Date:** 2026-04-18
 **Owner:** Aleksandrs Drozdovs
@@ -8,7 +8,7 @@
 
 ## Context
 
-The portfolio already contains a FYP case study page for the IFVG+CISD NASDAQ-100 strategy. This project extends that by building the *infrastructure* behind such strategies — a reusable backtesting engine that can run any registered strategy through the same pipeline. The goal is to signal to quant/finance interviewers that you understand not just one strategy but the tooling that evaluates strategies systematically.
+The portfolio already contains a FYP case study page for the IFVG+CISD NASDAQ-100 strategy. This project extends that by building the *infrastructure* behind such strategies: a reusable backtesting engine that can run any registered strategy through the same pipeline. The goal is to signal to quant/finance interviewers that you understand not just one strategy but the tooling that evaluates strategies systematically.
 
 ---
 
@@ -17,14 +17,14 @@ The portfolio already contains a FYP case study page for the IFVG+CISD NASDAQ-10
 1. Demonstrate software engineering depth: clean engine/strategy separation, extensible strategy registry.
 2. Show quantitative breadth: classic benchmarks (SMA crossover, RSI mean-reversion) alongside your own FYP research.
 3. Deliver a live results page on the portfolio at `/projects/backtest-engine` that renders equity curves, metrics, and a strategy comparison table.
-4. Automate the pipeline — push to the engine repo, results update automatically on the portfolio.
+4. Automate the pipeline: push to the engine repo, results update automatically on the portfolio.
 
 ## Non-Goals
 
 - No live trading, no brokerage integration.
 - No portfolio optimisation or multi-asset allocation.
-- No advanced walk-forward (rolling or anchored windows) — simple train/test split only.
-- No interactive parameter tuning on the dashboard — results are pre-computed.
+- No advanced walk-forward (rolling or anchored windows): simple train/test split only.
+- No interactive parameter tuning on the dashboard: results are pre-computed.
 
 ---
 
@@ -60,7 +60,7 @@ aleksander-portfolio/           ← existing repo
 **Data flow:**
 1. `run_all.py` fetches OHLCV via yfinance → caches to CSV → runs each registered strategy → writes `results/backtest_results.json`.
 2. GitHub Actions runs `run_all.py` on push to `main`, copies the JSON to `aleksander-portfolio/src/data/backtest_results.json`, and pushes to `master` with `[skip ci]`.
-3. Vercel auto-deploys the portfolio. The dashboard page reads the JSON at build time — fully static, zero runtime dependency.
+3. Vercel auto-deploys the portfolio. The dashboard page reads the JSON at build time, fully static, zero runtime dependency.
 
 ---
 
@@ -85,11 +85,11 @@ class Strategy(ABC):
 
 Accepts a `Strategy` instance and an OHLCV `DataFrame`. Handles:
 
-- **Slippage** — 2 basis points per side, applied at fill price.
-- **Commissions** — $2 per trade (flat), subtracted from PnL at open/close.
-- **Walk-forward split** — configurable `train_pct` (default `0.70`). Metrics computed separately for in-sample and out-of-sample periods.
-- **Position sizing** — fixed 1 unit per trade. Keeps strategies comparable.
-- **Direction enforcement** — signals filtered against `strategy.direction` before execution.
+- **Slippage**: 2 basis points per side, applied at fill price.
+- **Commissions**: $2 per trade (flat), subtracted from PnL at open/close.
+- **Walk-forward split**: configurable `train_pct` (default `0.70`). Metrics computed separately for in-sample and out-of-sample periods.
+- **Position sizing**: fixed 1 unit per trade. Keeps strategies comparable.
+- **Direction enforcement**: signals filtered against `strategy.direction` before execution.
 
 ### Metrics (computed per period)
 
@@ -115,9 +115,9 @@ Accepts a `Strategy` instance and an OHLCV `DataFrame`. Handles:
 **NQ=F data note:** yfinance coverage on continuous futures contracts can be patchy before 2020. Test the fetch early in development. Fallback order: NQ=F → ES=F → FYP CSV (local file committed to the engine repo).
 
 **Strategy rationale:**
-- SMA Crossover is the canonical trend-following benchmark — every quant interviewer knows its expected behaviour.
+- SMA Crossover is the canonical trend-following benchmark: every quant interviewer knows its expected behaviour.
 - RSI Mean Reversion contrasts it with a counter-trend approach, demonstrating regime awareness.
-- IFVG+CISD is the original FYP research — run through the same engine as the classics, making the comparison credible.
+- IFVG+CISD is the original FYP research: run through the same engine as the classics, making the comparison credible.
 
 ---
 
@@ -172,8 +172,8 @@ Path in portfolio repo: `src/data/backtest_results.json`
 ```
 
 **Schema decisions:**
-- Equity curves reset to `10000` at the start of each period — in-sample and OOS are visually comparable.
-- Weekly sampling — daily data for 5 years (~1,250 points) bloats the file; weekly reduces to ~260 points per curve without losing shape.
+- Equity curves reset to `10000` at the start of each period: in-sample and OOS are visually comparable.
+- Weekly sampling: daily data for 5 years (~1,250 points) bloats the file; weekly reduces to ~260 points per curve without losing shape.
 - `generated_at` powers the "last updated" note on the dashboard without any runtime dependency.
 - `description` is emitted by the engine (where the strategy is defined), not hardcoded in the Next.js page.
 
@@ -203,7 +203,7 @@ File: `.github/workflows/run_backtest.yml` in the engine repo. Triggers on push 
 
 ## Next.js Dashboard Page
 
-Route: `/projects/backtest-engine` — same file/layout conventions as the existing FYP case study page.
+Route: `/projects/backtest-engine`: same file/layout conventions as the existing FYP case study page.
 
 ### Dependencies
 
@@ -218,25 +218,25 @@ npm install recharts
 import results from '@/data/backtest_results.json'
 ```
 
-Static import — zero runtime cost, tree-shaken at build time. TypeScript interface `BacktestResults` derived directly from the JSON schema.
+Static import, zero runtime cost, tree-shaken at build time. TypeScript interface `BacktestResults` derived directly from the JSON schema.
 
 ### Page structure (top to bottom)
 
-1. **Header** — back link → `/#featured-work`, eyebrow label, title, one-paragraph description, tech tags: `Python`, `pandas`, `numpy`, `yfinance`, `Recharts`, `GitHub Actions`.
+1. **Header**: back link → `/#featured-work`, eyebrow label, title, one-paragraph description, tech tags: `Python`, `pandas`, `numpy`, `yfinance`, `Recharts`, `GitHub Actions`.
 
-2. **Strategy comparison table** — one row per strategy. Columns: Name, Asset, Direction, Total Return (OOS), Sharpe (OOS), Max Drawdown (OOS), Win Rate (OOS), Trades. OOS metrics only — in-sample is where you fit; OOS is where you're judged. Default sort: OOS Sharpe descending. Sortable by any column via `useState`.
+2. **Strategy comparison table**: one row per strategy. Columns: Name, Asset, Direction, Total Return (OOS), Sharpe (OOS), Max Drawdown (OOS), Win Rate (OOS), Trades. OOS metrics only: in-sample is where you fit; OOS is where you're judged. Default sort: OOS Sharpe descending. Sortable by any column via `useState`.
 
 3. **Strategy cards** (one per strategy, stacked vertically). Each card contains:
    - Strategy name + description
    - Direction badge + params pill row (e.g. `fast=20 slow=50`)
    - Equity curve chart (Recharts `LineChart`):
-     - In-sample line: `#334155` (border-strong — reads as secondary without disappearing on dark backgrounds)
+     - In-sample line: `#334155` (border-strong: reads as secondary without disappearing on dark backgrounds)
      - OOS line: `#2dd4bf` (accent teal)
      - Vertical dashed line at the train/test split date
-     - Both curves reset to 10,000 — share the same y-axis
+     - Both curves reset to 10,000 and share the same y-axis
    - Two metric strips side by side: in-sample (dimmed, `text-muted`) vs out-of-sample (highlighted, `text-primary`)
 
-4. **Footer note** — "Last updated: {generated_at}", slippage/commission assumptions (2 bps + $2/trade), data sources (yfinance).
+4. **Footer note**: "Last updated: {generated_at}", slippage/commission assumptions (2 bps + $2/trade), data sources (yfinance).
 
 ### Visual consistency
 
@@ -247,5 +247,5 @@ Follows the existing portfolio design system: `#07080d` background, `#0f1117` su
 ## Testing
 
 - **Engine unit tests** (`pytest`): one test per strategy verifying signals shape, metrics are non-NaN, equity curve resets to 10,000, weekly sampling reduces point count correctly.
-- **Schema validation**: `run_all.py` validates output JSON against a Pydantic model before writing — catches missing fields before the file reaches the portfolio.
+- **Schema validation**: `run_all.py` validates output JSON against a Pydantic model before writing, which catches missing fields before the file reaches the portfolio.
 - **Portfolio build test**: `next build` in CI catches TypeScript errors on the dashboard page.

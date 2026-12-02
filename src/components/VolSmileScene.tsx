@@ -353,7 +353,7 @@ function Scene({ data, isMobile, onProbe }: { data: GeometryData; isMobile: bool
 
 export default function VolSmileScene() {
   // This component only ever mounts client-side (next/dynamic with
-  // ssr:false), so window/navigator are guaranteed to exist here — the
+  // ssr:false), so window/navigator are guaranteed to exist here; the
   // capability checks can run as lazy initializers instead of an effect.
   const [isMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches)
   const [canRenderWebGL] = useState(() => {
@@ -370,7 +370,7 @@ export default function VolSmileScene() {
   const [probe, setProbe] = useState<Vertex>(() => data.atmPoints[0])
 
   // Keyboard path for the probe: ArrowLeft/Right walk quoted strikes on the
-  // current expiry, ArrowUp/Down switch expiry — refs because line/point
+  // current expiry, ArrowUp/Down switch expiry; refs because line/point
   // count is fixed for this component's lifetime.
   const lineIxRef = useRef(0)
   const pointIxRef = useRef(data.vertices[0].findIndex((v) => v.strike === data.atmPoints[0].strike))
@@ -424,7 +424,7 @@ export default function VolSmileScene() {
             // scale; widen the default hit-test threshold (1 world unit is
             // otherwise too tight here) so probing reliably lands on the
             // nearest marker. Set once, imperatively, on the raycaster this
-            // canvas owns — not a mutation of a value returned from a hook.
+            // canvas owns, not a mutation of a value returned from a hook.
             if (state.raycaster.params.Points) state.raycaster.params.Points.threshold = 0.05
           }}
         >

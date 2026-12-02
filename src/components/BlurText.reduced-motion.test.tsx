@@ -6,7 +6,7 @@ import { mockMatchMedia } from '@/test/setup'
 // Kept separate from any other BlurText test on purpose: framer-motion reads
 // matchMedia('(prefers-reduced-motion)') once, on the first motion component
 // mount, and caches the result globally. The mock therefore has to be in
-// place before ANY motion component renders — which only a fresh test file
+// place before ANY motion component renders, which only a fresh test file
 // (vitest isolates module graphs per file) can guarantee.
 
 describe('BlurText with prefers-reduced-motion', () => {

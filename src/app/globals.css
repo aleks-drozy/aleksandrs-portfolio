@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Design system — "engineering ledger" light editorial / cobalt
+   Design system: "engineering ledger", light editorial, cobalt
    ============================================================ */
 @theme {
-  /* cool blue-biased paper — deliberately not warm cream */
+  /* cool blue-biased paper, deliberately not warm cream */
   --color-paper: #f5f7fa;
   --color-surface: #ffffff;
   --color-surface-2: #f0f3f8;

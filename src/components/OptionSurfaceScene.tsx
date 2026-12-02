@@ -297,7 +297,7 @@ function Scene({ res, isMobile, onProbe }: { res: number; isMobile: boolean; onP
 
 export default function OptionSurfaceScene() {
   // This component only ever mounts client-side (next/dynamic with
-  // ssr:false), so window/navigator are guaranteed to exist here — the
+  // ssr:false), so window/navigator are guaranteed to exist here; the
   // capability checks can run as lazy initializers instead of an effect.
   const [isMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches)
   const [canRenderWebGL] = useState(() => {
@@ -319,7 +319,7 @@ export default function OptionSurfaceScene() {
   // no keyboard equivalent, so focusing the canvas and pressing the arrow
   // keys walks the same ATM ring up/down through days-to-expiry. `res` is
   // fixed for the lifetime of this component (isMobile is only read once,
-  // at mount), so a plain ref is enough to track the current row — no
+  // at mount), so a plain ref is enough to track the current row, no
   // effect needed to keep it in sync.
   const ringGrid = useMemo(() => buildSurfaceGrid(res, res), [res])
   const ringAtmIx = useMemo(() => nearestSpotIndex(res), [res])

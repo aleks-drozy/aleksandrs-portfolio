@@ -3,7 +3,7 @@ import { alsoShipped, exhibits, heroMetrics, site } from './data'
 import { getCaseStudy } from './case-studies'
 
 // Every card on the homepage links to /projects/[slug]. A slug that is
-// duplicated or missing from case-studies.ts builds cleanly and 404s live —
+// duplicated or missing from case-studies.ts builds cleanly and 404s live;
 // these tests exist to catch that before it ships.
 
 describe('project slugs', () => {

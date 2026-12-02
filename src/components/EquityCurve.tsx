@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { FYP_EQUITY_POINTS, FYP_RESULTS } from '@/lib/fyp-data'
 
-// real 16:9 coordinate space — uniform scaling, no stretching
+// real 16:9 coordinate space: uniform scaling, no stretching
 const W = 720
 const H = 405
 const PX = 8 // horizontal padding
@@ -81,7 +81,7 @@ export function EquityCurve() {
           {/* zero baseline */}
           <line x1={PX} y1={zeroY} x2={W - PX} y2={zeroY} stroke="var(--color-ink-3)" strokeWidth="1" strokeDasharray="4 5" />
 
-          {/* revealed area + line (solid — clip does the animation) */}
+          {/* revealed area + line (solid; the clip does the animation) */}
           <g clipPath="url(#eqReveal)">
             <path d={area} fill="url(#eqFill)" />
             <path d={line} fill="none" stroke="var(--color-cobalt)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />

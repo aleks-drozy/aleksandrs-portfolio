@@ -14,7 +14,7 @@ Prove, not describe. Every exhibit exists to demonstrate that a claimed result i
 
 ## Brand Personality
 
-Quiet confidence, evidentiary, unshowy. Three words: precise, honest, unhyped. The voice reads like a lab notebook or an engineering postmortem, not a marketing page: numbered exhibits ("Exhibit 03" through "Exhibit 10", with "Fig." reserved for entries that render an actual figure — the hero equity curve is Fig. 01, the Options Pricing Engine row is Fig. 02), metrics stated with their caveats attached (Wilson CIs, "NOT PROVEN" verdicts shown as prominently as wins), self-caught bugs disclosed rather than hidden. Nothing is claimed that isn't backed by a linked, real, running repo or dataset.
+Quiet confidence, evidentiary, unshowy. Three words: precise, honest, unhyped. The voice reads like a lab notebook or an engineering postmortem, not a marketing page: numbered exhibits ("Exhibit 03" through "Exhibit 10", with "Fig." reserved for entries that render an actual figure: the hero equity curve is Fig. 01, the Options Pricing Engine row is Fig. 02), metrics stated with their caveats attached (Wilson CIs, "NOT PROVEN" verdicts shown as prominently as wins), self-caught bugs disclosed rather than hidden. Nothing is claimed that isn't backed by a linked, real, running repo or dataset.
 
 ## Anti-references
 

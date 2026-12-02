@@ -2,11 +2,11 @@
 // its quoted mids into the smile shown in Fig. 02b. The snapshot itself
 // (src/lib/spy-smile-snapshot.json) is a thinned export of
 // https://github.com/aleks-drozy/options-pricing-engine/blob/main/data/spy_chain.json
-// — a small band of strikes around spot, at 5 real listed expiries, kept as
+// as a small band of strikes around spot, at 5 real listed expiries, kept as
 // raw quoted mids only. No implied vol is pre-baked into the snapshot: it is
 // recovered here, client-side, on every load, by inverting each mid through
 // the same closed-form `blackScholesCall` used by the neighboring
-// Black-Scholes surface (Fig. 02) — bisection root-find on volatility.
+// Black-Scholes surface (Fig. 02), by bisection root-find on volatility.
 import { blackScholesCall } from './black-scholes'
 import snapshot from './spy-smile-snapshot.json'
 
@@ -32,7 +32,7 @@ export type SpySnapshot = {
 export const SPY_SNAPSHOT = snapshot as SpySnapshot
 
 // Flat-vol assumption of the neighboring Black-Scholes surface (BS_PARAMS.vol
-// in black-scholes.ts) — the reference every real line in this figure bends
+// in black-scholes.ts): the reference every real line in this figure bends
 // away from.
 export const FLAT_VOL_REFERENCE = 0.15
 
@@ -88,7 +88,7 @@ export function buildSmileLines(data: SpySnapshot = SPY_SNAPSHOT): SmileLine[] {
     }))
 }
 
-// Nearest quoted strike to spot within a single smile line — used for both
+// Nearest quoted strike to spot within a single smile line, used for both
 // the ATM tick annotation and the default probe position.
 export function nearestStrikePoint(line: SmileLine, spot: number): SmilePoint {
   return line.points.reduce((best, p) => (Math.abs(p.strike - spot) < Math.abs(best.strike - spot) ? p : best))
