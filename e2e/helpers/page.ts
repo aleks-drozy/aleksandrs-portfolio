@@ -6,8 +6,7 @@ const CLOSED_DISCLOSURE = 'main button[aria-expanded="false"][aria-controls]'
 
 // Waits until React has hydrated the element and the main thread is idle.
 // Before that, a click is handled by the server HTML alone: a disclosure
-// button does nothing, a link does a full page load, and under reduced motion
-// the hydration mismatch that WP-09 removes swaps the page's DOM mid jump.
+// button does nothing and a link does a full page load.
 export async function hydrated(locator: Locator): Promise<void> {
   await expect
     .poll(() => locator.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactProps$'))), {
@@ -97,8 +96,12 @@ export async function openFigurePanels(page: Page, kind: 'webgl' | 'fallback'): 
   return panelIds.length
 }
 
-// Scrolls through the whole page so scroll-triggered blocks reveal themselves,
-// returns to the top, and waits for finite animations and transitions to end.
+// Scrolls through the whole page so anything that loads or starts on scroll
+// does, returns to the top, and waits for time-based animations and
+// transitions to end. The CSS scroll fade (WP-09) follows the scroll position,
+// so back at the top the blocks below the first screen are faded out again;
+// a check that reads every block as a visitor sees it once scrolled to
+// calls showAtRest() as well.
 export async function revealAll(page: Page): Promise<void> {
   await page.evaluate(async () => {
     // 'instant' overrides any CSS smooth scrolling, so each jump lands at once.
@@ -115,8 +118,21 @@ export async function revealAll(page: Page): Promise<void> {
   await settleAnimations(page)
 }
 
-// Waits until no finite animation or transition is running, and stays quiet
-// for three checks in a row, so a transition that starts late is caught too.
+// The class of the CSS scroll fade (globals.css).
+export const SCROLL_FADE = 'scroll-fade'
+
+// Puts every scroll fade block in the state it reaches once scrolled into
+// view (full opacity, no offset), whatever the scroll position. For checks
+// that read the whole page at once, such as the axe scan: the fade itself is
+// checked by e2e/scroll-fade.spec.ts.
+export async function showAtRest(page: Page): Promise<void> {
+  await page.addStyleTag({ content: `.${SCROLL_FADE} { animation: none !important; }` })
+}
+
+// Waits until no time-based animation or transition is running, and stays
+// quiet for three checks in a row, so a transition that starts late is caught
+// too. Scroll-driven animations (the scroll fade) follow the scroll position,
+// not time, so they are not waited for.
 export async function settleAnimations(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const pause = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)))
@@ -124,6 +140,7 @@ export async function settleAnimations(page: Page): Promise<void> {
     for (let i = 0; i < 200 && quiet < 3; i++) {
       const running = document
         .getAnimations()
+        .filter((a) => a.timeline === document.timeline)
         .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity)
       if (running.length === 0) {
         quiet++

@@ -4,7 +4,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { compareAxe } from './helpers/known-failures'
 import { describeModes, figureKind, THREE_MODES } from './helpers/modes'
-import { openFigurePanels, revealAll } from './helpers/page'
+import { openFigurePanels, revealAll, showAtRest } from './helpers/page'
 import { CHECKED_ROUTES, expectedStatus } from './helpers/routes'
 import { viewportName } from './helpers/viewports'
 
@@ -21,6 +21,9 @@ describeModes(THREE_MODES, (mode) => {
       expect(response?.status()).toBe(expectedStatus(route))
       await openFigurePanels(page, figureKind(mode))
       await revealAll(page)
+      // axe skips a block at opacity 0, so every faded block is scanned as it
+      // shows once scrolled to (WP-09 made the fade follow the scroll position).
+      await showAtRest(page)
 
       const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
 

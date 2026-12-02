@@ -7,15 +7,16 @@ import { viewportName } from './helpers/viewports'
 // exhibit stat and case study metric (marked data-stat-value) is one line box
 // at 320, 360 and 375 wide. At every width in the reflow and core sets, a
 // value with a digit in it is one line box, and no value runs out of its box.
-// The checked routes run in the default mode, after every count-up has
-// finished. The other case studies run with reduced motion, where each value
-// shows its final text at once; the layout is the same.
+// The checked routes run in the default mode. The other case studies run with
+// reduced motion; the layout is the same. Since WP-09 every value is plain
+// server-rendered text, so the settle check below should pass at once.
 
 const PHONE_WIDTHS = [320, 360, 375]
 
 const VALUES = '[data-stat-value]'
 
-// Scrolls each value into view in turn, so every count-up starts.
+// Scrolls each value into view in turn, so anything tied to the scroll
+// position (a scroll fade on its block) has run.
 async function showEachValue(page: Page) {
   await page.locator(VALUES).evaluateAll(async (elements) => {
     for (const el of elements) {

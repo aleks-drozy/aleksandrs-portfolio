@@ -1,7 +1,3 @@
-'use client'
-
-import { useRef } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { FYP_EQUITY_POINTS, FYP_RESULTS } from '@/lib/fyp-data'
 
 // real 16:9 coordinate space: uniform scaling, no stretching
@@ -11,11 +7,14 @@ const PX = 8 // horizontal padding
 const PT = 26 // top padding
 const PB = 30 // bottom padding
 
-export function EquityCurve() {
-  const ref = useRef<SVGSVGElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-10% 0px' })
-  const reduce = useReducedMotion()
+// The class on the clip rect that draws the line (globals.css). The markup
+// itself is the finished figure: the clip is full width, so with reduced
+// motion, without CSS animation support or before any script runs, the whole
+// curve shows at first paint. Only with motion allowed does the CSS animation
+// widen the clip from nothing, once. No element is ever transparent.
+export const FIG_DRAW_CLASS = 'fig-draw'
 
+export function EquityCurve() {
   const pnls = FYP_EQUITY_POINTS.map((p) => p.pnl)
   const minPnl = Math.min(0, ...pnls)
   const maxPnl = Math.max(...pnls)
@@ -45,7 +44,6 @@ export function EquityCurve() {
 
       <div className="relative aspect-[16/9] w-full">
         <svg
-          ref={ref}
           viewBox={`0 0 ${W} ${H}`}
           className="h-full w-full"
           role="img"
@@ -57,14 +55,7 @@ export function EquityCurve() {
               <stop offset="100%" stopColor="var(--color-cobalt)" stopOpacity="0" />
             </linearGradient>
             <clipPath id="eqReveal">
-              <motion.rect
-                x="0"
-                y="0"
-                height={H}
-                initial={{ width: reduce ? W : 0 }}
-                animate={{ width: reduce || inView ? W : 0 }}
-                transition={{ duration: 1.5, ease: [0.23, 1, 0.32, 1] }}
-              />
+              <rect className={FIG_DRAW_CLASS} x="0" y="0" width={W} height={H} />
             </clipPath>
           </defs>
 
@@ -81,22 +72,13 @@ export function EquityCurve() {
           {/* zero baseline */}
           <line x1={PX} y1={zeroY} x2={W - PX} y2={zeroY} stroke="var(--color-ink-3)" strokeWidth="1" strokeDasharray="4 5" />
 
-          {/* revealed area + line (solid; the clip does the animation) */}
+          {/* area, line and end marker (solid; the clip does the drawing, so
+              the marker appears when the line reaches it) */}
           <g clipPath="url(#eqReveal)">
             <path d={area} fill="url(#eqFill)" />
             <path d={line} fill="none" stroke="var(--color-cobalt)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx={endX} cy={endY} r="4.5" fill="var(--color-cobalt)" />
           </g>
-
-          {/* endpoint marker */}
-          <motion.circle
-            cx={endX}
-            cy={endY}
-            r="4.5"
-            fill="var(--color-cobalt)"
-            initial={{ opacity: reduce ? 1 : 0 }}
-            animate={{ opacity: reduce || inView ? 1 : 0 }}
-            transition={{ duration: 0.4, delay: reduce ? 0 : 1.35 }}
-          />
         </svg>
 
         <span className="pointer-events-none absolute bottom-1.5 left-0 font-mono text-[10px] text-ink-3">Jan 2025</span>

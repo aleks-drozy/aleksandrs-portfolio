@@ -6,7 +6,6 @@ import { howBuiltLine } from '@/lib/how-built'
 import { howBuiltFor } from '@/lib/exhibit-gate'
 import { EquityCurve } from '@/components/EquityCurve'
 import { ReadingRule } from '@/components/ReadingRule'
-import { MetricValue } from '@/components/MetricValue'
 import { site } from '@/lib/data'
 
 const CONTAINER = 'mx-auto w-full max-w-[820px] px-6 sm:px-8'
@@ -107,7 +106,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                   data-stat-value
                   className={`${HAS_NUMBER.test(m.value) ? 'whitespace-nowrap ' : ''}font-serif text-[1.6rem] leading-none tracking-[-0.01em] text-cobalt`}
                 >
-                  <MetricValue value={m.value} duration={1.2} />
+                  {m.value}
                 </div>
                 <div className="mt-2 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{m.label}</div>
               </div>

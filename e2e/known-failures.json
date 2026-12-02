@@ -33,14 +33,6 @@
     }
   ],
   "scrollWidth": [],
-  "console": [
-    {
-      "text": "Minified React error #418",
-      "routes": ["/", "/projects/options-pricing-engine", "/projects/fyp-trading-strategy", "/projects/jobq"],
-      "modes": ["reduced-motion"],
-      "owner": "WP-09",
-      "note": "Hydration text mismatch with reduced motion on: the count-up numbers (MetricValue) render the counter on the server and plain text on the client. WP-09 removes them."
-    }
-  ],
+  "console": [],
   "checks": []
 }

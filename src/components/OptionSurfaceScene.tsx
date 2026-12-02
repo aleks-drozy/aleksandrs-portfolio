@@ -21,8 +21,8 @@ const MAX_POLAR = THREE.MathUtils.degToRad(65)
 const EASE_BACK_MS = 600
 
 // Solves the CSS-style cubic-bezier(x1,y1,x2,y2) easing for y at a given
-// x (time fraction), matching the [0.23, 1, 0.32, 1] curve already used by
-// BlurText/EquityCurve elsewhere in the site.
+// x (time fraction), matching the [0.23, 1, 0.32, 1] curve (--ease-out-expo)
+// that the Fig. 01 line draw uses in globals.css.
 function cubicBezierEase(x1: number, y1: number, x2: number, y2: number) {
   const sampleCurveX = (u: number) => 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u
   const sampleCurveY = (u: number) => 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u

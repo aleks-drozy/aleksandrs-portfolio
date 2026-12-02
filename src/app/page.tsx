@@ -2,12 +2,9 @@ import { Fragment } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { SiteNav } from '@/components/SiteNav'
-import { Reveal } from '@/components/Reveal'
 import { EquityCurve } from '@/components/EquityCurve'
 import { OptionSurfacePanel } from '@/components/OptionSurfacePanel'
 import { VolSmilePanel } from '@/components/VolSmilePanel'
-import BlurText from '@/components/BlurText'
-import { MetricValue } from '@/components/MetricValue'
 import { Disclosure } from '@/components/Disclosure'
 import { SectionHeader } from '@/components/SectionHeader'
 import { ProjectLinks } from '@/components/ProjectLinks'
@@ -36,6 +33,12 @@ import {
 } from '@/lib/exhibit-gate'
 
 const CONTAINER = 'mx-auto w-full max-w-[1180px] px-6 sm:px-8'
+
+// Blocks below the first screen fade in as they scroll into view. CSS only
+// (globals.css): without the feature, or with reduced motion, they simply show.
+// The hero, the Selected work header, the first exhibit row, Contact and the
+// footer never carry it (plan WP-09).
+const FADE = 'scroll-fade'
 
 const [emailUser, emailDomain] = site.email.split('@')
 
@@ -84,28 +87,10 @@ export default function Home() {
               <span className="eyebrow">
                 {site.status} · {site.location}
               </span>
+              {/* Plain server-rendered text: no entrance animation, no per-word spans. */}
               <h1 className="mt-5 text-balance font-serif text-[clamp(2.5rem,6vw,4.25rem)] font-medium leading-[1.02] tracking-[-0.02em]">
-                <BlurText
-                  as="span"
-                  text={site.headline}
-                  animateBy="words"
-                  delay={90}
-                  stepDuration={0.5}
-                  easing={[0.23, 1, 0.32, 1]}
-                  animationFrom={{ filter: 'blur(8px)', opacity: 0, y: 12 }}
-                  animationTo={[{ filter: 'blur(0px)', opacity: 1, y: 0 }]}
-                />
-                <BlurText
-                  as="span"
-                  className="italic text-cobalt"
-                  text={site.headlineAccent}
-                  animateBy="words"
-                  delay={90}
-                  stepDuration={0.5}
-                  easing={[0.23, 1, 0.32, 1]}
-                  animationFrom={{ filter: 'blur(8px)', opacity: 0, y: 12 }}
-                  animationTo={[{ filter: 'blur(0px)', opacity: 1, y: 0 }]}
-                />
+                <span className="block">{site.headline}</span>{' '}
+                <span className="block italic text-cobalt">{site.headlineAccent}</span>
               </h1>
               <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-ink-2">{site.lede}</p>
 
@@ -113,7 +98,7 @@ export default function Home() {
                 {heroMetrics.map((m) => (
                   <div key={m.label}>
                     <dd data-stat-value className="whitespace-nowrap font-serif text-[1.9rem] leading-none tracking-[-0.01em] text-cobalt">
-                      <MetricValue value={m.value} duration={1.2} />
+                      {m.value}
                     </dd>
                     <dt className="mt-2 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
                       <a href={m.href} className="border-b border-transparent transition-colors hover:border-cobalt hover:text-cobalt">
@@ -134,9 +119,8 @@ export default function Home() {
               </div>
             </div>
 
-            <Reveal>
-              <EquityCurve />
-            </Reveal>
+            {/* Fig. 01 is never wrapped and never starts transparent; only its line draws (WP-09). */}
+            <EquityCurve />
           </div>
         </header>
 
@@ -154,10 +138,9 @@ export default function Home() {
               {work.map((ex, i) => {
                 return (
                 <Fragment key={ex.slug}>
-                <Reveal
-                  as="article"
+                <article
                   className={`grid grid-cols-1 items-start gap-7 py-7 md:grid-cols-[100px_1fr_auto] ${
-                    i === 0 ? 'border-t border-ink' : 'border-t border-hair'
+                    i === 0 ? 'border-t border-ink' : `border-t border-hair ${FADE}`
                   }`}
                 >
                   <div className="pt-1 font-mono text-xs tracking-[0.06em] text-cobalt">
@@ -187,14 +170,14 @@ export default function Home() {
                       {ex.stats.map((s) => (
                         <div key={s.label}>
                           <div data-stat-value className="whitespace-nowrap font-serif text-[1.35rem] leading-none tracking-[-0.01em] text-ink">
-                            <MetricValue value={s.value} duration={1.2} />
+                            {s.value}
                           </div>
                           <div className="mt-1 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{s.label}</div>
                         </div>
                       ))}
                     </div>
                   )}
-                </Reveal>
+                </article>
                 {ex.slug === 'options-pricing-engine' && (
                   <div className="mb-2 md:ml-[128px]">
                     <Disclosure label="Fig. 02a · Live Black-Scholes price surface" hint="Interactive · WebGL">
@@ -241,16 +224,13 @@ export default function Home() {
           <div className={`${CONTAINER} py-20 md:py-28`}>
             <SectionHeader eyebrow="Open source" title="Merged upstream, under other people's review." index="UPSTREAM" />
 
-            <Reveal>
-              <p className="-mt-4 mb-10 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">{ossIntro}</p>
-            </Reveal>
+            <p className={`-mt-4 mb-10 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2 ${FADE}`}>{ossIntro}</p>
 
             <div>
               {ossContributions.map((c, i) => (
-                <Reveal
-                  as="article"
+                <article
                   key={c.prUrl}
-                  className={`grid grid-cols-1 items-start gap-4 py-6 md:grid-cols-[180px_1fr_auto] md:gap-7 ${
+                  className={`grid grid-cols-1 items-start gap-4 py-6 md:grid-cols-[180px_1fr_auto] md:gap-7 ${FADE} ${
                     i === 0 ? 'border-t border-ink' : 'border-t border-hair'
                   }`}
                 >
@@ -270,7 +250,7 @@ export default function Home() {
                   >
                     PR {c.prNumber} ↗
                   </a>
-                </Reveal>
+                </article>
               ))}
             </div>
 
@@ -285,7 +265,7 @@ export default function Home() {
             <div className="grid grid-cols-1 gap-14 md:grid-cols-2">
               <div>
                 {experience.map((e, i) => (
-                  <Reveal key={e.org} className={`py-5 ${i === 0 ? '' : 'border-t border-hair'}`}>
+                  <div key={e.org} className={`py-5 ${FADE} ${i === 0 ? '' : 'border-t border-hair'}`}>
                     <div className="font-mono text-[11px] tracking-[0.06em] text-ink-3">
                       {e.when} · {e.location}
                     </div>
@@ -299,12 +279,12 @@ export default function Home() {
                         </li>
                       ))}
                     </ul>
-                  </Reveal>
+                  </div>
                 ))}
               </div>
 
               <div>
-                <Reveal className="py-5">
+                <div className={`py-5 ${FADE}`}>
                   <div className="font-mono text-[11px] tracking-[0.06em] text-ink-3">
                     {education.when} · {education.location}
                   </div>
@@ -320,9 +300,9 @@ export default function Home() {
                       </span>
                     ))}
                   </div>
-                </Reveal>
+                </div>
 
-                <Reveal className="border-t border-hair py-5">
+                <div className={`border-t border-hair py-5 ${FADE}`}>
                   <div className="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">Certifications</div>
                   <ul className="mt-2.5 flex flex-col gap-1.5">
                     {education.certifications.map((c) => (
@@ -331,7 +311,7 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
-                </Reveal>
+                </div>
               </div>
             </div>
           </div>
@@ -378,8 +358,8 @@ export default function Home() {
             <SectionHeader eyebrow="Stack" title="What I build with" index="STACK" />
 
             <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
-              {skillGroups.map((g, i) => (
-                <Reveal key={g.name} delay={i * 60}>
+              {skillGroups.map((g) => (
+                <div key={g.name} className={FADE}>
                   <h5 className="mb-3.5 border-b border-hair pb-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
                     {g.name}
                   </h5>
@@ -411,7 +391,7 @@ export default function Home() {
                       )
                     })}
                   </ul>
-                </Reveal>
+                </div>
               ))}
             </div>
           </div>
@@ -427,11 +407,11 @@ export default function Home() {
             />
             <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
               {character.map((c, i) => (
-                <Reveal key={c.title} delay={i * 80} className="border-t border-ink pt-5">
+                <div key={c.title} className={`border-t border-ink pt-5 ${FADE}`}>
                   <div className="font-mono text-xs tracking-[0.06em] text-cobalt">0{i + 1}</div>
                   <h4 className="mb-2.5 mt-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink">{c.title}</h4>
                   <p className="text-[0.95rem] leading-relaxed text-ink-2">{c.copy}</p>
-                </Reveal>
+                </div>
               ))}
             </div>
           </div>
