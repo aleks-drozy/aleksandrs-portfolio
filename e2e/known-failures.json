@@ -32,15 +32,7 @@
       "note": "The default not-found page has content outside any landmark."
     }
   ],
-  "scrollWidth": [
-    {
-      "scrollWidth": { "linux": 389, "win32": 382 },
-      "routes": ["/"],
-      "viewports": ["320x256", "360x640", "375x812"],
-      "owner": "WP-12a",
-      "note": "The contact email link runs past the viewport. The line renders 7 px wider on the Linux CI runner than on Windows."
-    }
-  ],
+  "scrollWidth": [],
   "console": [
     {
       "text": "Minified React error #418",

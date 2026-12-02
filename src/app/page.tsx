@@ -26,6 +26,8 @@ import { getCaseStudy } from '@/lib/case-studies'
 
 const CONTAINER = 'mx-auto w-full max-w-[1180px] px-6 sm:px-8'
 
+const [emailUser, emailDomain] = site.email.split('@')
+
 const personLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -432,11 +434,13 @@ export default function Home() {
               Available now in Dublin, or remote across the EU and UK. Graduate software engineering, quantitative
               development, AI, fintech, and data-tooling roles. Best next step is email or LinkedIn.
             </p>
+            {/* On a narrow phone the address breaks after the @ and stays inside the viewport. */}
             <a
               href={`mailto:${site.email}`}
-              className="mt-8 inline-block border-b border-cobalt/25 font-serif text-[clamp(1.25rem,3vw,1.9rem)] text-cobalt transition-colors hover:border-cobalt"
+              className="mt-8 inline-block max-w-full border-b border-cobalt/25 font-serif text-[clamp(1.25rem,3vw,1.9rem)] text-cobalt transition-colors [overflow-wrap:anywhere] hover:border-cobalt"
             >
-              {site.email}
+              {emailUser}@<wbr />
+              {emailDomain}
             </a>
             <div className="mt-8 flex flex-wrap gap-6 font-mono text-[13px] text-ink-2">
               <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-cobalt">

@@ -188,3 +188,11 @@ export function waitForAnyDownload(page: Page, timeout = 15_000): Promise<Downlo
     context.on('page', (opened) => opened.once('download', done))
   })
 }
+
+// Resolves once the page's web fonts have loaded, so text is measured in the
+// face it is shown in.
+export async function fontsReady(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
+}
