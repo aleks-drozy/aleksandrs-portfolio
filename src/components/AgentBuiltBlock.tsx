@@ -34,15 +34,17 @@ export function AgentBuiltBlock() {
             key={r.repo}
             className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 border-t border-hair py-2.5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-x-6 lg:gap-y-0.5"
           >
-            <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3 lg:col-start-1 lg:row-start-1">
-              <span className="rounded-sm border border-ink-3 px-1.5 py-px font-mono text-xs leading-5 text-ink">
+            {/* Below 640 this wrapper steps aside (display: contents) so the
+                name can take the full row under the chip and the count. */}
+            <div className="contents sm:flex sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3 lg:col-start-1 lg:row-start-1">
+              <span className="col-start-1 row-start-1 justify-self-start rounded-sm border border-ink-3 px-1.5 py-px font-mono text-xs leading-5 text-ink">
                 {AGENT_BUILT_LABEL}
               </span>
               <a
                 href={agentBuiltUrl(r.repo)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-6 items-center font-mono text-sm text-ink transition-colors hover:text-cobalt"
+                className="col-span-2 row-start-2 mt-1 inline-flex min-h-6 items-center justify-self-start whitespace-nowrap font-mono text-sm text-ink transition-colors hover:text-cobalt sm:mt-0"
               >
                 {r.repo}
                 <span aria-hidden="true" className="text-ink-3">
@@ -51,7 +53,7 @@ export function AgentBuiltBlock() {
               </a>
             </div>
             <p className="hidden text-sm leading-snug text-ink-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:pt-0.5">{r.line}</p>
-            <p className="whitespace-nowrap pt-0.5 text-right font-mono text-[13px] text-ink-3 lg:col-start-1 lg:row-start-2 lg:pt-0 lg:text-left">
+            <p className="col-start-2 row-start-1 whitespace-nowrap pt-0.5 text-right font-mono text-[13px] text-ink-3 lg:col-start-1 lg:row-start-2 lg:pt-0 lg:text-left">
               {r.tests} JUnit tests
             </p>
           </li>

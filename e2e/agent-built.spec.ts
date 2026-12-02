@@ -104,6 +104,8 @@ test('each row is the chip, the name and the count, with the sentence from 1024'
     const sentence = row.locator('p').filter({ hasNotText: /JUnit tests$/ })
     const count = (await row.locator('p').filter({ hasText: /JUnit tests$/ }).boundingBox())!
     const r = (await row.boundingBox())!
+    // The name never breaks at a hyphen: one line at every width.
+    expect(name.height, `${await row.getByRole('link').innerText()} stays on one line`).toBeLessThan(30)
     if (width >= 1024) {
       await expect(sentence).toBeVisible()
       const s = (await sentence.boundingBox())!
