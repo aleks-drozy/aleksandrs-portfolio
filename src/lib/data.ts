@@ -438,7 +438,8 @@ export const education: Education = {
 // what the projects on the site use: each names one (a case study slug).
 // Pine Script stays off this list until Alex says how the 2025 strategy was
 // written (WP-00b item 6e); its case study states no build method either.
-export type SkillItem = { name: string; project?: string }
+// detail: a line shown under the item, such as the basis for the Java claim.
+export type SkillItem = { name: string; detail?: string; project?: string }
 export type SkillGroup = { name: string; note?: string; items: SkillItem[]; linkProjects?: boolean }
 
 export const STRONGEST_LANGUAGE = 'Strongest language'
@@ -447,8 +448,12 @@ export const WORKING_KNOWLEDGE = 'Working knowledge'
 export const skillGroups: SkillGroup[] = [
   {
     name: STRONGEST_LANGUAGE,
-    note: 'The first language I learned, the one I used most at college, and the language of all my LeetCode practice.',
-    items: [{ name: 'Java' }],
+    items: [
+      {
+        name: 'Java',
+        detail: 'The first language I learned, the one I used most at college, and the language of all my LeetCode practice.',
+      },
+    ],
   },
   {
     name: WORKING_KNOWLEDGE,

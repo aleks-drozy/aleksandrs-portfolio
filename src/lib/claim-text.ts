@@ -91,7 +91,7 @@ export function dataModuleText(): PlacedText[] {
   )
   for (const g of skillGroups) {
     const titles = g.linkProjects ? g.items.map((i) => (i.project ? getCaseStudy(i.project)?.title : undefined)) : []
-    add('home:skills', g.name, g.note, ...g.items.map((i) => i.name), ...titles)
+    add('home:skills', g.name, g.note, ...g.items.flatMap((i) => [i.name, i.detail]), ...titles)
   }
   character.forEach((c, i) => add(`home:character:${i + 1}`, c.title, c.copy))
 

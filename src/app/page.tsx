@@ -398,6 +398,7 @@ export default function Home() {
                           }
                         >
                           {s.name}
+                          {s.detail && <span className="mt-2 block font-sans text-[13px] leading-snug text-ink-2">{s.detail}</span>}
                           {project && (
                             <Link
                               href={`/projects/${project.slug}`}
