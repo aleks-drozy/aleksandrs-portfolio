@@ -20,14 +20,22 @@ const CONTEXT: Record<Mode, ContextOptions> = {
   'forced-colors': { forcedColors: 'active' },
 }
 
+// Window property that counts refused WebGL context requests, so a spec can
+// tell when a figure has asked for WebGL and chosen its fallback.
+export const WEBGL_REQUEST_COUNTER = '__refusedWebGLRequests'
+
 // Makes every WebGL context request return nothing, as on a machine or
 // browser without WebGL.
 export const NO_WEBGL_INIT_SCRIPT = `(() => {
+  window.${WEBGL_REQUEST_COUNTER} = 0
   const block = (proto) => {
     if (!proto) return
     const original = proto.getContext
     proto.getContext = function (type, ...rest) {
-      if (/webgl/i.test(String(type))) return null
+      if (/webgl/i.test(String(type))) {
+        window.${WEBGL_REQUEST_COUNTER} += 1
+        return null
+      }
       return original.call(this, type, ...rest)
     }
   }

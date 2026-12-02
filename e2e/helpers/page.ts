@@ -1,12 +1,54 @@
-import { expect, type Download, type Page } from '@playwright/test'
+import { expect, type Download, type Page, type Request } from '@playwright/test'
+import { WEBGL_REQUEST_COUNTER } from './modes'
 
 // Disclosure buttons (Fig. 02a, Fig. 02b) carry aria-controls; the menu button does not.
 const CLOSED_DISCLOSURE = 'main button[aria-expanded="false"][aria-controls]'
+
+// Tracks requests from the moment it is called. quiet() resolves once nothing
+// has been in flight for quietMs. (page.waitForLoadState('networkidle') cannot
+// do this: after the first load it resolves at once.)
+export function trackNetwork(page: Page) {
+  const inFlight = new Set<Request>()
+  let lastChange = Date.now()
+  const started = (request: Request) => {
+    inFlight.add(request)
+    lastChange = Date.now()
+  }
+  const ended = (request: Request) => {
+    inFlight.delete(request)
+    lastChange = Date.now()
+  }
+  page.on('request', started)
+  page.on('requestfinished', ended)
+  page.on('requestfailed', ended)
+  return {
+    async quiet(quietMs = 500, timeout = 20_000): Promise<void> {
+      const begin = Date.now()
+      try {
+        while (inFlight.size > 0 || Date.now() - lastChange < quietMs) {
+          if (Date.now() - begin > timeout) {
+            throw new Error(`network still busy after ${timeout} ms: ${[...inFlight].map((r) => r.url()).join(', ')}`)
+          }
+          await new Promise((resolve) => setTimeout(resolve, 50))
+        }
+      } finally {
+        page.off('request', started)
+        page.off('requestfinished', ended)
+        page.off('requestfailed', ended)
+      }
+    },
+  }
+}
+
+const webglRequests = (page: Page) =>
+  page.evaluate((key) => (window as unknown as Record<string, number | undefined>)[key] ?? null, WEBGL_REQUEST_COUNTER)
 
 // Opens every closed disclosure in main and waits until each panel shows what
 // this mode should show: a WebGL canvas, or the static SVG figure.
 // Returns how many panels were opened (0 on routes without figures).
 export async function openFigurePanels(page: Page, kind: 'webgl' | 'fallback'): Promise<number> {
+  const network = trackNetwork(page)
+  const requestsBefore = await webglRequests(page)
   const panelIds: string[] = []
   const closed = page.locator(CLOSED_DISCLOSURE)
   while ((await closed.count()) > 0) {
@@ -16,16 +58,26 @@ export async function openFigurePanels(page: Page, kind: 'webgl' | 'fallback'): 
     await expect(page.locator(`button[aria-controls="${id}"]`)).toHaveAttribute('aria-expanded', 'true')
     panelIds.push(id!)
   }
+  // The figures load their scene code on demand; let it arrive and run.
+  await network.quiet()
   for (const id of panelIds) {
     const panel = page.locator(`[id="${id}"]`)
     if (kind === 'webgl') {
       await expect(panel.locator('canvas'), `panel ${id} should render its WebGL scene`).toHaveCount(1, { timeout: 20_000 })
     } else {
       await expect(panel.locator('svg[role="img"]').first(), `panel ${id} should show its static figure`).toBeVisible()
-      await expect(panel.locator('canvas')).toHaveCount(0)
     }
   }
-  await page.waitForLoadState('networkidle')
+  if (kind === 'fallback') {
+    // Under the no-WebGL init script every scene asks for a context before it
+    // picks its fallback, so the count proves each scene has made its choice.
+    if (requestsBefore !== null && panelIds.length > 0) {
+      await expect.poll(() => webglRequests(page), { message: 'each figure should ask for WebGL once' }).toBeGreaterThanOrEqual(requestsBefore + panelIds.length)
+    }
+    for (const id of panelIds) {
+      await expect(page.locator(`[id="${id}"] canvas`), `panel ${id} should not draw a canvas`).toHaveCount(0)
+    }
+  }
   return panelIds.length
 }
 

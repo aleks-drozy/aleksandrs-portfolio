@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { compareConsole } from './helpers/known-failures'
 import { describeModes, figureKind, runsScripts, type Mode } from './helpers/modes'
-import { documentSize, openFigurePanels, revealAll, watchPage, type PageProblem } from './helpers/page'
+import { documentSize, openFigurePanels, revealAll, trackNetwork, watchPage, type PageProblem } from './helpers/page'
 import { CHECKED_ROUTES, expectedStatus, NOT_FOUND_ROUTE } from './helpers/routes'
 import { viewportName } from './helpers/viewports'
 
@@ -43,6 +43,9 @@ describeModes(SMOKE_MODES, (mode) => {
       const response = await page.goto(route, { waitUntil: 'networkidle' })
       expect(response?.status()).toBe(expectedStatus(route))
 
+      // Scrolling and opening the figures start more requests (prefetches,
+      // scene code); wait for all of them before judging.
+      const network = trackNetwork(page)
       const viewport = viewportName(page.viewportSize()!)
       if (runsScripts(mode)) await revealAll(page)
       if (route === '/') {
@@ -50,7 +53,7 @@ describeModes(SMOKE_MODES, (mode) => {
         testInfo.annotations.push({ type: 'homepage-height', description: `${scrollHeight} px at ${viewport}, mode ${mode}, panels closed` })
       }
       if (runsScripts(mode)) await openFigurePanels(page, figureKind(mode))
-      await page.waitForLoadState('networkidle')
+      await network.quiet()
 
       const messages = unexpected(problems, route, response!.url(), mode)
       const result = compareConsole(messages, { route, viewport, mode })
