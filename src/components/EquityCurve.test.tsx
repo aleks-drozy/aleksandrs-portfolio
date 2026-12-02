@@ -34,6 +34,33 @@ describe('EquityCurve', () => {
     expect(screen.getByText(FYP_RESULTS.inSample.profitFactor)).toBeInTheDocument()
   })
 
+  // WP-10, plan section 3: on the first screen the figure has a two-line
+  // caption and three stacked rows; the in-sample figure is in ink, not green,
+  // so the verdict carries equal weight; win rate and profit factor stay on
+  // the case study.
+  it('in its hero variant shows the caption, three rows and the verdict link, with the figure in ink', () => {
+    const { container } = render(<EquityCurve variant="hero" />)
+    expect(container.querySelector('figcaption')).toHaveTextContent('Fig. 01 · NASDAQ-100 final-year strategy · in-sample backtest')
+    const rows = [...container.querySelectorAll('dl > div')].map((row) => row.textContent?.replace(/\s+/g, ' ').trim())
+    expect(rows).toEqual([
+      'In-sample backtest: +$28,400',
+      'Out-of-sample test: 1,402 trades, about 10 years, 3 markets',
+      'Verdict: edge disproven Read the verdict →',
+    ])
+    // Each term comes before its value (A-04).
+    for (const row of container.querySelectorAll('dl > div')) {
+      expect([...row.children].map((el) => el.tagName)).toEqual(['DT', 'DD'])
+    }
+    const pnl = screen.getByText(FYP_RESULTS.inSample.netPnl)
+    expect(pnl.closest('dd')).toHaveClass('text-ink')
+    expect(pnl.closest('.text-pos')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Read the verdict' })).toHaveAttribute('href', '/projects/fyp-strategy-engine')
+    expect(screen.queryByText(FYP_RESULTS.inSample.winRate)).toBeNull()
+    expect(screen.queryByText(FYP_RESULTS.inSample.profitFactor)).toBeNull()
+    // The same real curve as the case study.
+    expect(screen.getByRole('img')).toHaveAccessibleName(/72 trades.*28,400/)
+  })
+
   it('starts the reveal hidden when motion is allowed', () => {
     const { container } = render(<EquityCurve />)
     const clipRect = container.querySelector('clipPath rect')

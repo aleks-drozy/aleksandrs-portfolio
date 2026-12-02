@@ -1,3 +1,4 @@
+import { FYP_RESULTS } from './fyp-data'
 import { STATUS } from './statuses'
 
 // Open source: the six merged upstream pull requests in cv.md, newest first.
@@ -86,16 +87,23 @@ export const ossIntro = `${mergedCount} of my pull requests are merged into othe
 export type Metric = { value: string; label: string; href: string }
 export type Stat = { value: string; label: string }
 
+// What he is looking for, in the words of question 4's default (plan section
+// 10): three role types, Dublin, no dates. The first screen and the contact
+// paragraph both use it.
+export const OPEN_TO = 'Open to graduate roles in software engineering, quant development and data'
+
 export const site = {
   name: 'Aleksandrs Drozdovs',
   initials: 'AD',
   role: 'Software Engineer',
   headline: 'Software engineer',
   headlineAccent: 'with quant instincts.',
-  status: 'Available now · Graduate roles',
-  location: 'Dublin, Ireland',
-  lede:
-    `Computer Science & Software Engineering graduate (Maynooth, 2026). Built with Claude Code and checked by tests: an AI assistant, a durable job queue in Go, and five pre-registered research programs that publish their verdict even when the answer is no. ${mergedCount} of my pull requests are merged upstream into other teams’ codebases.`,
+  // First screen, block 1 (plan section 3). The old status eyebrow is merged
+  // in here, so "Dublin" appears once.
+  status: `Dublin · ${OPEN_TO}`,
+  // First screen, block 5: one concrete catch from cv.md that repeats no hero
+  // number (cv.md, Quantitative Strategy Research Program).
+  lede: 'While testing my own trading strategy I found a 60-minute timestamp bug in a third-party market dataset and proved it with lag-correlation evidence.',
   email: 'aleksandrs.drozdovs2005@gmail.com',
   cvUrl: '/cv.pdf',
   // The name the CV saves under. next.config.ts sends the same name for /cv.pdf.
@@ -126,15 +134,66 @@ export const verdicts: Verdict[] = [
 
 export const verdictsTitle = `${countWord(verdicts.length, { capital: true })} studies, each published with its pass rule fixed before the run`
 
-// Every hero number links to the section that proves it. Nothing here comes
-// from a private repo: the old "790+ tests" figure did, and was unverifiable.
-// H-10: the pull request and study counts are the lengths of their lists,
-// and the one figure with no public record says it is self-reported.
+// First screen, block 6: three numbers, each a link to the section that
+// proves it, in the plan's order and words (section 3). Nothing here comes
+// from a private repo. H-10: the pull request and study counts are the
+// lengths of their lists, and the one figure with no public record says it
+// is self-reported.
 export const heroMetrics: Metric[] = [
-  { value: String(ossContributions.length), label: 'Merged upstream PRs', href: '#open-source' },
-  { value: '~$15K', label: 'Live trading profit (self-reported)', href: '#experience' },
-  { value: String(verdicts.length), label: 'Pre-registered verdicts', href: '#verdicts' },
+  { value: String(ossContributions.length), label: 'merged upstream pull requests', href: '#open-source' },
+  { value: String(verdicts.length), label: 'studies published with the pass rule fixed before the run', href: '#verdicts' },
+  { value: '~$15K', label: 'live trading profit, DLT Capital internship (self-reported)', href: '#experience' },
 ]
+
+// First screen, block 3: the fact rows, each term before its value (plan
+// section 3). A value is plain text with at most one link in it.
+export type FactPart = string | { text: string; href: string }
+export type FactRow = { term: string; value: FactPart[] }
+
+export const factText = (row: FactRow): string => row.value.map((p) => (typeof p === 'string' ? p : p.text)).join('')
+
+export const factRows: FactRow[] = [
+  {
+    // cv.md Education.
+    term: 'Degree',
+    value: ['BSc (Hons) Computer Science and Software Engineering, Maynooth University. Graduated 2026, 2:1.'],
+  },
+  {
+    // cv.md Experience, DLT Capital (Full-Time Internship, Feb 2025 to Jul 2025).
+    term: 'Internship',
+    value: ['Six months full time at DLT Capital, quantitative researcher and software engineer. February to July 2025.'],
+  },
+  {
+    // cv.md Technical Skills, proficiency line. Question 6 (a merge gate): the
+    // basis line in his own words sits under Java in the Stack section, so
+    // this row links to it with the plan's words.
+    term: 'How I build',
+    value: [
+      'Java is my strongest language (',
+      { text: 'where my Java comes from', href: '#skills' },
+      '). Elsewhere I set the design and what counts as a pass, Claude Code writes the code, and tests decide if it is done.',
+    ],
+  },
+]
+
+// Fig. 01 in the hero (plan section 3): the caption and three stacked rows
+// under the chart. Win rate and profit factor stay on the case study, where
+// the figure keeps its full form. All four figures are in cv.md.
+export type FigureRow = { label: string; value: string; link?: { text: string; href: string } }
+
+export const heroFigure: { caption: string; rows: FigureRow[] } = {
+  caption: 'NASDAQ-100 final-year strategy · in-sample backtest',
+  rows: [
+    { label: 'In-sample backtest', value: FYP_RESULTS.inSample.netPnl },
+    { label: 'Out-of-sample test', value: '1,402 trades, about 10 years, 3 markets' },
+    { label: 'Verdict', value: 'edge disproven', link: { text: 'Read the verdict', href: '/projects/fyp-strategy-engine' } },
+  ],
+}
+
+// The contact paragraph (plan section 3, question 4's default): the role
+// types, Dublin, and no date beyond the graduation year.
+export const contactParagraph =
+  'I graduated in 2026 and I am looking for a graduate role in Dublin in software engineering, quant development or data. Email or LinkedIn is the quickest way to reach me.'
 
 // Selected work (plan section 4.1): the seven exhibits in the plan's order,
 // each with one plain line and only figures the claims ledger marks ok. The

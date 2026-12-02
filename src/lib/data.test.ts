@@ -2,15 +2,21 @@ import { describe, expect, it } from 'vitest'
 import {
   archiveProjects,
   character,
+  contactParagraph,
   countWord,
   education,
   exhibits,
   experience,
+  factRows,
+  factText,
+  heroFigure,
   heroMetrics,
   ossContributions,
   ossIntro,
   PROMPT_PLACEBO_RESULT,
   site,
+  skillGroups,
+  STRONGEST_LANGUAGE,
   verdicts,
 } from './data'
 import { getCaseStudy, projectLinks } from './case-studies'
@@ -242,9 +248,8 @@ describe('open source', () => {
     }
   })
 
-  it('counts the list in the intro and the lede, and claims nothing about open pull requests', () => {
+  it('counts the list in the intro, and claims nothing about open pull requests', () => {
     expect(ossIntro).toMatch(/^Six of my pull requests are merged/)
-    expect(site.lede).toContain('Six of my pull requests are merged upstream')
     expect(`${ossIntro} ${site.lede}`).not.toMatch(/\b(five|5) (fixes|merged)|under (active )?(maintainer )?review|solo work/i)
   })
 
@@ -261,6 +266,73 @@ describe('open source', () => {
     expect(countWord(6)).toBe('six')
     expect(countWord(7, { capital: true })).toBe('Seven')
     expect(countWord(13)).toBe('13')
+  })
+})
+
+// WP-10, plan section 3: the first screen's copy as the plan writes it. The
+// browser half (order, type scale, the fold at seven viewports) is
+// e2e/fold.spec.ts.
+describe('the first screen', () => {
+  const words = (text: string) => text.trim().split(/\s+/).length
+
+  it('merges the status into the identity block, so "Dublin" appears once', () => {
+    expect(site.status).toBe('Dublin · Open to graduate roles in software engineering, quant development and data')
+    const firstScreen = [site.name, site.status, site.headline, site.headlineAccent, ...factRows.map((r) => `${r.term} ${factText(r)}`), site.lede, ...heroMetrics.map((m) => m.label)].join(' ')
+    expect(firstScreen.match(/Dublin/g)).toHaveLength(1)
+    expect(firstScreen).not.toMatch(/available now|remote/i)
+  })
+
+  it('has the plan’s headline', () => {
+    expect(`${site.headline} ${site.headlineAccent}`).toBe('Software engineer with quant instincts.')
+  })
+
+  it('has three fact rows, Degree, Internship and How I build, in the plan’s words', () => {
+    expect(factRows.map((r) => r.term)).toEqual(['Degree', 'Internship', 'How I build'])
+    expect(factRows.map(factText)).toEqual([
+      'BSc (Hons) Computer Science and Software Engineering, Maynooth University. Graduated 2026, 2:1.',
+      'Six months full time at DLT Capital, quantitative researcher and software engineer. February to July 2025.',
+      'Java is my strongest language (where my Java comes from). Elsewhere I set the design and what counts as a pass, Claude Code writes the code, and tests decide if it is done.',
+    ])
+  })
+
+  it('links "where my Java comes from" to the Stack section, where the basis line sits under Java', () => {
+    const links = factRows.flatMap((r) => r.value.filter((p) => typeof p !== 'string'))
+    expect(links).toEqual([{ text: 'where my Java comes from', href: '#skills' }])
+    const java = skillGroups.find((g) => g.name === STRONGEST_LANGUAGE)!.items
+    expect(java.map((i) => i.name)).toEqual(['Java'])
+    expect(java[0].detail).toBeTruthy()
+  })
+
+  it('has a lede of at most 25 words that repeats no hero number', () => {
+    expect(site.lede).toBe('While testing my own trading strategy I found a 60-minute timestamp bug in a third-party market dataset and proved it with lag-correlation evidence.')
+    expect(words(site.lede)).toBeLessThanOrEqual(25)
+    const ledeNumbers = site.lede.match(/\d[\d,.]*/g) ?? []
+    for (const m of heroMetrics) expect(ledeNumbers).not.toContain(m.value.match(/\d[\d,.]*/)![0])
+    expect(site.lede).not.toMatch(/\b(six|five)\b|pull request|stud(y|ies)|profit/i)
+  })
+
+  it('has the three numbers in the plan’s order and words, each linking its evidence', () => {
+    expect(heroMetrics).toEqual([
+      { value: '6', label: 'merged upstream pull requests', href: '#open-source' },
+      { value: '5', label: 'studies published with the pass rule fixed before the run', href: '#verdicts' },
+      { value: '~$15K', label: 'live trading profit, DLT Capital internship (self-reported)', href: '#experience' },
+    ])
+  })
+
+  it('gives Fig. 01 the hero caption and three rows, the verdict linking the research program', () => {
+    expect(`Fig. 01 · ${heroFigure.caption}`).toBe('Fig. 01 · NASDAQ-100 final-year strategy · in-sample backtest')
+    expect(heroFigure.rows.map((r) => `${r.label}: ${r.value}`)).toEqual([
+      'In-sample backtest: +$28,400',
+      'Out-of-sample test: 1,402 trades, about 10 years, 3 markets',
+      'Verdict: edge disproven',
+    ])
+    expect(heroFigure.rows[2].link).toEqual({ text: 'Read the verdict', href: '/projects/fyp-strategy-engine' })
+  })
+
+  it('has a contact paragraph that names the role types and no date beyond the graduation year', () => {
+    expect(contactParagraph).toContain('in Dublin in software engineering, quant development or data')
+    expect(contactParagraph.match(/\b\d{4}\b/g)).toEqual(['2026'])
+    expect(contactParagraph).not.toMatch(/available now|remote|AI, fintech/i)
   })
 })
 

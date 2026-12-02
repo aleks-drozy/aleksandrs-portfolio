@@ -1,3 +1,6 @@
+import { Fragment } from 'react'
+import { KeepHyphenated } from '@/components/KeepHyphenated'
+import { heroFigure } from '@/lib/data'
 import { FYP_EQUITY_POINTS, FYP_RESULTS } from '@/lib/fyp-data'
 
 // real 16:9 coordinate space: uniform scaling, no stretching
@@ -14,7 +17,12 @@ const PB = 30 // bottom padding
 // widen the clip from nothing, once. No element is ever transparent.
 export const FIG_DRAW_CLASS = 'fig-draw'
 
-export function EquityCurve() {
+// "full" is the case study figure: caption, curve and the three in-sample
+// results. "hero" is the first screen's (plan section 3): a two-line caption,
+// the same curve, then three stacked rows of label and value, the in-sample
+// figure in ink so the verdict carries equal weight.
+export function EquityCurve({ variant = 'full' }: { variant?: 'full' | 'hero' }) {
+  const hero = variant === 'hero'
   const pnls = FYP_EQUITY_POINTS.map((p) => p.pnl)
   const minPnl = Math.min(0, ...pnls)
   const maxPnl = Math.max(...pnls)
@@ -34,13 +42,25 @@ export function EquityCurve() {
   const hLines = Array.from({ length: 4 }, (_, k) => PT + (k / 3) * (H - PT - PB))
 
   return (
-    <figure className="m-0 border border-hair bg-surface p-5 shadow-[0_18px_40px_-28px_rgba(18,21,28,0.35)]">
-      <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
-        <span>
-          Fig. 01 · <span className="text-ink">NASDAQ-100 FYP strategy</span>
-        </span>
-        <span className="text-right">In-sample · edge disproven OOS</span>
-      </figcaption>
+    <figure
+      data-figure={variant}
+      className={`m-0 border border-hair bg-surface shadow-[0_18px_40px_-28px_rgba(18,21,28,0.35)] ${hero ? 'p-4 sm:p-5' : 'p-5'}`}
+    >
+      {hero ? (
+        <figcaption className="mb-3 font-mono text-xs uppercase leading-5 tracking-[0.08em] text-ink-3">
+          Fig. 01 ·{' '}
+          <span className="text-ink">
+            <KeepHyphenated text={heroFigure.caption} />
+          </span>
+        </figcaption>
+      ) : (
+        <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
+          <span>
+            Fig. 01 · <span className="text-ink">NASDAQ-100 FYP strategy</span>
+          </span>
+          <span className="text-right">In-sample · edge disproven OOS</span>
+        </figcaption>
+      )}
 
       <div className="relative aspect-[16/9] w-full">
         <svg
@@ -85,20 +105,51 @@ export function EquityCurve() {
         <span className="pointer-events-none absolute bottom-1.5 right-0 font-mono text-[10px] text-ink-3">Feb 2026</span>
       </div>
 
-      <div className="mt-3.5 flex gap-6 border-t border-hair pt-3.5">
-        <div className="font-mono text-[11px] text-ink-3">
-          <span className="mb-0.5 block text-base tracking-[-0.01em] text-pos">{FYP_RESULTS.inSample.netPnl}</span>
-          Net P&amp;L
+      {hero ? (
+        <dl className="mt-3.5 flex flex-col gap-1 border-t border-hair pt-3 text-sm leading-snug">
+          {heroFigure.rows.map((row) => (
+            <div key={row.label}>
+              <dt className="inline text-ink-2">
+                <KeepHyphenated text={`${row.label}:`} />
+              </dt>{' '}
+              <dd className="inline font-medium text-ink">
+                {/* A line may break between the parts of a value, never inside one ("3 markets"). */}
+                {row.value.split(', ').map((part, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && ', '}
+                    <span className="whitespace-nowrap">{part}</span>
+                  </Fragment>
+                ))}
+                {row.link && ' '}
+                {row.link && (
+                  <a
+                    href={row.link.href}
+                    className="ml-2 inline-flex min-h-6 items-center text-cobalt underline decoration-cobalt/40 underline-offset-2 hover:decoration-cobalt"
+                  >
+                    {row.link.text}
+                    <span aria-hidden="true">&nbsp;→</span>
+                  </a>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <div className="mt-3.5 flex gap-6 border-t border-hair pt-3.5">
+          <div className="font-mono text-[11px] text-ink-3">
+            <span className="mb-0.5 block text-base tracking-[-0.01em] text-pos">{FYP_RESULTS.inSample.netPnl}</span>
+            Net P&amp;L
+          </div>
+          <div className="font-mono text-[11px] text-ink-3">
+            <span className="mb-0.5 block text-base tracking-[-0.01em] text-ink">{FYP_RESULTS.inSample.winRate}</span>
+            Win rate
+          </div>
+          <div className="font-mono text-[11px] text-ink-3">
+            <span className="mb-0.5 block text-base tracking-[-0.01em] text-ink">{FYP_RESULTS.inSample.profitFactor}</span>
+            Profit factor
+          </div>
         </div>
-        <div className="font-mono text-[11px] text-ink-3">
-          <span className="mb-0.5 block text-base tracking-[-0.01em] text-ink">{FYP_RESULTS.inSample.winRate}</span>
-          Win rate
-        </div>
-        <div className="font-mono text-[11px] text-ink-3">
-          <span className="mb-0.5 block text-base tracking-[-0.01em] text-ink">{FYP_RESULTS.inSample.profitFactor}</span>
-          Profit factor
-        </div>
-      </div>
+      )}
     </figure>
   )
 }

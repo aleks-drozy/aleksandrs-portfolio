@@ -1,8 +1,7 @@
 import { Fragment } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { SiteNav } from '@/components/SiteNav'
-import { EquityCurve } from '@/components/EquityCurve'
+import { Hero } from '@/components/Hero'
 import { OptionSurfacePanel } from '@/components/OptionSurfacePanel'
 import { VolSmilePanel } from '@/components/VolSmilePanel'
 import { Disclosure } from '@/components/Disclosure'
@@ -12,7 +11,7 @@ import { AgentBuiltBlock } from '@/components/AgentBuiltBlock'
 import { MAIN_ID } from '@/components/SkipLink'
 import {
   site,
-  heroMetrics,
+  contactParagraph,
   verdicts,
   verdictsTitle,
   ossIntro,
@@ -68,63 +67,8 @@ export default function Home() {
 
       {/* The skip link's target (A-02). The header stays outside main. */}
       <main id={MAIN_ID} tabIndex={-1}>
-        {/* ---------- HERO ---------- */}
-        <header id="top" className="border-b border-hair">
-          <div className={`${CONTAINER} grid grid-cols-1 items-center gap-14 pb-16 pt-20 md:pt-24 lg:grid-cols-[1.05fr_0.95fr]`}>
-            <div>
-              <div className="mb-6 flex items-center gap-4">
-                <Image
-                  src="/headshot.png"
-                  alt="Aleksandrs Drozdovs"
-                  width={88}
-                  height={88}
-                  preload
-                  className="h-[68px] w-[68px] rounded-full border border-hair object-cover shadow-[0_8px_22px_-10px_rgba(18,21,28,0.45)] ring-1 ring-cobalt/10 sm:h-[76px] sm:w-[76px]"
-                />
-                <div className="leading-tight">
-                  <div className="font-serif text-lg text-ink">{site.name}</div>
-                  <div className="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">Dublin · Maynooth 2026</div>
-                </div>
-              </div>
-              <span className="eyebrow">
-                {site.status} · {site.location}
-              </span>
-              {/* Plain server-rendered text: no entrance animation, no per-word spans. */}
-              <h1 className="mt-5 text-balance font-serif text-[clamp(2.5rem,6vw,4.25rem)] font-medium leading-[1.02] tracking-[-0.02em]">
-                <span className="block">{site.headline}</span>{' '}
-                <span className="block italic text-cobalt">{site.headlineAccent}</span>
-              </h1>
-              <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-ink-2">{site.lede}</p>
-
-              <dl className="mt-9 flex flex-wrap gap-9">
-                {heroMetrics.map((m) => (
-                  <div key={m.label}>
-                    <dd data-stat-value className="whitespace-nowrap font-serif text-[1.9rem] leading-none tracking-[-0.01em] text-cobalt">
-                      {m.value}
-                    </dd>
-                    <dt className="mt-2 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
-                      <a href={m.href} className="border-b border-transparent transition-colors hover:border-cobalt hover:text-cobalt">
-                        {m.label} ↓
-                      </a>
-                    </dt>
-                  </div>
-                ))}
-              </dl>
-
-              <div className="mt-9 flex flex-wrap gap-3.5">
-                <a href="#work" className="btn btn-primary">
-                  See the proof →
-                </a>
-                <a href={site.cvUrl} download={site.cvFileName} className="btn btn-ghost">
-                  Download CV
-                </a>
-              </div>
-            </div>
-
-            {/* Fig. 01 is never wrapped and never starts transparent; only its line draws (WP-09). */}
-            <EquityCurve />
-          </div>
-        </header>
+        {/* ---------- HERO: the first screen (plan section 3) ---------- */}
+        <Hero container={CONTAINER} />
 
         {/* ---------- SELECTED WORK ---------- */}
         <section id="work">
@@ -426,10 +370,7 @@ export default function Home() {
             <h2 className="mt-3.5 max-w-[16ch] text-balance font-serif text-[clamp(1.9rem,5vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.02em]">
               Hiring a graduate engineer? <em className="italic text-cobalt">Let&rsquo;s talk.</em>
             </h2>
-            <p className="mt-5 max-w-[52ch] text-ink-2">
-              Available now in Dublin, or remote across the EU and UK. Graduate software engineering, quantitative
-              development, AI, fintech, and data-tooling roles. Best next step is email or LinkedIn.
-            </p>
+            <p className="mt-5 max-w-[52ch] text-ink-2">{contactParagraph}</p>
             {/* On a narrow phone the address breaks after the @ and stays inside the viewport. */}
             <a
               href={`mailto:${site.email}`}

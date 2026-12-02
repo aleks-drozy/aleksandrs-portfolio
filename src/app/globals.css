@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* A screen under 760 px tall. On the first screen the spacing gives way here
+   first, before any content (plan section 3, the tie-break's first step).
+   short-narrow is a phone of that height (375 x 667), where the single column
+   needs the spacing tighter still. It is declared second so it wins. */
+@custom-variant short (@media (max-height: 759px));
+@custom-variant short-narrow (@media (max-width: 767px) and (max-height: 759px));
+
 /* ============================================================
    Design system: "engineering ledger", light editorial, cobalt
    ============================================================ */

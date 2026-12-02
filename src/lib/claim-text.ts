@@ -9,8 +9,12 @@ import {
   agentBuilt,
   agentBuiltRepos,
   character,
+  contactParagraph,
   education,
   experience,
+  factRows,
+  factText,
+  heroFigure,
   heroMetrics,
   ossContributions,
   ossIntro,
@@ -77,8 +81,11 @@ export function dataModuleText(): PlacedText[] {
     for (const text of texts) if (text) out.push({ place, text })
   }
 
-  add('home:intro', site.name, site.headline, site.headlineAccent, site.status, site.location, site.lede)
+  // The first screen (WP-10): identity, status and headline, the lede, the fact rows and the three numbers.
+  add('home:intro', site.name, site.headline, site.headlineAccent, site.status, site.lede)
+  for (const row of factRows) add('home:facts', row.term, factText(row))
   for (const m of heroMetrics) add('home:hero', m.value, m.label)
+  add('home:contact', contactParagraph)
 
   // Selected work as the walk-through gate renders it (src/lib/exhibit-gate.ts).
   add('home:work', selectedWorkTitle(), `${HOW_THESE_WERE_BUILT} ${selectedWorkNote()}`)
@@ -132,9 +139,11 @@ export function dataModuleText(): PlacedText[] {
     for (const s of cs.sections) add(place, s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? []))
   }
 
-  // Fig. 01 shows these three in-sample results under the curve.
+  // Fig. 01 on a case study shows these three in-sample results under the
+  // curve; on the first screen, its caption and three stacked rows.
   const r = FYP_RESULTS.inSample
   add('fig:01', r.netPnl, r.winRate, r.profitFactor)
+  add('fig:01', heroFigure.caption, ...heroFigure.rows.flatMap((row) => [row.label, row.value, row.link?.text]))
 
   return out
 }
