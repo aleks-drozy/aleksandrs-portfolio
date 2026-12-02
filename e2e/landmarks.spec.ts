@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { findDashes } from '../src/lib/dashes'
 import { alphaOf, banner, headerSurface } from './helpers/header'
 import { CHECKED_ROUTES, expectedStatus } from './helpers/routes'
 import { viewportName } from './helpers/viewports'
@@ -9,8 +10,8 @@ import { viewportName } from './helpers/viewports'
 // value in every definition list; and an opaque header at the top of the
 // page and once scrolled. The skip link, the header, its Contact link and
 // its CV control come in the same order on every route. Default mode.
-
-const DASH = /[–—]/
+// The title's dash check uses the shared H-01 rule in src/lib/dashes.ts, so
+// this file holds no dash character of its own.
 
 for (const route of CHECKED_ROUTES) {
   test(`one banner, main and contentinfo, a labelled nav, lang and a title: ${route}`, async ({ page }) => {
@@ -30,7 +31,7 @@ for (const route of CHECKED_ROUTES) {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     const title = await page.title()
     expect(title.trim()).not.toBe('')
-    expect(title, 'the title has no en or em dash').not.toMatch(DASH)
+    expect(findDashes(title), `the title has no dash: ${title}`).toEqual([])
 
     // In every definition list each value follows a term.
     const orphans = await page.evaluate(() => {
