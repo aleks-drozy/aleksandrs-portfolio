@@ -118,7 +118,7 @@ export function SiteNav() {
                 onClick={() => setOpen(false)}
                 className="block py-3 font-mono text-sm uppercase tracking-[0.05em] text-cobalt"
               >
-                Download CV ↗
+                Download CV
               </a>
             </li>
           </ul>

@@ -447,7 +447,7 @@ export default function Home() {
                 GitHub ↗
               </a>
               <a href={site.cvUrl} download={site.cvFileName} className="hover:text-cobalt">
-                Download CV ↗
+                Download CV
               </a>
             </div>
           </div>
