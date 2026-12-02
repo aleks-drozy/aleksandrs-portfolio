@@ -11,7 +11,8 @@ export const VIEWPORT_SETS = {
   // Sideways scroll, the menu, the header. 320 x 256 stands for 400% zoom on a
   // 1280 x 1024 screen; 667 x 375 is a phone held sideways.
   reflow: [vp(320, 256), vp(360, 640), vp(375, 812), vp(667, 375), vp(768, 1024), vp(1024, 700)],
-  // The first screen rules in section 3 (fold.spec.ts arrives with WP-10).
+  // The first screen rules in section 3 (e2e/fold.spec.ts, WP-10;
+  // scripts/first-screen-shots.mjs takes the checkpoint screenshots).
   fold: [vp(375, 667), vp(375, 812), vp(1024, 700), vp(1366, 650), vp(1366, 768), vp(1536, 730), vp(1440, 900)],
 } as const
 
