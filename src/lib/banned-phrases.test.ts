@@ -44,6 +44,12 @@ const RULES: Rule[] = [
   // Any verb: "written", "built" or "coded from scratch" all read as hand-written code.
   { phrase: 'from scratch', pattern: /\bfrom scratch\b/i, why: 'reads as hand-written code (rule 2)' },
   { phrase: 'Solo', pattern: /\bsolo\b/i, why: 'wrong for work built with Claude Code; covers "built solo"' },
+  // Alex, 2026-12-02: every project was coded by Claude Code and led by him,
+  // Java ones included; his own Java is college work and LeetCode. Nothing
+  // may read as code he typed himself, or set his Java projects apart.
+  { phrase: 'hand-built', pattern: /\bhand[- ]?(built|written|coded|rolled|made)\b/i, why: 'every project was coded with Claude Code' },
+  { phrase: 'I wrote', pattern: /\bI wrote\b/i, why: 'every project was coded with Claude Code' },
+  { phrase: 'outside Java', pattern: /\boutside (of )?Java\b|\belsewhere,? I\b|\bin other languages\b/i, why: 'implies his Java projects were typed by hand' },
   { phrase: 'under review', pattern: /\bunder (active )?(maintainer )?review\b/i, why: 'the open pull request sentence is gone (section 4.3)' },
   // The round-2 honesty seat: phrases that promise an explanation no one has confirmed he can give.
   { phrase: 'built to be explained', pattern: /\bbuilt to be explained\b/i, why: 'implies a walk-through that is not confirmed' },
@@ -76,6 +82,11 @@ describe('the banned phrase rules', () => {
     ['Solo: design, agent, infra', 'Solo'],
     ['Ships production full-stack live SaaS', 'live SaaS'],
     ['A job queue written from scratch in Go', 'from scratch'],
+    ['A hand-written Java service', 'hand-built'],
+    ['Hand-rolled SVG for the chart', 'hand-built'],
+    ['I wrote the matching engine', 'I wrote'],
+    ['Like my other work outside Java, they were built with Claude Code.', 'outside Java'],
+    ['Elsewhere I set the question and what counts as a pass', 'outside Java'],
     ['Built from scratch', 'from scratch'],
     ['Nine more fixes are open under maintainer review.', 'under review'],
     ['the systems-programming piece, built to be explained rather than just to run', 'built to be explained'],
@@ -100,7 +111,7 @@ describe('the banned phrase rules', () => {
   })
 
   it('leaves plain words alone', () => {
-    const text = 'Directed by me. Designed and built with Claude Code. Checked by tests and CI. Offline since July 2026.'
+    const text = 'Directed by me. Designed and built with Claude Code. Checked by tests and CI. Offline since July 2026. I did not hand-write the code.'
     expect(RULES.flatMap((r) => hits(r, [{ place: 'case:ghost-bus-tracker', text }]))).toEqual([])
   })
 })

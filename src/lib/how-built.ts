@@ -4,7 +4,7 @@
 
 // Lead A is only for an exhibit whose how-built key in
 // src/lib/exhibit-order.ts says lead-a; a key is set only from content Alex
-// has approved. Until then every stated line uses lead B, the weaker claim.
+// has approved. Every other stated line uses lead B, the weaker claim.
 export const LEADS = {
   A: 'Designed and directed by me. Built with Claude Code.',
   B: 'Directed by me. Designed and built with Claude Code.',
@@ -24,9 +24,10 @@ export type Ending = keyof typeof ENDINGS
 export type HowBuilt = { lead: Lead; ending: Ending } | 'not-stated'
 
 // Projects whose build method the source files do not record. Their line is
-// left out until Alex states it, and only these slugs may leave it out.
-// fyp-trading-strategy: the 2025 Pine Script strategy (WP-00b item 6e).
-export const NOT_STATED_SLUGS: readonly string[] = ['fyp-trading-strategy']
+// left out until Alex states it, and only these slugs may leave it out. None
+// today: the last one, the 2025 Pine Script strategy, was built with Claude
+// Code (cv.md, Education, Final Year Project) and shows lead B.
+export const NOT_STATED_SLUGS: readonly string[] = []
 
 export function howBuiltLine(how: HowBuilt): string | undefined {
   if (how === 'not-stated') return undefined

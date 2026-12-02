@@ -71,7 +71,7 @@ export const caseStudies: CaseStudy[] = [
         bullets: [
           'A command-injection bug shipped and was fixed 2026-07-15: a job-alert email subject line was interpolated straight into a shell command string. Caught by an adversarial review pass, not by the test suite, and the README documents it as such rather than omitting it.',
           'A kill-switch parsing bug meant the safety off-switch could silently fail to parse under certain input; fixed with composed-in-script push text so the failure mode can’t go quiet again.',
-          'A duplicate-command bug produced five briefings; fixed with at-most-once command consumption plus a single-flight lock, backed by table-driven near-miss tests aimed at the exact edge that broke.',
+          'A duplicate-command bug sent the same briefing more than once; fixed with at-most-once command consumption plus a single-flight lock, backed by table-driven near-miss tests aimed at the exact edge that broke.',
           'A "lied about being late" bug had the assistant report an on-time status when a run had actually slipped; fixed with an explicit -OnDemand flag rather than papering over the report path.',
           'As of v3.0.0: 25 test suites, CI, and gitleaks run over full history. The honesty is in the paper trail, not the pass rate.',
         ],
@@ -159,7 +159,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'NASDAQ-100 FYP Strategy',
     year: '2025 to 2026',
     timeline: 'Open source',
-    howBuilt: 'not-stated',
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['Pine Script v6', 'TradingView', 'NQ1! futures', 'Walk-forward analysis'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/fyp-trading-strategy' },
@@ -286,7 +286,7 @@ export const caseStudies: CaseStudy[] = [
     metrics: [
       { value: '2,418', label: 'Resolved markets' },
       { value: '90.6%', label: 'Favourites win' },
-      { value: '−1%', label: 'Return after fees' },
+      { value: '-1%', label: 'Return after fees' },
       { value: 'NOT PROVEN', label: 'Verdict' },
     ],
     sections: [
@@ -617,7 +617,7 @@ export const caseStudies: CaseStudy[] = [
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/registry-resolve' }],
     metrics: [
       { value: '898,481', label: 'Rows in the final entity spine' },
-      { value: '1,731,547', label: 'Splink-scored candidate pairs' },
+      { value: '1,731,547', label: 'Candidate pairs scored, CRO-to-charities job' },
       { value: '224', label: 'Unit tests' },
     ],
     sections: [
@@ -631,7 +631,7 @@ export const caseStudies: CaseStudy[] = [
         heading: 'Proving the gold standard is trustworthy',
         bullets: [
           'Evaluated against 300 blind human-labelled pairs, judged without ever seeing the model’s score, plus 30 planted re-asks: pairs secretly re-shown under a different ID to measure self-consistency. On the first run Cohen’s kappa came back 0.608 (26 of 30 agree), which the textbook Landis and Koch convention calls “substantial” but a self-imposed stricter bar (built for exactly this reason) called “borderline, re-check before citing.”',
-          'Went back to the flagged disagreements, judged each one against the real record, re-ran the check. Kappa is genuinely 1.000, arrived at, not rounded there.',
+          'Went back to the flagged pairs and reconciled each one against the real record: kappa 1.000 after that. One labeller, so this measures self-consistency, not agreement between labellers.',
           'Assembled the final entity spine with best-match-per-record resolution rather than naive graph clustering, after measuring that the real data has enough crossing ties (245 charities, 683 procurement rows scoring above threshold against more than one company) that connected-components clustering would merge distinct real companies together.',
         ],
       },
@@ -706,7 +706,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'What it is',
         paragraphs: [
-          'A test of one question: does a gradient-boosted model (LightGBM) on twelve standard price/volume features beat plain 12-1 momentum and buy-and-hold on 5-day cross-sectional excess returns, for a 30-name US large-cap universe, under leakage-proof evaluation? The pass bar is written down in `specs/methodology.md`.',
+          'A test of one question: does a gradient-boosted model (LightGBM) on twelve standard price/volume features beat plain 12-1 momentum and buy-and-hold on 5-day cross-sectional excess returns, for a 30-name US large-cap universe, under leakage-proof evaluation? The pass bar is written down in specs/methodology.md.',
           'Purged walk-forward cross-validation (5-day purge, ~1% embargo, expanding window) produced 21 out-of-sample folds from 2016 to 2026. Eight automated leakage-audit tests, shuffled-label destruction, split-boundary checks, point-in-time feature recomputation, shift-sensitivity, label-window purity, no-full-series statistics, price sanity, and determinism, all run against the real pipeline code, not mocks, and all pass.',
         ],
       },
@@ -720,7 +720,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'Why it matters',
         paragraphs: [
-          'The honest model does not beat momentum, and the project says so as the headline, not a caveat. Its static GitHub Pages dashboard leads with the honest-versus-leaky gap, not the model’s own performance.',
+          'Verdict against the bar in specs/methodology.md: NULL. The honest model does not beat momentum, and the project says so as the headline, not a caveat. Its static GitHub Pages dashboard leads with the honest-versus-leaky gap, not the model’s own performance.',
         ],
       },
     ],

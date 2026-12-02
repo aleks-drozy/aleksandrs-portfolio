@@ -295,7 +295,9 @@ describe('open source', () => {
   })
 
   it('keeps the public CV wording on how the pull requests were built', () => {
-    expect(ossIntro).toContain('Like my other work outside Java, they were built with Claude Code.')
+    expect(ossIntro).toContain('Like all my projects, they were built with Claude Code.')
+    // Every project is coded with Claude Code, Java ones included.
+    expect(ossIntro).not.toMatch(/outside Java|other than Java|besides Java/i)
   })
 
   it('cuts each summary to what its pull request page shows', () => {
@@ -332,8 +334,21 @@ describe('the first screen', () => {
     expect(factRows.map(factText)).toEqual([
       'BSc (Hons) Computer Science and Software Engineering, Maynooth University. Graduated 2026, 2:1.',
       'Six months full time at DLT Capital, quantitative researcher and software engineer. February to July 2025.',
-      'Java is my strongest language (where my Java comes from). Elsewhere I set the question and what counts as a pass, Claude Code writes the code, and tests decide if it is done.',
+      'Java is my strongest language (where my Java comes from). I set the question and what counts as a pass, Claude Code writes all the code, and tests decide if it is done.',
     ])
+  })
+
+  // Every project is coded by Claude Code, Java ones included: his Java is
+  // college work and LeetCode. So no sentence may set his Java apart from
+  // the code Claude Code writes.
+  it('never implies the Java projects were typed by hand', () => {
+    const howIBuild = factText(factRows.find((r) => r.term === 'How I build')!)
+    const ai = character.find((c) => c.title === 'How I work with AI')!.copy
+    for (const text of [howIBuild, ai, ossIntro]) {
+      expect(text).not.toMatch(/\belsewhere\b|outside Java|in other languages|hand[- ](built|written|coded)|\bI wrote\b/i)
+    }
+    expect(howIBuild).toContain('Claude Code writes all the code')
+    expect(ai).toContain('Claude Code writes all the code, Java included')
   })
 
   it('links "where my Java comes from" to the Stack section, where the basis line sits under Java', () => {
@@ -396,15 +411,24 @@ describe('hero numbers', () => {
 describe('character panels', () => {
   it('has a "How I work with AI" panel that names his part and Claude Code’s', () => {
     const ai = character.find((c) => c.title === 'How I work with AI')
-    expect(ai?.copy).toContain('I set the question and what counts as a pass. Claude Code writes the code, and tests decide whether it is done.')
+    expect(ai?.copy).toContain('I set the question and what counts as a pass. Claude Code writes all the code, Java included, and tests decide whether it is done.')
     // Not every project has CI or a browser check, so the panel names neither.
     expect(ai?.copy).not.toMatch(/\bCI\b|real browser|the design/)
-    expect(ai?.copy).toMatch(/AI agents built them to a process I set up, I did not hand-write the code/)
+    // The seven AI-agent-built repos, in the words of their README role line.
+    expect(ai?.copy).toMatch(/AI agents researched, chose, designed, wrote and tested them to a process I set up/)
   })
 
   it('drops the claims cv.md does not make', () => {
     const all = character.map((c) => `${c.title} ${c.copy}`).join(' ')
     expect(all).not.toMatch(/walk through the reasoning|every architecture call|pairing partner|commit history|All-Ireland|\bI write\b|human-directed/i)
+  })
+
+  // cv.md: "Holds a funded trading account with real payouts". No public
+  // record shows the payouts, so the panel never says they were verified.
+  it('says the trading account has real payouts, never verified ones', () => {
+    const trading = character.find((c) => c.title === 'Algorithmic trading')!.copy
+    expect(trading).toContain('I hold a funded trading account with real payouts.')
+    expect(trading).not.toMatch(/verif/i)
   })
 })
 
@@ -431,6 +455,15 @@ describe('experience and education', () => {
     expect(byOrg('Circle K')?.when).toBe('Jul 2023 to Apr 2025')
     expect(byOrg('Resus First Aid Ireland')?.when).toBe('Nov 2022 to present')
     expect(experience.map((e) => e.org)).toEqual(['DLT Capital', 'Circle K', 'Resus First Aid Ireland'])
+  })
+
+  // cv.md Experience lines 27 to 29 and Education: the PineScript and the
+  // workflows were built with AI-assisted development (Claude Code).
+  it('says the DLT Capital systems and the final-year strategy were built with AI-assisted development', () => {
+    const dlt = byOrg('DLT Capital')!.bullets.map((b) => b.text)
+    expect(dlt[1]).toMatch(/building it in PineScript on TradingView with AI-assisted development\.$/)
+    expect(dlt[2]).toMatch(/also with AI-assisted development\.$/)
+    expect(education.summary).toContain('built in PineScript with Claude Code')
   })
 
   it('lists the modules cv.md lists, and no private test count in the summary', () => {

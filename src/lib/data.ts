@@ -94,9 +94,9 @@ const testedCount = countWord(ossContributions.filter((c) => c.testsRan).length,
 
 // What the record shows, and no more: every pull request was merged by the
 // project's maintainers, but not every one had a review, and one ran no
-// checks at all. The last sentence is the wording the public CV uses; Alex
-// signs it off before merge.
-export const ossIntro = `${mergedCount} of my pull requests are merged into other teams’ projects by their maintainers. ${testedCount} of them ran the project’s test suite on the pull request and passed it. Like my other work outside Java, they were built with Claude Code.`
+// checks at all. The last sentence is the wording the public CV uses: like
+// every project he leads, Java included, they were built with Claude Code.
+export const ossIntro = `${mergedCount} of my pull requests are merged into other teams’ projects by their maintainers. ${testedCount} of them ran the project’s test suite on the pull request and passed it. Like all my projects, they were built with Claude Code.`
 
 export type Metric = { value: string; label: string; href: string }
 export type Stat = { value: string; label: string }
@@ -184,17 +184,18 @@ export const factRows: FactRow[] = [
   },
   {
     // cv.md Technical Skills, proficiency line. The basis line in his own
-    // words sits under Java in the Stack section (question 6, option b), so
-    // this row links to it with the plan's words. The weaker wording the
-    // round-2 board asked for: "the question", not "the design". Every case
-    // study outside the exhibits says "Designed and built with Claude Code",
-    // so a sentence that covers all his work outside Java cannot claim the
-    // design (src/lib/how-built.test.ts checks it).
+    // words sits under Java in the Stack section (college work and LeetCode),
+    // so this row links to it with the plan's words. Claude Code writes the
+    // code of every project, Java ones included, so nothing here may read as
+    // if his Java projects were typed by hand. The weaker wording the round-2
+    // board asked for: "the question", not "the design", because every case
+    // study says "Designed and built with Claude Code" (src/lib/how-built.test.ts
+    // checks it).
     term: 'How I build',
     value: [
       'Java is my strongest language (',
       { text: 'where my Java comes from', href: '#skills' },
-      '). Elsewhere I set the question and what counts as a pass, Claude Code writes the code, and tests decide if it is done.',
+      '). I set the question and what counts as a pass, Claude Code writes all the code, and tests decide if it is done.',
     ],
   },
 ]
@@ -491,10 +492,10 @@ export const experience: ExperienceEntry[] = [
         note: SELF_REPORTED_NOTE,
       },
       {
-        text: 'Built and tested automated trading systems for crypto and futures markets, encoding systematic entry/exit, position sizing and risk-management logic in PineScript on TradingView.',
+        text: 'Built and tested automated trading systems for crypto and futures markets, specifying the systematic entry/exit, position sizing and risk-management logic and building it in PineScript on TradingView with AI-assisted development.',
       },
       {
-        text: 'Developed the supporting software and backtesting workflows used to research, validate and monitor live strategies, contributing to a more reliable and repeatable research process.',
+        text: 'Built the backtesting and monitoring workflows used to research, validate and watch live strategies, also with AI-assisted development.',
       },
     ],
   },
@@ -544,7 +545,7 @@ export const education: Education = {
   honours: '2:1 Honours',
   org: 'Maynooth University',
   summary:
-    'Final-year project: an automated NASDAQ-100 futures strategy in PineScript, later rebuilt and stress-tested in Python as a six-phase, pre-registered research program that disproved its backtest edge. A team project in weekly sprints with a rotating scrum master. Industrial work placement at DLT Capital, February to July 2025.',
+    'Final-year project: an automated NASDAQ-100 futures strategy, built in PineScript with Claude Code, later rebuilt and stress-tested in Python as a six-phase, pre-registered research program that disproved its backtest edge. A team project in weekly sprints with a rotating scrum master. Industrial work placement at DLT Capital, February to July 2025.',
   coursework: [
     'Machine Learning & Neural Networks',
     'Artificial Intelligence & Language Processing',
@@ -561,13 +562,13 @@ export const education: Education = {
 }
 
 // The Stack section, "What I build with" (WP-06, H-09). Java stands alone as
-// the strongest language; its basis line is his own words from cv.md, the
-// same words the public CV uses (question 6, a merge gate). Every other
-// language is working knowledge, built with Claude Code and checked with
-// tests, and links a project on this site that uses it. Tools are cut to
+// the strongest language; its basis line is his own words from cv.md (college
+// work and LeetCode), the same words the public CV uses. Every other language
+// is working knowledge, built with Claude Code and checked with tests, and
+// links a project on this site that uses it. Pine Script is one of them: the
+// final-year strategy and the DLT Capital systems were built in it with
+// AI-assisted development (cv.md, Experience and Education). Tools are cut to
 // what the projects on the site use: each names one (a case study slug).
-// Pine Script stays off this list until Alex says how the 2025 strategy was
-// written (WP-00b item 6e); its case study states no build method either.
 // detail: a line shown under the item, such as the basis for the Java claim.
 export type SkillItem = { name: string; detail?: string; project?: string }
 export type SkillGroup = { name: string; note?: string; items: SkillItem[]; linkProjects?: boolean }
@@ -596,6 +597,7 @@ export const skillGroups: SkillGroup[] = [
       { name: 'Go', project: 'jobq' },
       { name: 'SQL', project: 'irish-property-price-index' },
       { name: 'PowerShell', project: 'jarvis' },
+      { name: 'Pine Script', project: 'fyp-trading-strategy' },
     ],
   },
   {
@@ -629,9 +631,13 @@ export const skillGroups: SkillGroup[] = [
 export type CharacterPanel = { title: string; copy: string }
 
 // WP-06: the judo and trading panels keep only what cv.md says (the coaching
-// sentence since WP-00b answer 6a). The AI panel uses the weaker wording, the
-// same as the How I build row: "the question", not "the design", and only
-// tests decide, since not every project has CI or a browser check.
+// sentence since WP-00b answer 6a; the trading line as cv.md words it, with
+// no "verified": there is no public record of the payouts). The AI panel uses
+// the weaker wording, the same as the How I build row: "the question", not
+// "the design", and only tests decide, since not every project has CI or a
+// browser check. Claude Code writes the code of every project, Java included;
+// the seven AI-agent-built repos differ in that AI agents also chose,
+// designed and reviewed them (their README role line).
 export const character: CharacterPanel[] = [
   {
     title: 'Judo: 16 years, black belt',
@@ -641,11 +647,11 @@ export const character: CharacterPanel[] = [
   {
     title: 'Algorithmic trading',
     copy:
-      'Funded-account holder with verified real payouts. I develop and trade systematic strategies, bridging quantitative research with live execution.',
+      'I hold a funded trading account with real payouts. I develop and trade systematic strategies, bridging quantitative research with live execution.',
   },
   {
     title: 'How I work with AI',
     copy:
-      'I set the question and what counts as a pass. Claude Code writes the code, and tests decide whether it is done. Seven Java projects on my GitHub are different: AI agents built them to a process I set up, I did not hand-write the code, and each README says so.',
+      'I set the question and what counts as a pass. Claude Code writes all the code, Java included, and tests decide whether it is done. Seven Java projects on my GitHub went further: AI agents researched, chose, designed, wrote and tested them to a process I set up, and each README says so.',
   },
 ]

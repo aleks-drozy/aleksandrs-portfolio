@@ -216,11 +216,10 @@ export const numberRows: LedgerRow[] = [
     claim: 'Five of the six pull requests ran the project\'s test suite on the pull request and passed it',
     numbers: ['five'],
     shown: ['home:oss'],
-    source: NEITHER,
+    source: cv('Open Source Contributions (the six pull requests it names; each page shows the checks that ran on it)'),
     evidence: 'each row links its pull request',
-    status: 'pending',
-    waitingOn: 'WP-19',
-    note: 'From the checks on each pull request page (gh pr view, 2026-12-02): yfinance #2936 ran no checks; the other five ran their test suites and passed (on soccerdata #965 only codecov/project, a coverage status, failed). Not in cv.md; Alex confirms it with the open source intro.',
+    status: 'ok',
+    note: 'Checked again with gh pr view on 2026-12-02: soccerdata #965, hflow #288, narwhals #3856, exchange_calendars #593 and holidays #3748 ran their test suites and passed (on soccerdata #965 only codecov/project, a coverage status, failed); yfinance #2936 ran no checks. Wording signed off on 2026-12-02.',
   },
   {
     id: 'hero-verdicts',
@@ -640,6 +639,8 @@ export const numberRows: LedgerRow[] = [
       ...archive('fyp-trading-strategy'),
       cs('fyp-trading-strategy'),
       'home:education',
+      // Pine Script in the Stack section links the case study by its title.
+      'home:skills',
       'fig:01',
       file('src/components/EquityCurve.tsx'),
       meta('fyp-trading-strategy'),
@@ -918,13 +919,13 @@ export const numberRows: LedgerRow[] = [
   },
   {
     id: 'rr-kappa',
-    claim: 'Cohen\'s kappa 0.608 on the first run (26 of 30 agree), 1.000 after the re-check',
+    claim: 'Cohen\'s kappa 0.608 on the first run (26 of 30 agree), 1.000 after the flagged pairs were reconciled; one labeller, so this measures self-consistency',
     numbers: ['0.608', '26', '30', '1.000'],
     shown: [cs('registry-resolve')],
-    source: cv('registry-resolve'),
+    source: cv('registry-resolve (1.000 after the flagged pairs were reconciled; one labeller, so this measures self-consistency)'),
     evidence: gh('registry-resolve', '/blob/HEAD/METHODS.md'),
     status: 'ok',
-    note: 'In cv.md since the WP-00b answers were applied on 2026-12-02.',
+    note: 'In cv.md since the WP-00b answers were applied on 2026-12-02. The case study gives the repo\'s own caveat beside the 1.000: one labeller, so self-consistency, not agreement between labellers.',
   },
   {
     id: 'rr-precision-recall',
@@ -938,13 +939,13 @@ export const numberRows: LedgerRow[] = [
   },
   {
     id: 'rr-candidates',
-    claim: '1,731,547 Splink-scored candidate pairs',
+    claim: '1,731,547 candidate pairs scored in the CRO-to-charities job',
     numbers: ['1,731,547'],
     shown: [cs('registry-resolve')],
-    source: cv('registry-resolve (scored 1,731,547 candidate pairs)'),
+    source: cv('registry-resolve (scored 1,731,547 candidate pairs in the CRO-to-charities job)'),
     evidence: gh('registry-resolve', '/blob/HEAD/METHODS.md'),
     status: 'ok',
-    note: 'In cv.md since the WP-00b answers were applied on 2026-12-02. The METHODS.md count (answer 7.29); the site\'s earlier 4.47M was in no public file.',
+    note: 'In cv.md since the WP-00b answers were applied on 2026-12-02. The METHODS.md count for the CRO-to-charities job (METHODS.md line 158), and the tile names that job; the procurement job is a separate count. The site\'s earlier 4.47M was in no public file.',
   },
   {
     id: 'rr-crossing-ties',
@@ -1188,13 +1189,13 @@ export const numberRows: LedgerRow[] = [
   },
   {
     id: 'jarvis-details',
-    claim: 'Case study details: prep sheets for triggers within 48h, Sunday 21:00 memory consolidation, the 2026-07-15 injection fix, five briefings',
-    numbers: ['48', '21:00', '2026-07-15', 'five'],
+    claim: 'Case study details: prep sheets for triggers within 48h, Sunday 21:00 memory consolidation, the 2026-07-15 injection fix',
+    numbers: ['48', '21:00', '2026-07-15'],
     shown: [cs('jarvis')],
-    source: cv('Jarvis (five briefings, 48h prep sheets, Sunday 21:00 consolidation, the 2026-07-15 fix)'),
+    source: cv('Jarvis (48h prep sheets, opt-in Sunday 21:00 consolidation, the command-injection fix shipped on 2026-07-15)'),
     evidence: readme('jarvis'),
     status: 'ok',
-    note: 'In cv.md since the WP-00b answers were applied on 2026-12-02. "2026-08-21" and "from four texts" are in no public file and were cut (answer 7.40).',
+    note: 'In cv.md since the WP-00b answers were applied on 2026-12-02. "2026-08-21" and "from four texts" are in no public file and were cut (answer 7.40). cv.md no longer counts the briefings (in the README, "the five briefings" is the duplicate-command bug), so the case study gives no count.',
   },
 
   // Maken
@@ -1388,6 +1389,8 @@ const HOW_BUILT: { slug: string; ending: Ending; why: string; repo?: string }[] 
   { slug: 'alpha-signal-lab', ending: 'tests', why: '8 leakage-audit tests, no CI recorded', repo: 'alpha-signal-lab' },
   { slug: 'prompt-placebo', ending: 'none', why: 'no tests recorded, so no ending', repo: 'prompt-placebo' },
   { slug: 'job-hunt-analytics', ending: 'testsAndCi', why: '164-test suite, privacy gate enforced in CI', repo: 'job-hunt-analytics' },
+  // Built in PineScript v6 with Claude Code (cv.md, Education, Final Year Project; DLT Capital bullets).
+  { slug: 'fyp-trading-strategy', ending: 'none', why: 'a backtested Pine Script strategy with no tests recorded, so no ending', repo: 'fyp-trading-strategy' },
 ]
 
 const howBuiltRows: LedgerRow[] = [
@@ -1402,16 +1405,6 @@ const howBuiltRows: LedgerRow[] = [
     status: 'ok' as const,
     note: `Ending by fact: ${why}.`,
   })),
-  {
-    id: 'how-built-fyp-trading-strategy',
-    claim: 'How it was built (fyp-trading-strategy): not stated',
-    numbers: [],
-    shown: [],
-    source: cv('Projects, Trading Indicator Tool (Final Year Project); the build method is not recorded'),
-    evidence: gh('fyp-trading-strategy'),
-    status: 'ok',
-    note: 'On the not-stated list in src/lib/how-built.ts: the line is left out until Alex says how the 2025 Pine Script was written (WP-00b item 6e).',
-  },
 ]
 
 // Pre-registration evidence for the five studies behind the hero number: the
@@ -1469,15 +1462,14 @@ export const wordRows: LedgerRow[] = [
   },
   {
     id: 'how-i-build',
-    claim: 'How I build: Java is his strongest language; elsewhere he sets the question and what counts as a pass, Claude Code writes the code, and tests decide if it is done',
+    claim: 'How I build: Java is his strongest language; he sets the question and what counts as a pass, Claude Code writes all the code, Java projects included, and tests decide if it is done',
     numbers: [],
     shown: ['home:facts'],
-    quote: 'Elsewhere I set the question and what counts as a pass, Claude Code writes the code, and tests decide if it is done.',
-    source: cv('Technical Skills, proficiency line (Java primary; other languages through AI-assisted development with Claude Code)'),
+    quote: 'I set the question and what counts as a pass, Claude Code writes all the code, and tests decide if it is done.',
+    source: cv('Technical Skills, proficiency line and what the Java claim rests on (college work and LeetCode; none of his public repos is hand-written Java)'),
     evidence: SELF_REPORTED,
-    status: 'pending',
-    note: 'The round-2 board\'s weaker wording: "the question", not "the design", because every case study outside the exhibits says "Designed and built with Claude Code". A sentence about design comes back only if Alex adds one to cv.md in his own words. Alex approves the wording before merge.',
-    waitingOn: 'WP-19',
+    status: 'ok',
+    note: 'The weaker wording: "the question", not "the design", because every case study says "Designed and built with Claude Code". "All the code": every project is coded with Claude Code, Java ones included; his Java is college work and LeetCode. Wording signed off on 2026-12-02.',
   },
   {
     id: 'java-basis',
@@ -1492,11 +1484,11 @@ export const wordRows: LedgerRow[] = [
   },
   {
     id: 'funded-account',
-    claim: 'Funded-account holder with verified real payouts',
+    claim: 'He holds a funded trading account with real payouts',
     numbers: [],
     shown: ['home:character:2'],
-    quote: 'Funded-account holder with verified real payouts',
-    source: cv('Achievements & Interests, Algorithmic trading'),
+    quote: 'I hold a funded trading account with real payouts.',
+    source: cv('Achievements & Interests, Algorithmic trading (holds a funded trading account with real payouts)'),
     evidence: SELF_REPORTED,
     status: 'ok',
   },
@@ -1523,15 +1515,14 @@ export const wordRows: LedgerRow[] = [
   },
   {
     id: 'ai-panel',
-    claim: 'How I work with AI: he sets the question and what counts as a pass; Claude Code writes the code; tests decide',
+    claim: 'How I work with AI: he sets the question and what counts as a pass; Claude Code writes all the code, Java included; tests decide',
     numbers: [],
     shown: ['home:character:3'],
-    quote: 'I set the question and what counts as a pass. Claude Code writes the code, and tests decide whether it is done.',
-    source: cv('Technical Skills, proficiency line (other languages through AI-assisted development with Claude Code)'),
+    quote: 'I set the question and what counts as a pass. Claude Code writes all the code, Java included, and tests decide whether it is done.',
+    source: cv('Technical Skills, proficiency line and what the Java claim rests on (none of his public repos is hand-written Java)'),
     evidence: SELF_REPORTED,
-    status: 'pending',
-    note: 'The same weaker wording as how-i-build. "CI and a real browser" is gone: several projects have neither. Alex approves the wording before merge.',
-    waitingOn: 'WP-19',
+    status: 'ok',
+    note: 'The same weaker wording as how-i-build. "CI and a real browser" is gone: several projects have neither. Wording signed off on 2026-12-02.',
   },
   {
     id: 'dlt-full-time',
@@ -1552,7 +1543,7 @@ export const wordRows: LedgerRow[] = [
     source: cv('Profile (software engineering and quantitative development, Dublin); "data" is question 4\'s default (plan section 10), not cv.md'),
     evidence: SELF_REPORTED,
     status: 'ok',
-    note: 'Question 4\'s default: these three role types, Dublin, no dates beyond the graduation year. It replaced "Available now" in WP-10. cv.md\'s Profile names software engineering, quantitative development, fintech and AI-focused teams, and the public CV names two; once Alex confirms question 4, the CV summary is regenerated with the same three as the site.',
+    note: 'Question 4\'s default: these three role types, Dublin, no dates beyond the graduation year. It replaced "Available now" in WP-10. cv.md\'s Profile names software engineering, quantitative development, fintech and AI-focused teams; the public CV\'s summary uses the site\'s sentence word for word (src/lib/public-cv.test.ts checks it).',
   },
   {
     id: 'ppos-status',
@@ -1567,11 +1558,11 @@ export const wordRows: LedgerRow[] = [
   },
   {
     id: 'how-these-were-built',
-    claim: 'The note under the Selected work heading: lead B while any exhibit key is pending, then the plan\'s note',
+    claim: 'The note under the Selected work heading: lead B unless every listed exhibit is lead A, then the plan\'s note',
     numbers: [],
     shown: ['home:work'],
-    // The literal words for the current state (every key pending), so a
-    // change to the note's wording or to when it switches fails the test.
+    // The literal words for the current state (every exhibit keyed lead-b),
+    // so a change to the note's wording or to when it switches fails the test.
     quote: 'How these were built: Directed by me. Designed and built with Claude Code.',
     source: cv('Technical Skills, proficiency line (other languages through AI-assisted development with Claude Code)'),
     evidence: SELF_REPORTED,
@@ -1590,14 +1581,14 @@ export const wordRows: LedgerRow[] = [
   },
   {
     id: 'verdict-alpha-signal-lab',
-    claim: 'Alpha Signal Lab: the honest model does not beat plain momentum (verdict NULL)',
+    claim: 'Alpha Signal Lab: verdict against the bar in specs/methodology.md: NULL; the honest model does not beat plain momentum',
     numbers: [],
     shown: [cs('alpha-signal-lab')],
-    quote: 'The honest model does not beat momentum',
-    source: cv('alpha-signal-lab (verdict: NULL; plain 12-1 momentum cleared the bar, the honest model did not)'),
+    quote: 'Verdict against the bar in specs/methodology.md: NULL. The honest model does not beat momentum',
+    source: cv('alpha-signal-lab (Verdict against the bar in specs/methodology.md: NULL; plain 12-1 momentum cleared it, the honest model did not)'),
     evidence: gh('alpha-signal-lab', '/blob/HEAD/REPORT.md'),
     status: 'ok',
-    note: 'WP-00b answers 2a and 2b. Shown on the case study only: the verdict list holds the studies whose pass rule was fixed before the run (answer 2c).',
+    note: 'WP-00b answers 2a and 2b, in the words cv.md and article-digest.md now use. Never "pre-registered": the methodology and the first results were committed one second apart (answer 2c). Shown on the case study only: the verdict list holds the studies whose pass rule was fixed before the run.',
   },
   {
     id: 'verdict-not-proven',
@@ -1652,15 +1643,14 @@ export const wordRows: LedgerRow[] = [
   },
   {
     id: 'oss-intro',
-    claim: 'Open source intro: like his other work outside Java, the six pull requests were built with Claude Code',
+    claim: 'Open source intro: like all his projects, the six pull requests were built with Claude Code',
     numbers: [],
     shown: ['home:oss'],
-    quote: 'Like my other work outside Java, they were built with Claude Code.',
+    quote: 'Like all my projects, they were built with Claude Code.',
     source: cv('Technical Skills, proficiency line; the public CV labels the six "built with Claude Code"'),
-    evidence: 'https://github.com/Hebbian-Robotics/hflow/pull/288 and https://github.com/narwhals-dev/narwhals/pull/3856 say so on the page',
-    status: 'pending',
-    waitingOn: 'WP-19',
-    note: 'The wording the public CV uses. Alex signs it off before merge.',
+    evidence: 'https://github.com/Hebbian-Robotics/hflow/pull/288 and https://github.com/narwhals-dev/narwhals/pull/3856 say so on the page, and https://github.com/gerrymanoim/exchange_calendars/pull/593 in a commit',
+    status: 'ok',
+    note: 'The wording the public CV uses. Three of the six pages name Claude Code; the other three say nothing either way, and all six were built with it. Wording signed off on 2026-12-02.',
   },
   {
     id: 'oss-summary-hflow',

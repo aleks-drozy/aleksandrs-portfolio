@@ -34,12 +34,22 @@ describe('the Stack section', () => {
     expect(group(WORKING_KNOWLEDGE)?.linkProjects).toBe(true)
   })
 
+  // cv.md: the final-year strategy and the DLT Capital systems were built in
+  // PineScript with Claude Code, so Pine Script is working knowledge, never
+  // beside Java.
+  it('lists Pine Script under working knowledge, linking the final-year strategy', () => {
+    expect(group(WORKING_KNOWLEDGE)?.items).toContainEqual({ name: 'Pine Script', project: 'fyp-trading-strategy' })
+    expect(group(STRONGEST_LANGUAGE)?.items.map((i) => i.name)).not.toContain('Pine Script')
+  })
+
   it.each(group(WORKING_KNOWLEDGE)!.items.map((i) => [i.name, i.project] as const))(
     '%s links a project on the homepage whose stack uses it',
     (name, slug) => {
       expect(slug, `${name} has no project`).toBeDefined()
       expect(shownOnHome.has(slug!), `${slug} is not on the homepage`).toBe(true)
-      expect(getCaseStudy(slug!)?.stack).toContain(name)
+      // The stack may name a version after it ("Pine Script v6").
+      const stack = getCaseStudy(slug!)?.stack ?? []
+      expect(stack.some((s) => s === name || s.startsWith(`${name} `)), `${slug}'s stack does not name ${name}`).toBe(true)
     },
   )
 

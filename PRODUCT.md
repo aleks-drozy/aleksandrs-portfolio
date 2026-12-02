@@ -10,7 +10,7 @@ Technical hiring managers, recruiters and interviewers looking at Aleksandrs Dro
 
 ## Product Purpose
 
-Prove, not describe. Every exhibit exists to show that a claimed result is real and checkable: a pre-registered research verdict that says "edge disproven" or "NOT PROVEN" when the data says so, a self-testing options engine that re-checks itself on every page load, pull requests merged by other teams. Success is a reader leaving convinced that this person builds tested, honestly evaluated systems, and clear about which part of the work is his: Java is his strongest language; elsewhere he sets the question and what counts as a pass, Claude Code writes the code, and tests decide whether it is done. Work that AI agents built end to end is labelled as such and never presented as his.
+Prove, not describe. Every exhibit exists to show that a claimed result is real and checkable: a pre-registered research verdict that says "edge disproven" or "NOT PROVEN" when the data says so, a self-testing options engine that re-checks itself on every page load, pull requests merged by other teams. Success is a reader leaving convinced that this person builds tested, honestly evaluated systems, and clear about which part of the work is his: Java is his strongest language (college work and LeetCode); in every project he sets the question and what counts as a pass, Claude Code writes the code, Java included, and tests decide whether it is done. Work that AI agents built end to end is labelled as such and never presented as his.
 
 ## Brand Personality
 
@@ -18,7 +18,7 @@ Quiet confidence, evidentiary, unshowy. Three words: precise, honest, unhyped. T
 
 ## Anti-references
 
-Generic startup portfolio templates: gradient hero text, bouncing icon grids, unverifiable claims about being an exceptional engineer, stock photography, testimonial carousels. Also avoid: flashy data visualisation with no real data behind it, hype language ("revolutionary," "game-changing"), any claim that cannot be traced to a real commit, test run or public URL, and any wording that reads as hand-written code where Claude Code or AI agents wrote it.
+Generic startup portfolio templates: gradient hero text, bouncing icon grids, unverifiable claims about being an exceptional engineer, stock photography, testimonial carousels. Also avoid: flashy data visualisation with no real data behind it, hype language ("revolutionary," "game-changing"), any claim that cannot be traced to a real commit, test run or public URL, and any wording that suggests he typed project code himself: Claude Code or AI agents wrote all of it.
 
 ## Design Principles
 

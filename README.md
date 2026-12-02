@@ -8,9 +8,9 @@ Live at: [aleksandrs-portfolio.vercel.app](https://aleksandrs-portfolio.vercel.a
 
 ## Positioning
 
-The site is text first. It makes no claim it cannot source, and it labels the ones a reader cannot check as self-reported. The first screen says who he is, his degree, his six-month full-time internship at DLT Capital, and how he builds: Java is his strongest language; in other languages Claude Code writes the code and tests decide whether it is done. Three numbers follow, each linking to the section that proves it, and the one with no public record is labelled self-reported. Fig. 01, the real equity curve of his final-year strategy, sits beside them with the verdict that disproved it.
+The site is text first. It makes no claim it cannot source, and it labels the ones a reader cannot check as self-reported. The first screen says who he is, his degree, his six-month full-time internship at DLT Capital, and how he builds: Java is his strongest language (college work and LeetCode), he sets the question and what counts as a pass, Claude Code writes the code of every project, Java ones included, and tests decide whether it is done. Three numbers follow, each linking to the section that proves it, and the one with no public record is labelled self-reported. Fig. 01, the real equity curve of his final-year strategy, sits beside them with the verdict that disproved it.
 
-Below that the work comes in the order a hiring reader needs it: his own projects first, merged upstream pull requests, his experience and education, then a separate and clearly labelled block of Java projects that AI agents built, which are not presented as his own code.
+Below that the work comes in the order a hiring reader needs it: the projects he led first, merged upstream pull requests, his experience and education, then a separate and clearly labelled block of Java projects that AI agents researched, designed, built and reviewed, which are not presented as his work.
 
 ## How this site is built
 
@@ -22,7 +22,7 @@ With Claude Code, directed by Alex, and checked by tests: Vitest unit tests (inc
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4 with a hex token set declared in a `@theme` block (`src/app/globals.css`); light theme
 - **Type:** Fraunces (serif), Geist, Geist Mono
-- **Figures:** hand-rolled SVG for Fig. 01 (`src/components/EquityCurve.tsx`), no charting library; Three.js through React Three Fiber for Fig. 02a and Fig. 02b, closed by default and loaded only when opened
+- **Figures:** custom SVG for Fig. 01 (`src/components/EquityCurve.tsx`), no charting library; Three.js through React Three Fiber for Fig. 02a and Fig. 02b, closed by default and loaded only when opened
 - **Motion:** CSS only on the page, off under reduced motion; Framer Motion is left in the two figure panels and the reading rule on case studies
 - **Link previews:** drawn at build time with `next/og` from the site's own data (`src/lib/og-copy.ts`)
 - **Testing:** Vitest, Testing Library and jsdom; Playwright with `@axe-core/playwright`; Lighthouse

@@ -64,7 +64,7 @@ export type HomeCard = { name: string; identity: string; facts: string[]; addres
 export const HOME_FACTS = [
   'Computer Science and Software Engineering, Maynooth, 2:1',
   'Six months full time at DLT Capital',
-  'Strongest in Java; elsewhere Claude Code writes the code',
+  'Strongest in Java; Claude Code writes all the code',
 ] as const
 
 export function homeCard(): HomeCard {
