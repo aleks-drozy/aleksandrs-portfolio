@@ -16,20 +16,6 @@
       "modes": ["reduced-motion", "no-webgl"],
       "owner": "WP-11b",
       "note": "The static Fig. 02b figure has a sideways scrolling region (.overflow-x-auto) that keyboard users cannot reach. The plan fixes it in WP-11b, but WP-11a needs this list empty; a plan amendment that moves it into WP-11a is asked for in the pull request."
-    },
-    {
-      "rule": "landmark-one-main",
-      "nodes": 1,
-      "routes": ["/this-page-does-not-exist"],
-      "owner": "WP-11a",
-      "note": "The default not-found page has no main landmark."
-    },
-    {
-      "rule": "region",
-      "nodes": 2,
-      "routes": ["/this-page-does-not-exist"],
-      "owner": "WP-11a",
-      "note": "The default not-found page has content outside any landmark."
     }
   ],
   "scrollWidth": [],

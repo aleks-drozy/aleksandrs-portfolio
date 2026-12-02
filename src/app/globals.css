@@ -61,6 +61,41 @@ body {
   border-radius: 2px;
 }
 
+/* main#main takes focus only as the skip link's target (tabindex -1, never a
+   Tab stop), so it shows no ring around the whole page. */
+main[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* ---- skip link (A-02): hidden until focused, then shown over the header ---- */
+.skip-link {
+  position: fixed;
+  top: 0.625rem;
+  left: 1rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--color-cobalt);
+  border-radius: 3px;
+  background: var(--color-surface);
+  color: var(--color-cobalt);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

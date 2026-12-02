@@ -9,6 +9,7 @@ import { Disclosure } from '@/components/Disclosure'
 import { SectionHeader } from '@/components/SectionHeader'
 import { ProjectLinks } from '@/components/ProjectLinks'
 import { AgentBuiltBlock } from '@/components/AgentBuiltBlock'
+import { MAIN_ID } from '@/components/SkipLink'
 import {
   site,
   heroMetrics,
@@ -65,9 +66,10 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
       <SiteNav />
 
-      <main id="top">
+      {/* The skip link's target (A-02). The header stays outside main. */}
+      <main id={MAIN_ID} tabIndex={-1}>
         {/* ---------- HERO ---------- */}
-        <header className="border-b border-hair">
+        <header id="top" className="border-b border-hair">
           <div className={`${CONTAINER} grid grid-cols-1 items-center gap-14 pb-16 pt-20 md:pt-24 lg:grid-cols-[1.05fr_0.95fr]`}>
             <div>
               <div className="mb-6 flex items-center gap-4">
@@ -449,14 +451,14 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <footer className="border-t border-hair">
-          <div className={`${CONTAINER} flex flex-col items-center justify-between gap-3 py-9 font-mono text-[11px] tracking-[0.04em] text-ink-3 sm:flex-row`}>
-            <span>© 2026 Aleksandrs Drozdovs</span>
-            <span>Built with Next.js · Tailwind · Deployed on Vercel</span>
-          </div>
-        </footer>
       </main>
+
+      <footer className="border-t border-hair">
+        <div className={`${CONTAINER} flex flex-col items-center justify-between gap-3 py-9 font-mono text-[11px] tracking-[0.04em] text-ink-3 sm:flex-row`}>
+          <span>© 2026 Aleksandrs Drozdovs</span>
+          <span>Built with Next.js · Tailwind · Deployed on Vercel</span>
+        </div>
+      </footer>
     </>
   )
 }

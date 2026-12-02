@@ -40,6 +40,7 @@ export const SPEC_SETS = {
   'first-viewport': ['core'],
   'scroll-fade': ['core'],
   'reduced-motion': ['core'],
+  'skip-link': ['core'],
   reflow: ['reflow', 'core'],
   'stat-values': ['reflow', 'core'],
   fold: ['fold'],

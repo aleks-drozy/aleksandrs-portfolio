@@ -68,7 +68,8 @@ test('/archive lists every project with its status, line and links, and each int
     if (live) await expect(row.getByRole('link', { name: `Live: ${p.title}` })).toHaveAttribute('href', live)
   }
 
-  // Every link that stays on the site answers 200. External links are
+  // Every link that stays on the site answers 200. In-page links (the skip
+  // link, WP-11a) point at an element on this page. External links are
   // https and come from the case studies (checked in src/lib/data.test.ts).
   const hrefs = await page.locator('a[href]').evaluateAll((links) => links.map((a) => a.getAttribute('href')!))
   const internal = [...new Set(hrefs.filter((h) => h.startsWith('/')).map((h) => h.split('#')[0] || '/'))]
@@ -76,7 +77,10 @@ test('/archive lists every project with its status, line and links, and each int
   for (const path of internal) {
     expect((await request.get(path)).status(), path).toBe(200)
   }
-  for (const href of hrefs.filter((h) => !h.startsWith('/'))) expect(href).toMatch(/^https:\/\//)
+  for (const href of hrefs.filter((h) => h.startsWith('#'))) {
+    expect(await page.locator(`[id="${href.slice(1)}"]`).count(), `${href} should name an element on the page`).toBe(1)
+  }
+  for (const href of hrefs.filter((h) => !h.startsWith('/') && !h.startsWith('#'))) expect(href).toMatch(/^https:\/\//)
 })
 
 for (const route of ['/', '/archive', '/projects/job-hunt-analytics']) {

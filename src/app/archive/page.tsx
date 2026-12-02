@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ProjectLinks } from '@/components/ProjectLinks'
+import { MAIN_ID } from '@/components/SkipLink'
 import { site } from '@/lib/data'
 import { archiveIntro, archiveList } from '@/lib/exhibit-gate'
 
@@ -42,7 +43,7 @@ export default function ArchivePage() {
         </nav>
       </header>
 
-      <main>
+      <main id={MAIN_ID} tabIndex={-1}>
         <div className={`${CONTAINER} py-16 md:py-20`}>
           <span className="eyebrow">Archive</span>
           <h1 className="mt-4 text-balance font-serif text-[clamp(2rem,5vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.02em]">
