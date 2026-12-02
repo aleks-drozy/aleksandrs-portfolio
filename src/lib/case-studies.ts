@@ -1,3 +1,5 @@
+import { STATUS } from './statuses'
+
 export type CaseLink = { label: string; href: string }
 export type CaseMetric = { value: string; label: string }
 export type CaseSection = { heading: string; paragraphs?: string[]; bullets?: string[] }
@@ -76,23 +78,23 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'personal-performance-os',
-    kicker: 'Full-stack SaaS',
+    kicker: 'Full-stack app',
     title: 'Personal Performance OS',
     year: '2026',
-    timeline: '145 merged pull requests · private codebase, live app',
+    timeline: STATUS.dailyAtlas,
     role: 'Solo full-stack',
     stack: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Groq (Llama 3.3 70B)', 'Vitest', 'Playwright'],
     links: [{ label: 'Live app (DailyAtlas)', href: 'https://dailyatlas.vercel.app' }],
     metrics: [
       { value: '33', label: 'Postgres tables (RLS)' },
       { value: '28', label: 'Migrations' },
-      { value: '790+', label: 'Automated tests' },
+      { value: '792', label: 'Tests (Vitest)' },
     ],
     sections: [
       {
         heading: 'What it is',
         paragraphs: [
-          'A production "operating system" for training, food, habits, tasks, and ideas, shipped solo across 145 merged pull requests. It is the app I actually use to run my own week.',
+          'A personal operating system for sleep, training, nutrition, habits and daily execution (shipped as DailyAtlas), built across 145 pull requests merged to production.',
         ],
       },
       {
@@ -100,36 +102,42 @@ export const caseStudies: CaseStudy[] = [
         bullets: [
           'Supabase auth over a 33-table Postgres schema with Row-Level Security on every table (28 migrations).',
           'Streaming AI coaching and day-planning on Groq (Llama 3.3 70B), hardened against prompt injection with persistent rate limiting.',
-          'Backed by 790+ automated tests (Vitest unit + Playwright end-to-end), GitHub Actions CI, ESLint/Prettier, and light/dark theming.',
+          'Backed by a 792-test Vitest suite, with merges going to production through an auto-deploy pipeline.',
         ],
       },
       {
-        heading: 'Why it matters',
+        heading: 'Where it stands',
         paragraphs: [
-          'It proves I can take a large, stateful product from schema to shipped: real auth, real data isolation, real AI features that stay safe, and a test suite big enough to change things without fear.',
+          'Paused at feature-complete, not mid-build. An independent security review of the RLS policies, the AI route guards, prompt sanitisation and export scoping came back clean first. What remains is owner-side launch steps (OAuth verification, a custom domain, billing), not further engineering. The repo is private.',
         ],
       },
     ],
   },
   {
     slug: 'maken',
-    kicker: 'Live SaaS · my sport',
+    kicker: 'Coaching app · my sport',
     title: 'Maken: AI weight-cut SaaS',
     year: '2026',
-    timeline: 'Live with alpha users',
+    timeline: STATUS.maken,
     role: 'Solo full-stack',
     stack: ['Next.js 16', 'TypeScript', 'Supabase', 'Groq AI', 'Upstash Redis', 'Resend', 'PWA'],
     links: [{ label: 'Live app', href: 'https://maken-coach.vercel.app' }],
     metrics: [
-      { value: 'Live', label: 'Real alpha users' },
+      { value: 'Dormant', label: 'Since May 2026' },
       { value: 'Judo / BJJ', label: 'Built for' },
-      { value: 'PWA', label: 'Installable + offline' },
+      { value: 'Alpha', label: 'Friends-and-family test' },
     ],
     sections: [
       {
         heading: 'What it is',
         paragraphs: [
           'An AI weight-cut platform for judo and BJJ athletes, built by a 16-year black belt for his own sport. It plans weight-class-aware cut protocols, training, and weekly check-ins around a tournament date.',
+        ],
+      },
+      {
+        heading: 'Where it stands',
+        paragraphs: [
+          'Dormant since May 2026. A friends-and-family alpha with real competitive judo and BJJ athletes and coaches came first; then the project was paused on purpose, to put the final year of the degree and the graduate job search first, not because of a technical failure. The repo is private.',
         ],
       },
       {
@@ -296,14 +304,14 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'dublin-bikes-forecast',
-    kicker: 'Live ML · self-scoring',
+    kicker: 'ML forecasting · self-scoring',
     title: 'Dublin Bikes Forecast',
     year: '2026',
-    timeline: 'Paused since 23 Jul 2026 (cloud host suspended the VM)',
+    timeline: STATUS.offline,
     role: 'Solo: research, engineering, ops, design',
     stack: ['Python', 'scikit-learn', 'pandas', 'GitHub Actions', 'Oracle Cloud VM'],
     links: [
-      { label: 'Live scoreboard', href: 'https://aleks-drozy.github.io/dublin-bikes-forecast/' },
+      { label: 'Public scoreboard', href: 'https://aleks-drozy.github.io/dublin-bikes-forecast/' },
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/dublin-bikes-forecast' },
       { label: 'Offline validation report', href: 'https://github.com/aleks-drozy/dublin-bikes-forecast/blob/main/reports/p2/REPORT.md' },
     ],
@@ -311,19 +319,19 @@ export const caseStudies: CaseStudy[] = [
       { value: '671K', label: 'Training rows' },
       { value: '8/8', label: 'Offline CIs positive' },
       { value: '68', label: 'Tests' },
-      { value: 'PAUSED', label: '28-day live verdict' },
+      { value: 'Offline', label: 'Since July 2026' },
     ],
     sections: [
       {
         heading: 'The claim',
         paragraphs: [
-          'Twice a day, a frozen gradient-boosted model publishes the probability that each Dublin Bikes station will have a bike, and a free dock, at the next commute window (08:30 and 17:30). The forecasts answer a real commuter question, and they are the only kind of ML claim that cannot be dressed up afterwards, because they are scored live, in public, against pre-registered baselines.',
+          'Twice a day, a frozen gradient-boosted model published the probability that each Dublin Bikes station would have a bike, and a free dock, at the next commute window (08:30 and 17:30). The forecasts answered a real commuter question, and they are the only kind of ML claim that cannot be dressed up afterwards, because they were scored live, in public, against pre-registered baselines.',
         ],
       },
       {
-        heading: 'Why it cannot cheat',
+        heading: 'Why it could not cheat',
         paragraphs: [
-          'Every forecast is appended to a git ledger and pushed before its target time exists; the commit timestamp is the proof. Baselines (station climatology and persistence) are computed at issuance and stored inside each ledger row, so scoring can never recompute them with hindsight. Missed polls, feed gaps, and out-of-service stations are counted and published, never dropped. The verdict gate (beat both baselines at the overnight horizon over 28 scored days, day-clustered bootstrap 95% CIs excluding zero) was committed to the repo before the first byte of data was collected.',
+          'Every forecast was appended to a git ledger and pushed before its target time existed; the commit timestamp is the proof. Baselines (station climatology and persistence) were computed at issuance and stored inside each ledger row, so scoring could never recompute them with hindsight. Missed polls, feed gaps, and out-of-service stations were counted and published, never dropped. The verdict gate (beat both baselines at the overnight horizon over 28 scored days, day-clustered bootstrap 95% CIs excluding zero) was committed to the repo before the first byte of data was collected.',
         ],
       },
       {
@@ -335,13 +343,13 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'The first night',
         paragraphs: [
-          'Hours after going live, a poll process died mid-write and wedged the pipeline; the next morning’s forecasts scored as UNSCOREABLE_GAP: 228 rows of honest failure, permanently in the public record. The fix shipped the same morning with a self-healing recovery routine and a regression test for the exact failure class. A system that documents its own outages is the point: the 28-day verdict, PASS or NOT PROVEN, will mean something either way.',
+          'Hours after going live, a poll process died mid-write and wedged the pipeline; the next morning’s forecasts scored as UNSCOREABLE_GAP: 228 rows of honest failure, permanently in the public record. The fix shipped the same morning with a self-healing recovery routine and a regression test for the exact failure class. A system that documents its own outages is the point.',
         ],
       },
       {
         heading: 'Current status',
         paragraphs: [
-          'Collection has been paused since 23 July 2026: the cloud provider suspended the tenancy hosting the VM, an appeal is filed, and there is no SLA on a decision. The 28-day verdict clock is frozen at the day it stopped rather than restarted, because restarting would be exactly the kind of quiet re-rolling the ledger exists to prevent. The public scoreboard shows the gap. If the host does not restore service, the pipeline moves to a new VM and the clock resumes from where it stopped.',
+          'Offline since July 2026: the Oracle Cloud account hosting the VM was terminated, and collection stopped. The public ledger keeps what was recorded before then, and the scoreboard shows the gap rather than hiding it.',
         ],
       },
     ],
@@ -560,36 +568,37 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Data engineering, public impact',
     title: 'Ghost Bus Tracker',
     year: '2026',
+    timeline: STATUS.offline,
     role: 'Solo: research, engineering, ops',
     stack: ['Python', 'GTFS-Realtime', 'Oracle Cloud', 'systemd'],
     links: [
-      { label: 'Live site', href: 'https://aleks-drozy.github.io/ghost-bus/' },
+      { label: 'Public site', href: 'https://aleks-drozy.github.io/ghost-bus/' },
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/ghost-bus' },
     ],
     metrics: [
       { value: '6', label: 'Honest outcome classes' },
-      { value: 'Day 4 / 14', label: 'Baseline window, paused' },
+      { value: 'Day 4 / 14', label: 'Baseline window at shutdown' },
       { value: '1', label: 'Real feed outage caught' },
     ],
     sections: [
       {
         heading: 'What it is',
         paragraphs: [
-          'Which Dublin buses actually show up? A 24/7 pipeline polls TFI’s GTFS-Realtime feed once a minute and classifies every scheduled Dublin Bus or Go-Ahead Ireland trip into exactly one of six honest outcomes, then publishes a public scoreboard and an open dataset from the result.',
+          'Which Dublin buses actually show up? A 24/7 pipeline polled TFI’s GTFS-Realtime feed once a minute and classified every scheduled Dublin Bus or Go-Ahead Ireland trip into exactly one of six honest outcomes, then published a public scoreboard and an open dataset from the result.',
         ],
       },
       {
-        heading: 'The tracker grades itself',
+        heading: 'The tracker graded itself',
         bullets: [
-          'Every window where the tracker’s own polling drops below 90% uptime is pulled out of the operator’s stats and counted instead as tracker downtime, in public, on the same site as the bus data.',
+          'Every window where the tracker’s own polling dropped below 90% uptime was pulled out of the operator’s stats and counted instead as tracker downtime, in public, on the same site as the bus data.',
           'A self-designed feed-health gate caught a real NTA VehiclePositions outage on its first live day, two operators’ position reporting collapsed simultaneously, and withdrew that day’s verdicts rather than publish roughly 280 false "vanished bus" accusations.',
-          'Two rates, never summed: a bus that vanished mid-route (direct evidence) and a bus never tracked at all (which looks identical to a dead telematics unit) are reported as separate numbers, not combined into one accusatory score.',
+          'Two rates, never summed: a bus that vanished mid-route (direct evidence) and a bus never tracked at all (which looks identical to a dead telematics unit) were reported as separate numbers, not combined into one accusatory score.',
         ],
       },
       {
         heading: 'Why it matters',
         paragraphs: [
-          'Publicly grading a state service means the measurement itself has to be beyond reproach. It ran unattended on an Oracle Cloud VM until July 2026, when the provider suspended the tenancy four days into the 14-day pre-baseline window. Collection is paused, not restarted: the site shows the gap in its own uptime strip, and route rankings stay unpublished until the baseline genuinely exists.',
+          'Publicly grading a state service means the measurement itself has to be beyond reproach. It ran unattended on an Oracle Cloud VM until July 2026, when the Oracle Cloud account hosting it was terminated four days into the 14-day pre-baseline window, and it has been offline since. The site shows the gap in its own uptime strip, and route rankings were never published, because the baseline they needed was never finished.',
         ],
       },
     ],

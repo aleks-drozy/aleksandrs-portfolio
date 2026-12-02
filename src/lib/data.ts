@@ -1,3 +1,5 @@
+import { STATUS } from './statuses'
+
 export type Metric = { value: string; label: string; href: string }
 export type Stat = { value: string; label: string }
 
@@ -54,15 +56,14 @@ export const exhibits: Exhibit[] = [
   },
   {
     fig: 'Exhibit 03',
-    kicker: 'ML forecasting · self-scoring · paused',
+    kicker: 'ML forecasting · self-scoring · offline',
     title: 'Dublin Bikes Forecast',
-    blurb:
-      'Twice-daily bike and dock availability forecasts for all ~115 Dublin Bikes stations, each committed to a git ledger before its target time exists, so the track record cannot be edited or restarted. Scored in public against pre-registered climatology and persistence baselines under a 28-day verdict gate: pass, or the site says NOT PROVEN. Offline validation cleared all eight confidence intervals first. Collection has been paused since 23 July 2026 (the cloud host suspended the VM); the ledger shows the gap rather than hiding it.',
+    blurb: `Twice-daily bike and dock availability forecasts for all ~115 Dublin Bikes stations, each committed to a git ledger before its target time existed, so the track record could not be edited or restarted. Scored in public against pre-registered climatology and persistence baselines under a 28-day verdict gate: pass, or the site would say NOT PROVEN. Validation before launch cleared all eight confidence intervals. ${STATUS.offline}; the ledger shows the gap rather than hiding it.`,
     tags: ['Python', 'scikit-learn', 'GitHub Actions', 'Oracle Cloud', 'GBFS'],
     stats: [
       { value: '671K', label: 'Training rows' },
       { value: '8/8', label: 'Offline CIs positive' },
-      { value: 'Paused', label: 'Since 23 Jul 2026' },
+      { value: 'Offline', label: 'Since July 2026' },
     ],
     slug: 'dublin-bikes-forecast',
   },
@@ -152,15 +153,14 @@ export const exhibits: Exhibit[] = [
   },
   {
     fig: 'Exhibit 10',
-    kicker: 'Full-stack SaaS',
+    kicker: 'Full-stack app · paused',
     title: 'Personal Performance OS',
-    blurb:
-      'A production training, food, habits, and tasks app shipped solo across 145 merged pull requests: Supabase Postgres with Row-Level Security on all 33 tables (28 migrations), Groq (Llama 3.3 70B) coaching hardened against prompt injection, and 790+ automated tests behind CI/CD. The codebase is private; the app is live and linked, and I can walk through the code on request.',
+    blurb: `A personal operating system for sleep, training, nutrition, habits and daily execution, built across 145 pull requests merged to production: Supabase Postgres with Row-Level Security on all 33 tables (28 migrations), and a 792-test suite behind an auto-deploy pipeline. ${STATUS.dailyAtlas}: what remains is owner-side launch steps (OAuth verification, a custom domain, billing), not engineering.`,
     tags: ['Next.js', 'TypeScript', 'Supabase', 'Groq AI'],
     stats: [
-      { value: '33', label: 'RLS tables' },
-      { value: '790+', label: 'Tests' },
       { value: '145', label: 'Merged PRs' },
+      { value: '792', label: 'Tests, private repo' },
+      { value: 'Paused', label: 'Feature-complete' },
     ],
     slug: 'personal-performance-os',
   },
@@ -177,11 +177,10 @@ export type AlsoShipped = {
 export const alsoShipped: AlsoShipped[] = [
   {
     title: 'Ghost Bus Tracker',
-    blurb:
-      'A 24/7 pipeline that polls Dublin\'s GTFS-Realtime feed and classifies every scheduled Dublin Bus / Go-Ahead trip into one of six honest outcomes, grading its own uptime in public alongside the routes it measures. A feed-health gate caught a real NTA data outage on its first live day and withdrew that day\'s verdicts rather than publish false accusations. Paused since July 2026 on the same suspended VM as the bikes forecast, with the 14-day baseline frozen at day 4 and the gap shown on the site.',
+    blurb: `A 24/7 pipeline that polled Dublin's GTFS-Realtime feed every minute and classified every scheduled Dublin Bus / Go-Ahead trip into one of six honest outcomes, grading its own uptime in public alongside the routes it measured. A feed-health gate caught a real NTA data outage on its first live day and withdrew that day's verdicts rather than publish false accusations. ${STATUS.offline}, partway through its 14-day baseline window; the site shows the gap.`,
     slug: 'ghost-bus-tracker',
+    // Offline, so no "Live" link; the case study links the public site.
     github: 'https://github.com/aleks-drozy/ghost-bus',
-    live: 'https://aleks-drozy.github.io/ghost-bus/',
   },
   {
     title: 'Job-Hunt Analytics',
@@ -202,14 +201,13 @@ export const alsoShipped: AlsoShipped[] = [
   {
     title: 'JARVIS: voice-controlled AI assistant',
     blurb:
-      'A personal AI butler that runs my mornings, now open source. A voice-controlled Iron-Man-style HUD (Electron, 100% local speech-to-text via whisper.cpp) sits on top of a scheduled, fully unattended agent pipeline that delivers a grounded morning brief to Telegram at 08:30, with two-way remote commands, DPAPI-encrypted credentials, and fail-closed safety rules. Elite interview stories (including a shipped-and-fixed command-injection bug), but no 2-minute demo: it is local, personal, and scheduled.',
+      'A personal AI butler that runs my mornings, now open source. A voice-controlled Iron-Man-style HUD (Electron, 100% local speech-to-text via whisper.cpp) sits on top of a scheduled, fully unattended agent pipeline that delivers a grounded morning brief to Telegram at 08:30, with two-way remote commands, DPAPI-encrypted credentials, and fail-closed safety rules. Its README records a command-injection bug that shipped and was then fixed.',
     slug: 'jarvis',
     github: 'https://github.com/aleks-drozy/jarvis',
   },
   {
     title: 'Maken: AI weight-cut SaaS',
-    blurb:
-      'A weight-cut platform for judo and BJJ athletes, built by a 16-year black belt for his own sport. Live with alpha users: streaming AI estimates, Upstash Redis rate limiting, Resend email automation, an installable offline PWA, full technical SEO, and GDPR-compliant export and deletion.',
+    blurb: `A weight-cut coaching app for judo and BJJ athletes: onboarding, a Groq-streamed AI estimate and plan, weight tracking with a risk banner for cuts that cannot close, and an automated email drip. Tested in a friends-and-family alpha with real competitive athletes and coaches, then paused to put the degree and the graduate job search first. ${STATUS.maken}.`,
     slug: 'maken',
     live: 'https://maken-coach.vercel.app',
   },

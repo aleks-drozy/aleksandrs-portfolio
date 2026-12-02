@@ -81,6 +81,48 @@ describe('site + hero', () => {
   })
 })
 
+// H-08: a project that is not running says so in words, the same words on
+// its homepage row and its case study, as cv.md and article-digest.md give it.
+describe('project statuses', () => {
+  const homeText = (slug: string) => {
+    const ex = exhibits.find((e) => e.slug === slug)
+    if (ex) return [ex.kicker, ex.blurb, ...(ex.stats ?? []).flatMap((s) => [s.value, s.label])].join(' ')
+    const p = alsoShipped.find((a) => a.slug === slug)
+    return p ? `${p.title} ${p.blurb}` : ''
+  }
+  const caseText = (slug: string) => {
+    const cs = getCaseStudy(slug)!
+    return [cs.kicker, cs.timeline, ...cs.links.map((l) => l.label), ...(cs.metrics ?? []).flatMap((m) => [m.value, m.label]), ...cs.sections.flatMap((s) => [s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? [])])].join(' ')
+  }
+
+  it.each([
+    ['dublin-bikes-forecast', 'Offline since July 2026 (hosting account terminated)'],
+    ['ghost-bus-tracker', 'Offline since July 2026 (hosting account terminated)'],
+    ['maken', 'Dormant since May 2026, private repo'],
+    ['personal-performance-os', 'Paused, feature-complete, private repo'],
+  ])('%s: "%s" on the homepage and as the case study status', (slug, status) => {
+    expect(homeText(slug)).toContain(status)
+    expect(getCaseStudy(slug)?.timeline).toBe(status)
+  })
+
+  it.each(['dublin-bikes-forecast', 'ghost-bus-tracker'])('%s: no "paused", appeal or resumed clock, and no Live link', (slug) => {
+    for (const text of [homeText(slug), caseText(slug)]) {
+      expect(text).not.toMatch(/paus|suspend|appeal|resum|\blive scoreboard|\blive site/i)
+    }
+    expect(alsoShipped.find((p) => p.slug === slug)?.live).toBeUndefined()
+    expect(getCaseStudy(slug)?.links.some((l) => l.label.startsWith('Live'))).toBe(false)
+  })
+
+  it.each(['maken', 'personal-performance-os'])('%s: never called live', (slug) => {
+    // A "Live app" link may stay: the app still answers. The copy never calls it live.
+    for (const text of [homeText(slug), caseText(slug)]) expect(text).not.toMatch(/\blive with|\blive SaaS|the app is live|live app,|Real alpha users/i)
+  })
+
+  it('the JARVIS row has no interview or demo scoring language', () => {
+    expect(homeText('jarvis')).not.toMatch(/interview|demo/i)
+  })
+})
+
 // WP-05: the record as cv.md gives it.
 describe('experience and education', () => {
   const byOrg = (org: string) => experience.find((e) => e.org === org)
