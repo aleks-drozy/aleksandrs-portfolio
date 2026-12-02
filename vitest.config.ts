@@ -8,7 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
-    exclude: ['node_modules', '.claude/**'],
+    // e2e/ holds the Playwright browser specs; `npm run e2e` runs them.
+    exclude: ['node_modules', '.claude/**', 'e2e/**'],
   },
   resolve: {
     alias: { '@': resolve(__dirname, 'src') },

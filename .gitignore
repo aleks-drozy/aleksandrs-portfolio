@@ -13,6 +13,15 @@
 # testing
 /coverage
 
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# lighthouse raw reports (attached to pull requests; summaries live in docs/baselines/)
+/lighthouse-reports/
+
 # next.js
 /.next/
 /out/
