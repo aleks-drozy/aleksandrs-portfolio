@@ -1,8 +1,22 @@
-import { expect, type Download, type Page, type Request } from '@playwright/test'
+import { expect, type Download, type Locator, type Page, type Request } from '@playwright/test'
 import { WEBGL_REQUEST_COUNTER } from './modes'
 
 // Disclosure buttons (Fig. 02a, Fig. 02b) carry aria-controls; the menu button does not.
 const CLOSED_DISCLOSURE = 'main button[aria-expanded="false"][aria-controls]'
+
+// Waits until React has hydrated the element and the main thread is idle.
+// Before that, a click is handled by the server HTML alone: a disclosure
+// button does nothing, a link does a full page load, and under reduced motion
+// the hydration mismatch that WP-09 removes swaps the page's DOM mid jump.
+export async function hydrated(locator: Locator): Promise<void> {
+  await expect
+    .poll(() => locator.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactProps$'))), {
+      message: 'the element should be hydrated',
+      timeout: 20_000,
+    })
+    .toBe(true)
+  await locator.page().evaluate(() => new Promise<void>((resolve) => requestIdleCallback(() => resolve(), { timeout: 10_000 })))
+}
 
 // Tracks requests from the moment it is called. quiet() resolves once nothing
 // has been in flight for quietMs. (page.waitForLoadState('networkidle') cannot
@@ -54,6 +68,8 @@ export async function openFigurePanels(page: Page, kind: 'webgl' | 'fallback'): 
   while ((await closed.count()) > 0) {
     const button = closed.first()
     const id = await button.getAttribute('aria-controls')
+    // A click before hydration is lost, and the expectation below would not retry it.
+    await hydrated(button)
     await button.click()
     await expect(page.locator(`button[aria-controls="${id}"]`)).toHaveAttribute('aria-expanded', 'true')
     panelIds.push(id!)
