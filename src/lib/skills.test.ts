@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { getCaseStudy } from './case-studies'
 import { dataModuleText } from './claim-text'
-import { alsoShipped, exhibits, skillGroups, STRONGEST_LANGUAGE, WORKING_KNOWLEDGE } from './data'
+import { skillGroups, STRONGEST_LANGUAGE, WORKING_KNOWLEDGE } from './data'
+import { archiveList, selectedWork } from './exhibit-gate'
 
 // H-09: Java stands alone under "Strongest language". Every language under
 // "Working knowledge, built with Claude Code" links a project on the site
@@ -10,7 +11,7 @@ import { alsoShipped, exhibits, skillGroups, STRONGEST_LANGUAGE, WORKING_KNOWLED
 const group = (name: string) => skillGroups.find((g) => g.name === name)
 
 // The projects the homepage lists, each linking its case study.
-const shownOnHome = new Set([...exhibits.map((e) => e.slug), ...alsoShipped.map((p) => p.slug)])
+const shownOnHome = new Set([...selectedWork().map((e) => e.slug), ...archiveList().map((p) => p.slug)])
 
 // Lower case, hyphens as spaces: "Claude-Code-driven" names Claude Code.
 const plain = (text: string) => text.toLowerCase().replace(/-/g, ' ')

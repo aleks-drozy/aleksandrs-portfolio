@@ -782,13 +782,10 @@ export const caseStudies: CaseStudy[] = [
     timeline: 'One month of real, honestly-accumulated data',
     howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'DuckDB', 'SQL', 'Plotly', 'pytest', 'GitHub Actions'],
-    links: [
-      { label: 'GitHub', href: 'https://github.com/aleks-drozy/job-hunt-analytics' },
-      { label: 'Live dashboard', href: 'https://aleks-drozy.github.io/job-hunt-analytics/' },
-    ],
+    // No Live link (H-12, question 8): the dashboard shows an interviews
+    // tile, rejection figures and a finance panel. No application counts.
+    links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/job-hunt-analytics' }],
     metrics: [
-      { value: '50', label: 'Tracked applications' },
-      { value: '65', label: 'Logged assistant ops' },
       { value: '164', label: 'Tests (1 skipped)' },
       { value: '7', label: 'Leak paths closed pre-publish' },
     ],
@@ -819,4 +816,15 @@ export const caseStudies: CaseStudy[] = [
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((c) => c.slug === slug)
+}
+
+// The Source and Live links a homepage or archive row offers beside its case
+// study (plan section 3): the case study's GitHub link, and its link whose
+// label starts with "Live". Either is missing where the project has none.
+export function projectLinks(slug: string): { source?: string; live?: string } {
+  const links = getCaseStudy(slug)?.links ?? []
+  return {
+    source: links.find((l) => l.label === 'GitHub')?.href,
+    live: links.find((l) => l.label.startsWith('Live'))?.href,
+  }
 }

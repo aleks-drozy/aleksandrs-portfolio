@@ -9,11 +9,13 @@ import { VolSmilePanel } from '@/components/VolSmilePanel'
 import BlurText from '@/components/BlurText'
 import { MetricValue } from '@/components/MetricValue'
 import { Disclosure } from '@/components/Disclosure'
+import { SectionHeader } from '@/components/SectionHeader'
+import { ProjectLinks } from '@/components/ProjectLinks'
 import {
   site,
   heroMetrics,
-  exhibits,
-  alsoShipped,
+  verdicts,
+  verdictsTitle,
   ossIntro,
   ossContributions,
   experience,
@@ -23,10 +25,22 @@ import {
   character,
 } from '@/lib/data'
 import { getCaseStudy } from '@/lib/case-studies'
+import {
+  archiveList,
+  archiveTitle,
+  HOW_THESE_WERE_BUILT,
+  selectedWork,
+  selectedWorkNote,
+  selectedWorkTitle,
+} from '@/lib/exhibit-gate'
 
 const CONTAINER = 'mx-auto w-full max-w-[1180px] px-6 sm:px-8'
 
 const [emailUser, emailDomain] = site.email.split('@')
+
+// Selected work and the archive follow the walk-through gate (question 7).
+const work = selectedWork()
+const archive = archiveList()
 
 const personLd = {
   '@context': 'https://schema.org',
@@ -39,20 +53,6 @@ const personLd = {
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Maynooth University' },
   sameAs: [site.github, site.linkedin],
   knowsAbout: ['Software Engineering', 'Full-stack development', 'AI agents', 'Quantitative trading', 'Next.js', 'TypeScript'],
-}
-
-function SectionHeader({ eyebrow, title, index }: { eyebrow: string; title: string; index: string }) {
-  return (
-    <div className="mb-11 flex items-end justify-between gap-6">
-      <div>
-        <span className="eyebrow">{eyebrow}</span>
-        <h2 className="mt-3.5 max-w-[20ch] text-balance font-serif text-[clamp(1.6rem,3.4vw,2.35rem)] font-medium leading-[1.1] tracking-[-0.015em]">
-          {title}
-        </h2>
-      </div>
-      <span className="hidden shrink-0 font-mono text-xs tracking-[0.08em] text-ink-3 sm:block">{index}</span>
-    </div>
-  )
 }
 
 export default function Home() {
@@ -142,13 +142,15 @@ export default function Home() {
         {/* ---------- SELECTED WORK ---------- */}
         <section id="work">
           <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Selected work" title="Nine exhibits, one direction." index="02 / EVIDENCE" />
+            <SectionHeader eyebrow="Selected work" title={selectedWorkTitle()} index="EVIDENCE" />
+
+            {/* One note for every exhibit: lead B until Alex closes the walk-through gate. */}
+            <p className="-mt-4 mb-10 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">
+              <span className="font-medium text-ink">{HOW_THESE_WERE_BUILT}</span> {selectedWorkNote()}
+            </p>
 
             <div>
-              {exhibits.map((ex, i) => {
-                const caseLinks = getCaseStudy(ex.slug)?.links ?? []
-                const githubLink = caseLinks.find((l) => l.label === 'GitHub')
-                const liveLink = caseLinks.find((l) => l.label.startsWith('Live'))
+              {work.map((ex, i) => {
                 return (
                 <Fragment key={ex.slug}>
                 <Reveal
@@ -158,7 +160,7 @@ export default function Home() {
                   }`}
                 >
                   <div className="pt-1 font-mono text-xs tracking-[0.06em] text-cobalt">
-                    {ex.fig}
+                    {ex.label}
                     <span className="mt-1.5 block text-xs uppercase tracking-[0.08em] text-ink-3">{ex.kicker}</span>
                   </div>
 
@@ -168,7 +170,7 @@ export default function Home() {
                         {ex.title}
                       </Link>
                     </h3>
-                    <p className="mt-2 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">{ex.blurb}</p>
+                    <p className="mt-2 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">{ex.line}</p>
                     <div className="mt-3.5 flex flex-wrap gap-2">
                       {ex.tags.map((t) => (
                         <span key={t} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-[11px] text-ink-3">
@@ -176,34 +178,7 @@ export default function Home() {
                         </span>
                       ))}
                     </div>
-                    <div className="mt-4 flex flex-wrap items-center gap-4">
-                      <Link
-                        href={`/projects/${ex.slug}`}
-                        className="font-mono text-xs text-cobalt hover:underline"
-                      >
-                        Open case study →
-                      </Link>
-                      {githubLink && (
-                        <a
-                          href={githubLink.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-xs text-ink-3 hover:text-cobalt"
-                        >
-                          GitHub ↗
-                        </a>
-                      )}
-                      {liveLink && (
-                        <a
-                          href={liveLink.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-xs text-ink-3 hover:text-cobalt"
-                        >
-                          Live ↗
-                        </a>
-                      )}
-                    </div>
+                    <ProjectLinks slug={ex.slug} title={ex.title} className="mt-3" />
                   </div>
 
                   {ex.stats && (
@@ -234,13 +209,36 @@ export default function Home() {
               })}
             </div>
 
+            {/* The five studies behind the hero number (plan section 4.2): a plain list, not more exhibits. */}
+            <div id="verdicts" className="mt-14 scroll-mt-20 border-t border-ink pt-7">
+              <h3 className="max-w-[40ch] text-balance font-serif text-[1.3rem] font-medium leading-snug tracking-[-0.01em]">
+                {verdictsTitle}
+              </h3>
+              <ul className="mt-5">
+                {verdicts.map((v) => (
+                  <li
+                    key={v.slug}
+                    className="grid grid-cols-1 gap-x-8 gap-y-1 border-t border-hair py-3 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-baseline"
+                  >
+                    <Link
+                      href={`/projects/${v.slug}`}
+                      className="inline-flex min-h-6 items-center self-start font-medium text-ink transition-colors hover:text-cobalt md:self-baseline"
+                    >
+                      {v.study}
+                    </Link>
+                    <span className="text-[0.95rem] leading-relaxed text-ink-2">{v.verdict}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
           </div>
         </section>
 
         {/* ---------- OPEN SOURCE ---------- */}
         <section id="open-source" className="border-t border-hair">
           <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Open source" title="Merged upstream, under other people's review." index="03 / UPSTREAM" />
+            <SectionHeader eyebrow="Open source" title="Merged upstream, under other people's review." index="UPSTREAM" />
 
             <Reveal>
               <p className="-mt-4 mb-10 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">{ossIntro}</p>
@@ -278,44 +276,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- ALSO SHIPPED ---------- */}
-        <section id="also-shipped" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Also shipped" title="The rest of the ledger." index="04 / ARCHIVE" />
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {alsoShipped.map((p, i) => (
-                <Reveal key={p.slug} delay={i * 60} className="border-t border-hair pt-4">
-                  <h4 className="mb-1.5 mt-2 font-semibold">
-                    <Link href={`/projects/${p.slug}`} className="transition-colors hover:text-cobalt">
-                      {p.title}
-                    </Link>
-                  </h4>
-                  <p className="mt-1.5 text-[0.85rem] leading-relaxed text-ink-2">{p.blurb}</p>
-                  <div className="mt-3 flex gap-4 font-mono text-[11px]">
-                    <Link href={`/projects/${p.slug}`} className="text-cobalt hover:underline">
-                      Details →
-                    </Link>
-                    {p.github && (
-                      <a href={p.github} target="_blank" rel="noopener noreferrer" className="text-ink-3 hover:text-cobalt">
-                        GitHub ↗
-                      </a>
-                    )}
-                    {p.live && (
-                      <a href={p.live} target="_blank" rel="noopener noreferrer" className="text-ink-3 hover:text-cobalt">
-                        Live ↗
-                      </a>
-                    )}
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* ---------- EXPERIENCE & EDUCATION ---------- */}
         <section id="experience" className="border-t border-hair">
           <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Track record" title="Real work, research, and pressure." index="05 / RECORD" />
+            <SectionHeader eyebrow="Track record" title="Real work, research, and pressure." index="RECORD" />
 
             <div className="grid grid-cols-1 gap-14 md:grid-cols-2">
               <div>
@@ -372,10 +336,37 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ---------- ARCHIVE ---------- */}
+        {/* One line per project: its name and its status in words (plan section 4.5). */}
+        <section id="archive" className="border-t border-hair">
+          <div className={`${CONTAINER} py-20 md:py-28`}>
+            <SectionHeader eyebrow="Archive" title={archiveTitle()} index="ARCHIVE" />
+            <ul className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
+              {archive.map((p) => (
+                <li key={p.slug} className="flex flex-wrap items-baseline gap-x-3 border-t border-hair py-2.5">
+                  <Link
+                    href={`/projects/${p.slug}`}
+                    className="inline-flex min-h-6 items-center font-medium text-ink transition-colors hover:text-cobalt"
+                  >
+                    {p.title}
+                  </Link>
+                  <span className="text-sm text-ink-3">{p.status}</span>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/archive"
+              className="mt-8 inline-flex min-h-6 items-center font-mono text-xs uppercase tracking-[0.08em] text-cobalt hover:underline"
+            >
+              Full archive<span aria-hidden="true">&nbsp;→</span>
+            </Link>
+          </div>
+        </section>
+
         {/* ---------- SKILLS ---------- */}
         <section id="skills" className="border-t border-hair">
           <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Stack" title="What I build with" index="06 / STACK" />
+            <SectionHeader eyebrow="Stack" title="What I build with" index="STACK" />
 
             <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
               {skillGroups.map((g, i) => (
@@ -423,7 +414,7 @@ export default function Home() {
             <SectionHeader
               eyebrow="The stuff that changes how I work"
               title="Composure, tested three ways."
-              index="07 / CHARACTER"
+              index="CHARACTER"
             />
             <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
               {character.map((c, i) => (

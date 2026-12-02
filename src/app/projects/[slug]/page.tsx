@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { caseStudies, getCaseStudy } from '@/lib/case-studies'
 import { howBuiltLine } from '@/lib/how-built'
+import { howBuiltFor } from '@/lib/exhibit-gate'
 import { EquityCurve } from '@/components/EquityCurve'
 import { ReadingRule } from '@/components/ReadingRule'
 import { MetricValue } from '@/components/MetricValue'
@@ -32,7 +33,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const { slug } = await params
   const cs = getCaseStudy(slug)
   if (!cs) notFound()
-  const howBuilt = howBuiltLine(cs.howBuilt)
+  // Lead A only for an exhibit Alex has confirmed at the walk-through gate.
+  const howBuilt = howBuiltLine(howBuiltFor(cs.slug, cs.howBuilt))
 
   return (
     <main>

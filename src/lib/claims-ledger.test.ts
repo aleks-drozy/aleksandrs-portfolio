@@ -137,7 +137,7 @@ describe('the claims ledger', () => {
   })
 
   it('backs every ok claim about Alex with a source file and a public URL or "self-reported"', () => {
-    const NOT_ABOUT_ALEX = ['the current year, not a claim about Alex', 'the page (it has three Character panels)', 'a model input in src/lib/black-scholes.ts, not a result']
+    const NOT_ABOUT_ALEX = ['the current year, not a claim about Alex', 'the page (it has three Character panels)', 'the page (a count of its own list)', 'a model input in src/lib/black-scholes.ts, not a result']
     const weak: string[] = []
     for (const row of ledger.filter((r) => r.status === 'ok')) {
       if (NOT_ABOUT_ALEX.includes(row.source)) continue

@@ -45,9 +45,10 @@ describe('every case study', () => {
     expect(NOT_STATED_SLUGS.length).toBeLessThanOrEqual(2)
   })
 
-  // Question 7 is unanswered, so the preview shows the weaker claim on every
-  // stated line. WP-07 lets a project the gate file confirms use lead A.
-  it('uses lead B while question 7 is unanswered', () => {
+  // Every case study stores lead B, the weaker claim. Only the walk-through
+  // gate (src/lib/exhibit-gate.ts, tested in exhibit-gate.test.ts) moves a
+  // confirmed exhibit's shown line to lead A.
+  it('stores lead B on every stated line', () => {
     for (const cs of caseStudies) {
       if (cs.howBuilt !== 'not-stated') expect(cs.howBuilt.lead, cs.slug).toBe('B')
     }

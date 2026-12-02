@@ -4,17 +4,27 @@ import ts from 'typescript'
 import { caseStudies, getCaseStudy } from './case-studies'
 import { howBuiltLine } from './how-built'
 import {
-  alsoShipped,
   character,
   education,
-  exhibits,
   experience,
   heroMetrics,
   ossContributions,
   ossIntro,
   site,
   skillGroups,
+  verdicts,
+  verdictsTitle,
 } from './data'
+import {
+  archiveIntro,
+  archiveList,
+  archiveTitle,
+  HOW_THESE_WERE_BUILT,
+  howBuiltFor,
+  selectedWork,
+  selectedWorkNote,
+  selectedWorkTitle,
+} from './exhibit-gate'
 import { FYP_RESULTS } from './fyp-data'
 
 // H-04 reads the site's copy through this file: the text each place on the
@@ -66,11 +76,22 @@ export function dataModuleText(): PlacedText[] {
   add('home:intro', site.name, site.headline, site.headlineAccent, site.status, site.location, site.lede)
   for (const m of heroMetrics) add('home:hero', m.value, m.label)
 
-  for (const ex of exhibits) {
+  // Selected work as the walk-through gate renders it (src/lib/exhibit-gate.ts).
+  add('home:work', selectedWorkTitle(), `${HOW_THESE_WERE_BUILT} ${selectedWorkNote()}`)
+  for (const ex of selectedWork()) {
     const stats = (ex.stats ?? []).flatMap((s) => [s.value, s.label])
-    add(`home:exhibit:${ex.slug}`, ex.kicker, ex.title, ex.blurb, ...ex.tags, ...stats)
+    add(`home:exhibit:${ex.slug}`, ex.kicker, ex.title, ex.line, ...ex.tags, ...stats)
   }
-  for (const p of alsoShipped) add(`home:also:${p.slug}`, p.title, p.blurb)
+  add('home:verdicts', verdictsTitle)
+  for (const v of verdicts) add(`home:verdict:${v.slug}`, v.study, v.verdict)
+
+  // The archive: name and status on the homepage, and the line too on /archive.
+  add('home:archive', archiveTitle())
+  add('archive:intro', archiveIntro())
+  for (const p of archiveList()) {
+    add(`home:archive:${p.slug}`, p.title, p.status)
+    add(`archive:${p.slug}`, p.title, p.status, p.line)
+  }
 
   add('home:oss', ossIntro)
   for (const c of ossContributions) add(`home:oss:${c.repo}`, c.repo, c.org, `PR ${c.prNumber}`, `Merged ${c.merged}`, c.summary)
@@ -97,7 +118,7 @@ export function dataModuleText(): PlacedText[] {
 
   for (const cs of caseStudies) {
     const place = `case:${cs.slug}`
-    add(place, cs.kicker, cs.title, cs.year, cs.summary, cs.timeline, howBuiltLine(cs.howBuilt), ...cs.stack)
+    add(place, cs.kicker, cs.title, cs.year, cs.summary, cs.timeline, howBuiltLine(howBuiltFor(cs.slug, cs.howBuilt)), ...cs.stack)
     add(place, ...cs.links.map((l) => l.label))
     add(place, ...(cs.metrics ?? []).flatMap((m) => [m.value, m.label]))
     for (const s of cs.sections) add(place, s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? []))

@@ -1,16 +1,47 @@
 import { describe, expect, it } from 'vitest'
-import { alsoShipped, character, countWord, education, exhibits, experience, heroMetrics, ossContributions, ossIntro, site } from './data'
-import { getCaseStudy } from './case-studies'
+import {
+  archiveProjects,
+  character,
+  countWord,
+  education,
+  exhibits,
+  experience,
+  heroMetrics,
+  ossContributions,
+  ossIntro,
+  PROMPT_PLACEBO_RESULT,
+  site,
+  verdicts,
+} from './data'
+import { getCaseStudy, projectLinks } from './case-studies'
+import { archiveList, selectedWork } from './exhibit-gate'
 
 // Every card on the homepage links to /projects/[slug]. A slug that is
 // duplicated or missing from case-studies.ts builds cleanly and 404s live;
 // these tests exist to catch that before it ships.
 
 describe('project slugs', () => {
-  const allSlugs = [...exhibits.map((e) => e.slug), ...alsoShipped.map((p) => p.slug)]
+  const allSlugs = [...exhibits.map((e) => e.slug), ...archiveProjects.map((p) => p.slug), ...verdicts.map((v) => v.slug)]
 
-  it('are unique across exhibits and alsoShipped combined', () => {
-    expect(new Set(allSlugs).size).toBe(allSlugs.length)
+  it('are unique across the exhibits and the archive combined', () => {
+    const listed = [...exhibits.map((e) => e.slug), ...archiveProjects.map((p) => p.slug)]
+    expect(new Set(listed).size).toBe(listed.length)
+  })
+
+  it('are unique within the verdict list', () => {
+    expect(new Set(verdicts.map((v) => v.slug)).size).toBe(verdicts.length)
+  })
+
+  it('cover every case study but Speed-to-Lead, which stays unlisted (section 4.6)', () => {
+    const listed = new Set([...exhibits.map((e) => e.slug), ...archiveProjects.map((p) => p.slug)])
+    expect(listed.has('speed-to-lead')).toBe(false)
+    expect(listed.size).toBe(19)
+  })
+
+  it('appear once each in what the homepage renders: Selected work, then the archive', () => {
+    const rendered = [...selectedWork().map((e) => e.slug), ...archiveList().map((p) => p.slug)]
+    expect(new Set(rendered).size).toBe(rendered.length)
+    expect(rendered).toHaveLength(exhibits.length + archiveProjects.length)
   })
 
   it.each(allSlugs)('slug "%s" resolves to a case study', (slug) => {
@@ -25,11 +56,23 @@ describe('project slugs', () => {
 })
 
 describe('exhibits', () => {
+  // Plan section 4.1: seven exhibits, in this order, until question 7 says otherwise.
+  it('are the plan’s seven, in the plan’s order', () => {
+    expect(exhibits.map((e) => e.slug)).toEqual([
+      'options-pricing-engine',
+      'fyp-strategy-engine',
+      'jobq',
+      'irish-property-price-index',
+      'registry-resolve',
+      'alpha-signal-lab',
+      'prompt-placebo',
+    ])
+  })
+
   it.each(exhibits.map((e) => [e.slug, e] as const))('"%s" has complete card copy', (_slug, e) => {
-    expect(e.fig).toMatch(/^(Fig\.|Exhibit) \d{2}$/)
     expect(e.kicker).not.toBe('')
     expect(e.title).not.toBe('')
-    expect(e.blurb.length).toBeGreaterThan(40)
+    expect(e.line.length).toBeGreaterThan(40)
     expect(e.tags.length).toBeGreaterThan(0)
     expect(e.tags.every((t) => t.trim() !== '')).toBe(true)
   })
@@ -44,14 +87,74 @@ describe('exhibits', () => {
   })
 })
 
-describe('alsoShipped', () => {
-  it('external links are https URLs', () => {
-    for (const p of alsoShipped) {
-      for (const url of [p.github, p.live].filter((u): u is string => u !== undefined)) {
-        expect(() => new URL(url)).not.toThrow()
+// Plan section 4.5: twelve archive projects, each with a status in words and one line.
+describe('the archive', () => {
+  it('lists the plan’s twelve, in the plan’s order', () => {
+    expect(archiveProjects.map((p) => p.slug)).toEqual([
+      'dublin-bikes-forecast',
+      'ghost-bus-tracker',
+      'personal-performance-os',
+      'maken',
+      'jarvis',
+      'job-hunt-analytics',
+      'football-trajectory',
+      'polymarket-favourite-bias',
+      'fyp-trading-strategy',
+      'monte-carlo-robustness',
+      'trading-dashboard',
+      'backtest-engine',
+    ])
+  })
+
+  it.each(archiveProjects.map((p) => [p.slug, p] as const))('"%s" has a name, a status in words and one line', (_slug, p) => {
+    expect(p.title.trim()).not.toBe('')
+    expect(p.status).toMatch(/[A-Za-z]{3}/)
+    expect(p.line.length).toBeGreaterThan(40)
+  })
+
+  it('offers Source and Live links only as https URLs', () => {
+    for (const p of archiveList()) {
+      for (const url of Object.values(projectLinks(p.slug)).filter((u): u is string => u !== undefined)) {
         expect(new URL(url).protocol).toBe('https:')
       }
     }
+  })
+})
+
+// H-12: Job-Hunt Analytics has no Live link on any route (question 8 default),
+// and its line names no application counts.
+describe('Job-Hunt Analytics', () => {
+  it('has a case study and a source, and no Live link anywhere', () => {
+    expect(projectLinks('job-hunt-analytics')).toEqual({ source: 'https://github.com/aleks-drozy/job-hunt-analytics', live: undefined })
+    expect(getCaseStudy('job-hunt-analytics')!.links.map((l) => l.href).join(' ')).not.toMatch(/github\.io/)
+  })
+
+  it('names no application counts', () => {
+    const jha = archiveProjects.find((p) => p.slug === 'job-hunt-analytics')!
+    expect(jha.line).not.toMatch(/application|\b50\b|\b65\b/i)
+    const metrics = getCaseStudy('job-hunt-analytics')!.metrics ?? []
+    expect(metrics.map((m) => `${m.value} ${m.label}`).join(' ')).not.toMatch(/application|assistant op/i)
+  })
+})
+
+// Plan section 4.2: the five studies, each with its verdict in words.
+describe('the verdict list', () => {
+  it('names the five studies with their verdicts in words', () => {
+    expect(verdicts.map((v) => [v.study, v.verdict])).toEqual([
+      ['Quant Strategy Research Program', 'Edge disproven'],
+      ['Alpha Signal Lab', 'NULL: the model does not beat plain momentum'],
+      ['Prompt Placebo', 'None of 39 comparisons earned a still-works verdict: 20 placebo, 17 inconclusive, 2 harmful'],
+      ['Football Career Trajectory Model', 'NOT PROVEN'],
+      ['Polymarket Favourite Bias', 'NOT PROVEN'],
+    ])
+  })
+
+  it('uses the one Prompt Placebo wording, never "verdict PLACEBO" or "0 of 39" alone', () => {
+    const pp = exhibits.find((e) => e.slug === 'prompt-placebo')!
+    expect(pp.line).toContain('None of 39 comparisons earned a still-works verdict: 20 placebo, 17 inconclusive, 2 harmful.')
+    expect(PROMPT_PLACEBO_RESULT).toBe('none of 39 comparisons earned a still-works verdict: 20 placebo, 17 inconclusive, 2 harmful')
+    const shown = [pp.line, ...(pp.stats ?? []).flatMap((s) => [s.value, s.label]), ...verdicts.map((v) => v.verdict)].join(' ')
+    expect(shown).not.toMatch(/verdict PLACEBO|\b0 ?(of|\/) ?39\b/i)
   })
 })
 
@@ -67,7 +170,7 @@ describe('site + hero', () => {
   // Every hero number must point at the section that proves it; a metric with
   // no on-page evidence is exactly the unverifiable claim PRODUCT.md forbids.
   it('hero metrics each link to a homepage section that exists', () => {
-    const sections = ['#work', '#open-source', '#also-shipped', '#experience', '#skills', '#character', '#contact']
+    const sections = ['#work', '#verdicts', '#open-source', '#experience', '#archive', '#skills', '#character', '#contact']
     for (const m of heroMetrics) {
       expect(sections, `hero metric "${m.label}" links to unknown section ${m.href}`).toContain(m.href)
     }
@@ -86,9 +189,9 @@ describe('site + hero', () => {
 describe('project statuses', () => {
   const homeText = (slug: string) => {
     const ex = exhibits.find((e) => e.slug === slug)
-    if (ex) return [ex.kicker, ex.blurb, ...(ex.stats ?? []).flatMap((s) => [s.value, s.label])].join(' ')
-    const p = alsoShipped.find((a) => a.slug === slug)
-    return p ? `${p.title} ${p.blurb}` : ''
+    if (ex) return [ex.kicker, ex.line, ...(ex.stats ?? []).flatMap((s) => [s.value, s.label])].join(' ')
+    const p = archiveProjects.find((a) => a.slug === slug)
+    return p ? `${p.title} ${p.status} ${p.line}` : ''
   }
   const caseText = (slug: string) => {
     const cs = getCaseStudy(slug)!
@@ -109,7 +212,7 @@ describe('project statuses', () => {
     for (const text of [homeText(slug), caseText(slug)]) {
       expect(text).not.toMatch(/paus|suspend|appeal|resum|\blive scoreboard|\blive site/i)
     }
-    expect(alsoShipped.find((p) => p.slug === slug)?.live).toBeUndefined()
+    expect(projectLinks(slug).live).toBeUndefined()
     expect(getCaseStudy(slug)?.links.some((l) => l.label.startsWith('Live'))).toBe(false)
   })
 

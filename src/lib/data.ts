@@ -104,233 +104,218 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/aleksandrsdrozdovs/',
 }
 
+// Prompt Placebo's result, in the one wording the plan allows everywhere
+// (section 4.1): never "verdict PLACEBO", never "0 of 39 still work" alone.
+export const PROMPT_PLACEBO_RESULT = 'none of 39 comparisons earned a still-works verdict: 20 placebo, 17 inconclusive, 2 harmful'
+
+const sentence = (text: string) => text[0].toUpperCase() + text.slice(1)
+
+// The verdict list (#verdicts, plan section 4.2): the five studies behind the
+// hero number, each with its verdict in words and a link to its case study.
+// Two of them (football and Polymarket) are archive projects, which is why
+// the list closes Selected work instead of being five more exhibits.
+export type Verdict = { slug: string; study: string; verdict: string }
+
+export const verdicts: Verdict[] = [
+  { slug: 'fyp-strategy-engine', study: 'Quant Strategy Research Program', verdict: 'Edge disproven' },
+  { slug: 'alpha-signal-lab', study: 'Alpha Signal Lab', verdict: 'NULL: the model does not beat plain momentum' },
+  { slug: 'prompt-placebo', study: 'Prompt Placebo', verdict: sentence(PROMPT_PLACEBO_RESULT) },
+  { slug: 'football-trajectory', study: 'Football Career Trajectory Model', verdict: 'NOT PROVEN' },
+  { slug: 'polymarket-favourite-bias', study: 'Polymarket Favourite Bias', verdict: 'NOT PROVEN' },
+]
+
+export const verdictsTitle = `${countWord(verdicts.length, { capital: true })} studies, each published with its pass rule fixed before the run`
+
 // Every hero number links to the section that proves it. Nothing here comes
 // from a private repo: the old "790+ tests" figure did, and was unverifiable.
-// H-10: the pull request count is the length of its list, and the one figure
-// with no public record says it is self-reported.
+// H-10: the pull request and study counts are the lengths of their lists,
+// and the one figure with no public record says it is self-reported.
 export const heroMetrics: Metric[] = [
   { value: String(ossContributions.length), label: 'Merged upstream PRs', href: '#open-source' },
   { value: '~$15K', label: 'Live trading profit (self-reported)', href: '#experience' },
-  { value: '5', label: 'Pre-registered verdicts', href: '#work' },
+  { value: String(verdicts.length), label: 'Pre-registered verdicts', href: '#verdicts' },
 ]
 
+// Selected work (plan section 4.1): the seven exhibits in the plan's order,
+// each with one plain line and only figures the claims ledger marks ok. The
+// order that renders, the labels (Fig. 02, then Exhibit 03 onwards) and which
+// exhibit moves to the archive come from src/lib/exhibit-gate.ts, which
+// records Alex's answer to question 7 for each one.
 export type Exhibit = {
-  fig: string
+  slug: string
   kicker: string
   title: string
-  blurb: string
+  line: string
   tags: string[]
   stats?: Stat[]
-  slug: string
 }
 
 export const exhibits: Exhibit[] = [
   {
-    fig: 'Fig. 02',
+    slug: 'options-pricing-engine',
     kicker: 'Quant research',
     title: 'Options Pricing Engine',
-    blurb:
-      'Three independent option pricers (Black-Scholes closed form, a CRR binomial tree with American exercise, and a seeded Monte Carlo simulation) cross-validated through seven machine-checked numerical gates, all passing to sub-basis-point precision. Pointed at a real SPY option chain, the engine inverts market prices back to volatility and recovers the smile that flat-vol Black-Scholes says is impossible. The GitHub Pages explorer re-verifies all seven gates on every load.',
+    line: 'Three option pricers (Black-Scholes, a CRR binomial tree and a seeded Monte Carlo) that check each other through seven numerical gates, then recover the volatility smile from a real SPY option chain. Built in one day with Claude Code to a test-first plan; 59 tests.',
     tags: ['Python', 'Black-Scholes', 'Monte Carlo', 'CRR Binomial'],
     stats: [
       { value: '7/7', label: 'Validation gates pass' },
       { value: '2.84e-14', label: 'Parity precision' },
       { value: '13.6-15.9%', label: 'ATM IV smile range' },
     ],
-    slug: 'options-pricing-engine',
   },
   {
-    fig: 'Exhibit 03',
-    kicker: 'ML forecasting · self-scoring · offline',
-    title: 'Dublin Bikes Forecast',
-    blurb: `Twice-daily bike and dock availability forecasts for all ~115 Dublin Bikes stations, each committed to a git ledger before its target time existed, so the track record could not be edited or restarted. Scored in public against pre-registered climatology and persistence baselines under a 28-day verdict gate: pass, or the site would say NOT PROVEN. Validation before launch cleared all eight confidence intervals. ${STATUS.offline}; the ledger shows the gap rather than hiding it.`,
-    tags: ['Python', 'scikit-learn', 'GitHub Actions', 'Oracle Cloud', 'GBFS'],
-    stats: [
-      { value: '671K', label: 'Training rows' },
-      { value: '8/8', label: 'Offline CIs positive' },
-      { value: 'Offline', label: 'Since July 2026' },
-    ],
-    slug: 'dublin-bikes-forecast',
-  },
-  {
-    fig: 'Exhibit 04',
-    kicker: 'Quant research · applied ML',
-    title: 'Alpha Signal Lab',
-    blurb:
-      'Does a gradient-boosted model beat plain momentum on 5-day cross-sectional equity returns? Twelve point-in-time features, purged walk-forward cross-validation, and eight automated leakage-audit tests run against the real pipeline, not mocks. A deliberately leaky twin shows what overclaiming looks like: honest rank IC 0.0100 versus 0.1506 from one mistake, shuffling instead of purging. The honest model does not beat momentum, and a SHAP diagnostic explains why.',
-    tags: ['Python', 'LightGBM', 'SHAP', 'pandas', 'scikit-learn'],
-    stats: [
-      { value: '0.0100 / 0.1506', label: 'Honest vs leaky rank IC' },
-      { value: '8/8', label: 'Leakage audits pass' },
-      { value: '117', label: 'Tests (CI)' },
-    ],
-    slug: 'alpha-signal-lab',
-  },
-  {
-    fig: 'Exhibit 05',
+    slug: 'fyp-strategy-engine',
     kicker: 'Quant research · capstone',
     title: 'Quant Strategy Research Program',
-    blurb:
-      'Six pre-registered phases to settle whether the final-year strategy’s +$28.4K backtest edge (Fig. 01) was real: a no-lookahead bar-by-bar engine, leak-free walk-forward optimisation, Monte Carlo bootstraps, and cluster-bootstrap confidence intervals, with the verdict table hash-frozen before each run. The edge did not survive 10 years and three futures markets. The same gates caught a 60-minute timestamp bug in the source dataset along the way.',
+    line: 'A six-phase, pre-registered test of whether my final-year strategy’s +$28,400 backtest edge was real. Across about 10 years and three futures markets (1,402 out-of-sample trades), it was not. 176 tests.',
     tags: ['Python', 'pandas', 'pytest', 'Statistics', 'GitHub Actions'],
     stats: [
       { value: '176', label: 'Tests (CI)' },
       { value: '1,402', label: 'OOS trades' },
       { value: '10 yrs', label: '× 3 markets' },
     ],
-    slug: 'fyp-strategy-engine',
   },
   {
-    fig: 'Exhibit 06',
-    kicker: 'AI research, pre-registered',
-    title: 'Prompt Placebo',
-    blurb:
-      'A pre-registered, paired-delta audit of six popular prompting techniques (role prompts, chain-of-thought, emotional stakes, tips, politeness, few-shot) across 1,438 questions and 23,008 API requests, with method, thresholds, and correction rule hash-frozen before the run. 0 of 39 comparisons earned a still_works verdict. The only two effects to survive Holm-Bonferroni correction are harms: politeness and few-shot both cut procedural-task accuracy on claude-sonnet-5 with reasoning disabled.',
-    tags: ['Python', 'Anthropic API', 'Bootstrap CIs', 'Holm-Bonferroni'],
-    stats: [
-      { value: '0/39', label: 'Comparisons that "still work"' },
-      { value: '-3.79pp', label: 'Few-shot accuracy drop, p=0.0004' },
-      { value: '23,008', label: 'API requests, $20.01 spend' },
-    ],
-    slug: 'prompt-placebo',
-  },
-  {
-    fig: 'Exhibit 07',
+    slug: 'jobq',
     kicker: 'Systems programming',
     title: 'jobq: Durable Job Queue (Go)',
-    blurb:
-      'A durable job queue in Go, standard library only: at-least-once delivery, actor-per-topic concurrency, leases with lazy expiry, and a CRC-checked, group-committed write-ahead log that cuts per-operation cost from 550µs to 65µs under sixteen producers. A crash harness kills the process cold, mid-write, across five rounds: zero acknowledged jobs lost, zero resurrected. Conservation and unique-settlement invariants hold under the race detector across thousands of randomized interleavings.',
+    line: 'A durable single-node job queue in Go, standard library only, with a write-ahead log. A crash harness kills it mid-write across 5 rounds: zero acknowledged jobs lost, zero resurrected.',
     tags: ['Go', 'Write-Ahead Log', 'Property-Based Testing'],
     stats: [
       { value: '65µs', label: 'Per-op under 16 producers' },
       { value: '5/5', label: 'Crash rounds survived' },
       { value: '0', label: 'Jobs lost or resurrected' },
     ],
-    slug: 'jobq',
   },
   {
-    fig: 'Exhibit 08',
+    slug: 'irish-property-price-index',
     kicker: 'Data engineering, dbt',
     title: 'Irish Property Price Index',
-    blurb:
-      'A mix-adjusted stratified price index over all 797,774 sales in the Irish Property Price Register, built in dbt and DuckDB and validated against the CSO’s official index rather than assumed correct. Finding: the raw median overstates national price growth by 2.22 index points but understates Dublin’s by 3.91, and in 31 of 187 months the two series disagree on direction entirely. Simpson’s paradox, live in real housing data.',
+    line: 'A mix-adjusted house price index over 797,774 Property Price Register sales, built in SQL as 14 dbt models with 91 dbt tests and checked for direction against the CSO’s official index.',
     tags: ['Python', 'dbt', 'DuckDB', 'SQL'],
     stats: [
       { value: '797,774', label: 'Real PPR sales' },
-      { value: '+2.22 / -3.91', label: 'National vs Dublin index gap' },
-      { value: '31/187', label: 'Months disagreeing on direction' },
+      { value: '14', label: 'dbt models' },
+      { value: '91', label: 'dbt tests' },
     ],
-    slug: 'irish-property-price-index',
   },
   {
-    fig: 'Exhibit 09',
+    slug: 'registry-resolve',
     kicker: 'Data engineering, entity resolution',
     title: 'registry-resolve',
-    blurb:
-      'Entity resolution across three real Irish open-data registers (CRO company records, the Register of Charities, public procurement awards): deterministic ID joins where an identifier exists, Splink probabilistic matching where it does not. Evaluated against 330 blind human-labelled pairs with planted self-consistency probes; a first-pass Cohen’s kappa of 0.608 was rejected against a stricter bar and re-measured to a genuine 1.000. Best-match-per-record resolution, after measuring that naive clustering would merge distinct real companies.',
+    line: 'Links three open Irish registers (about 821K companies, about 11K charities and procurement awards with no supplier ID): exact joins first, Splink probabilistic matching for the rest, scored against about 300 human-labelled pairs. 224 unit tests.',
     tags: ['Python', 'DuckDB', 'Splink', 'pandas'],
     stats: [
       { value: '898,481', label: 'Rows in entity spine' },
-      { value: '1.000', label: 'Cohen’s kappa, self-consistency' },
-      { value: '88.4% / 54.2%', label: 'Precision / recall at threshold' },
+      { value: '224', label: 'Unit tests' },
+      { value: '~300', label: 'Human-labelled pairs' },
     ],
-    slug: 'registry-resolve',
   },
   {
-    fig: 'Exhibit 10',
-    kicker: 'Full-stack app · paused',
-    title: 'Personal Performance OS',
-    blurb: `A personal operating system for sleep, training, nutrition, habits and daily execution, built across 145 pull requests merged to production: Supabase Postgres with Row-Level Security on all 33 tables (28 migrations), and a 792-test suite behind an auto-deploy pipeline. ${STATUS.dailyAtlas}: what remains is owner-side launch steps (OAuth verification, a custom domain, billing), not engineering.`,
-    tags: ['Next.js', 'TypeScript', 'Supabase', 'Groq AI'],
+    slug: 'alpha-signal-lab',
+    kicker: 'Quant research · applied ML',
+    title: 'Alpha Signal Lab',
+    line: 'Tests whether gradient boosting on 12 price and volume features beats plain momentum on 5-day equity returns. A deliberately leaky copy of the pipeline scores a rank IC of 0.1506; the honest one scores 0.0100.',
+    tags: ['Python', 'LightGBM', 'SHAP', 'pandas', 'scikit-learn'],
     stats: [
-      { value: '145', label: 'Merged PRs' },
-      { value: '792', label: 'Tests, private repo' },
-      { value: 'Paused', label: 'Feature-complete' },
+      { value: '0.0100 / 0.1506', label: 'Honest vs leaky rank IC' },
+      { value: '8/8', label: 'Leakage audits pass' },
     ],
-    slug: 'personal-performance-os',
+  },
+  {
+    // No stat column: every figure it could show waits on WP-00b item 1.
+    slug: 'prompt-placebo',
+    kicker: 'AI research, pre-registered',
+    title: 'Prompt Placebo',
+    line: `A pre-registered experiment on whether six 2023-era prompt techniques still improve accuracy on 2026 models, with the method and verdict rule hash-frozen before any full run. ${sentence(PROMPT_PLACEBO_RESULT)}.`,
+    tags: ['Python', 'Anthropic API', 'Bootstrap CIs', 'Holm-Bonferroni'],
   },
 ]
 
-export type AlsoShipped = {
-  title: string
-  blurb: string
-  slug: string
-  github?: string
-  live?: string
-}
+// The archive (plan section 4.5): every project outside Selected work, one
+// line each, with its status in words (H-08, A-16). The homepage lists name
+// and status only; /archive adds the line and the Case study, Source and Live
+// links, which come from each case study (projectLinks in case-studies.ts).
+// An exhibit Alex cannot walk through joins the end of this list
+// (archiveList in exhibit-gate.ts), so twelve is a minimum.
+export type ArchiveEntry = { slug: string; title: string; status: string; line: string }
 
-export const alsoShipped: AlsoShipped[] = [
+// The status an exhibit carries if it moves to the archive: every exhibit is a public repo.
+export const OPEN_SOURCE = 'Open source'
+
+export const archiveProjects: ArchiveEntry[] = [
   {
-    title: 'Ghost Bus Tracker',
-    blurb: `A 24/7 pipeline that polled Dublin's GTFS-Realtime feed every minute and classified every scheduled Dublin Bus / Go-Ahead trip into one of six honest outcomes, grading its own uptime in public alongside the routes it measured. A feed-health gate caught a real NTA data outage on its first live day and withdrew that day's verdicts rather than publish false accusations. ${STATUS.offline}, partway through its 14-day baseline window; the site shows the gap.`,
+    slug: 'dublin-bikes-forecast',
+    title: 'Dublin Bikes Forecast',
+    status: STATUS.offline,
+    line: 'A forecasting service for about 115 Dublin Bikes stations that committed each forecast to git before its target time and scored itself in public.',
+  },
+  {
     slug: 'ghost-bus-tracker',
-    // Offline, so no "Live" link; the case study links the public site.
-    github: 'https://github.com/aleks-drozy/ghost-bus',
+    title: 'Ghost Bus Tracker',
+    status: STATUS.offline,
+    line: 'A pipeline that polled Dublin’s live bus feed every minute and sorted each scheduled trip into one of six outcomes. Its feed-health gate caught a real data outage on its first day.',
   },
   {
-    title: 'Job-Hunt Analytics',
-    blurb:
-      'A month of one graduate’s real job search and AI-assistant operations, parsed from messy markdown trackers into a queryable DuckDB database and published as an anonymised static dashboard. A privacy gate enforced in CI was adversarially attacked and closed on 7 real leak paths before anything went public, behind a 164-test suite. Nine SQL analyses over 50 tracked applications and 65 logged assistant operations, deliberately framed as descriptive rather than inferential at that sample size, every rate published beside its raw numerator and denominator.',
-    slug: 'job-hunt-analytics',
-    github: 'https://github.com/aleks-drozy/job-hunt-analytics',
-    live: 'https://aleks-drozy.github.io/job-hunt-analytics/',
+    slug: 'personal-performance-os',
+    title: 'DailyAtlas (Personal Performance OS)',
+    status: STATUS.dailyAtlas,
+    line: 'A life-tracking app on Next.js and Supabase: 33 tables, a 792-test suite, 145 merged pull requests.',
   },
   {
-    title: 'Football Career Trajectory Model',
-    blurb:
-      'Pre-registered Monte Carlo projection of young footballers’ careers on 24,057 FBref player-seasons, cross-checked on unseen 2025/26 data at six horizons. Verdict: NOT PROVEN, skilled but under-confident.',
-    slug: 'football-trajectory',
-    github: 'https://github.com/aleks-drozy/football-trajectory',
-    live: 'https://aleks-drozy.github.io/football-trajectory/',
-  },
-  {
-    title: 'JARVIS: voice-controlled AI assistant',
-    blurb:
-      'A personal AI butler that runs my mornings, now open source. A voice-controlled Iron-Man-style HUD (Electron, 100% local speech-to-text via whisper.cpp) sits on top of a scheduled, fully unattended agent pipeline that delivers a grounded morning brief to Telegram at 08:30, with two-way remote commands, DPAPI-encrypted credentials, and fail-closed safety rules. Its README records a command-injection bug that shipped and was then fixed.',
-    slug: 'jarvis',
-    github: 'https://github.com/aleks-drozy/jarvis',
-  },
-  {
-    title: 'Maken: AI weight-cut SaaS',
-    blurb: `A weight-cut coaching app for judo and BJJ athletes: onboarding, a Groq-streamed AI estimate and plan, weight tracking with a risk banner for cuts that cannot close, and an automated email drip. Tested in a friends-and-family alpha with real competitive athletes and coaches, then paused to put the degree and the graduate job search first. ${STATUS.maken}.`,
     slug: 'maken',
-    live: 'https://maken-coach.vercel.app',
+    title: 'Maken',
+    status: STATUS.maken,
+    line: 'A weight-cut coaching app for judo and BJJ athletes, tested in a friends-and-family alpha.',
   },
   {
-    title: 'Polymarket Favourite Bias',
-    blurb:
-      'Pre-registered backtest over 2,418 resolved Polymarket markets: favourites win 90.6% of the time and still lose ~1% after fees. Verdict: NOT PROVEN.',
+    slug: 'jarvis',
+    title: 'JARVIS',
+    status: OPEN_SOURCE,
+    line: 'A voice-driven personal assistant: local speech-to-text, scheduled collectors and a daily 08:30 Telegram briefing.',
+  },
+  {
+    // Case study and Source only: no Live link anywhere (H-12, question 8), and no application counts.
+    slug: 'job-hunt-analytics',
+    title: 'Job-Hunt Analytics',
+    status: OPEN_SOURCE,
+    line: 'A tested pipeline that parses markdown trackers into DuckDB and publishes an anonymised export behind a privacy gate that closed 7 leak paths before anything went public. 164 tests.',
+  },
+  {
+    slug: 'football-trajectory',
+    title: 'Football Career Trajectory Model',
+    status: 'Verdict: NOT PROVEN',
+    line: 'A pre-registered Monte Carlo model over 24,057 player-seasons, with a public predictions ledger.',
+  },
+  {
     slug: 'polymarket-favourite-bias',
-    github: 'https://github.com/aleks-drozy/polymarket-favourite-bias',
+    title: 'Polymarket Favourite Bias',
+    status: 'Verdict: NOT PROVEN',
+    line: 'A pre-registered backtest over 2,418 resolved markets: favourites win 90.6% of bets and still lose about 1% after fees.',
   },
   {
-    title: 'NASDAQ-100 FYP Strategy',
-    blurb:
-      'Final-year Pine Script v6 strategy for NQ1! E-mini futures using Inverse Fair Value Gaps, Change in State of Delivery, and a liquidity-sweep filter, with fixed risk rules and honestly documented out-of-sample caveats. Its own sequel, the Quant Strategy Research Program, put this edge on trial and disproved it.',
     slug: 'fyp-trading-strategy',
-    github: 'https://github.com/aleks-drozy/fyp-trading-strategy',
+    title: 'NASDAQ-100 final-year strategy',
+    status: 'Edge disproven',
+    line: 'The Pine Script strategy behind Fig. 01: +$28,400 in backtesting, later disproved by the research program.',
   },
   {
-    title: 'Monte Carlo Robustness Study',
-    blurb:
-      'Monte Carlo stress-test of a real 72-trade NQ futures record: bootstrap resampling, order reshuffling, and drawdown-risk distributions, with an honest writeup of what survives.',
     slug: 'monte-carlo-robustness',
-    github: 'https://github.com/aleks-drozy/Trading-Strategy-Monte-Carlo-Simulation',
+    title: 'Monte Carlo Robustness Study',
+    status: 'Honest null',
+    line: 'How much of the +$28,400 headline was luck: a 5% to 95% profit-factor interval of 1.11 to 2.67, and an ML trade filter that did not beat taking every trade. 28 tests.',
   },
   {
-    title: 'Trading Analytics Dashboard',
-    blurb:
-      '230+ commit full-stack trade journal and market-research app: Next.js dashboard, authenticated trade logging, analytics pages, a Python/FastAPI back end, tests, schemas, and Vercel deployment.',
     slug: 'trading-dashboard',
-    github: 'https://github.com/aleks-drozy/Trading_Dashboard',
-    live: 'https://tradingdashboard-one.vercel.app',
+    title: 'Trading Analytics Dashboard',
+    status: 'Live behind login',
+    line: 'A full-stack trading journal (Next.js front end, FastAPI back end), 230+ commits.',
   },
   {
-    title: 'Vectorised Backtesting Engine',
-    blurb:
-      'Python engine with a strategy registry, slippage/commission model, and walk-forward split. Benchmarks SMA Crossover and RSI Mean Reversion against the FYP strategy; GitHub Actions auto-updates results.',
     slug: 'backtest-engine',
-    github: 'https://github.com/aleks-drozy/aleksander-backtest-engine',
+    title: 'Vectorised Backtesting Engine',
+    status: OPEN_SOURCE,
+    line: 'A Python backtesting engine with walk-forward analysis, tests and CI.',
   },
 ]
 
