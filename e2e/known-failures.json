@@ -36,6 +36,19 @@
       "note": "The contact email link is 358 px wide and ends at 382."
     }
   ],
-  "console": [],
-  "checks": []
+  "console": [
+    {
+      "text": "Minified React error #418",
+      "routes": ["/", "/projects/options-pricing-engine", "/projects/fyp-trading-strategy", "/projects/jobq"],
+      "modes": ["reduced-motion"],
+      "note": "Hydration text mismatch with reduced motion on: the count-up numbers (MetricValue) render the counter on the server and plain text on the client. WP-09 removes them."
+    }
+  ],
+  "checks": [
+    {
+      "check": "cv-download-file-name",
+      "routes": ["/"],
+      "note": "The CV saves as cv.pdf. WP-01 names it Aleksandrs-Drozdovs-CV.pdf."
+    }
+  ]
 }

@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test'
+import { compareConsole } from './helpers/known-failures'
+import { describeModes, figureKind, runsScripts, type Mode } from './helpers/modes'
+import { documentSize, openFigurePanels, revealAll, watchPage, type PageProblem } from './helpers/page'
+import { CHECKED_ROUTES, expectedStatus, NOT_FOUND_ROUTE } from './helpers/routes'
+import { viewportName } from './helpers/viewports'
+
+// V-06: no console errors and no failed requests on any checked route, in
+// every mode that runs the site's own scripts plus JavaScript off. The
+// blocked-chunks mode fails requests on purpose, so it is not here.
+// Also logs the homepage height for M-09.
+const SMOKE_MODES: Mode[] = ['default', 'reduced-motion', 'no-webgl', 'no-js', 'forced-colors']
+
+// Console warnings that are allowed, and why. Anything else fails.
+const ALLOWED_WARNINGS: { pattern: RegExp; why: string }[] = [
+  {
+    pattern: /^THREE\.Clock: This module has been deprecated/,
+    why: 'three.js deprecation notice for the clock that @react-three/fiber creates; the site code does not use THREE.Clock',
+  },
+  {
+    pattern: /GL Driver Message \(.*\): GPU stall due to ReadPixels/,
+    why: 'graphics driver performance note while a WebGL figure renders',
+  },
+]
+
+function unexpected(problems: PageProblem[], route: string, pageUrl: string, mode: Mode): string[] {
+  return problems
+    .filter((p) => !(p.kind === 'console-warning' && ALLOWED_WARNINGS.some((a) => a.pattern.test(p.text))))
+    // With JavaScript off the browser refuses every script request; that is the mode, not a fault.
+    .filter((p) => !(mode === 'no-js' && p.kind === 'request-failed' && p.resourceType === 'script'))
+    .filter((p) => {
+      // The not-found route answers 404 by design; its status is asserted on its own.
+      if (route !== NOT_FOUND_ROUTE || p.url !== pageUrl) return true
+      return !(p.kind === 'bad-status' || (p.kind === 'console-error' && p.text.startsWith('Failed to load resource')))
+    })
+    .map((p) => `${p.kind}: ${p.text}`)
+}
+
+describeModes(SMOKE_MODES, (mode) => {
+  for (const route of CHECKED_ROUTES) {
+    test(`smoke: ${route}`, async ({ page }, testInfo) => {
+      const problems = watchPage(page)
+      const response = await page.goto(route, { waitUntil: 'networkidle' })
+      expect(response?.status()).toBe(expectedStatus(route))
+
+      const viewport = viewportName(page.viewportSize()!)
+      if (runsScripts(mode)) await revealAll(page)
+      if (route === '/') {
+        const { scrollHeight } = await documentSize(page)
+        testInfo.annotations.push({ type: 'homepage-height', description: `${scrollHeight} px at ${viewport}, mode ${mode}, panels closed` })
+      }
+      if (runsScripts(mode)) await openFigurePanels(page, figureKind(mode))
+      await page.waitForLoadState('networkidle')
+
+      const messages = unexpected(problems, route, response!.url(), mode)
+      const result = compareConsole(messages, { route, viewport, mode })
+      expect(result, result.join('\n')).toEqual([])
+    })
+  }
+})
