@@ -5,10 +5,14 @@ import { VIEWPORT_SETS, viewportName, type ViewportSet } from './e2e/helpers/vie
 const PORT = Number(process.env.E2E_PORT ?? 3100)
 const baseURL = `http://localhost:${PORT}`
 
-// WebGL is explicit. Playwright adds --enable-unsafe-swiftshader to Chromium
-// by default; that default is switched off and the flag is passed here, so
-// this line alone decides whether a machine without a GPU (the CI runner)
-// gets a software WebGL context. e2e/webgl-precondition.spec.ts fails without it.
+// WebGL is explicit. On a machine without a GPU (the Linux CI runner) Chromium
+// only makes a WebGL context through SwiftShader, and only with this flag.
+// Playwright already puts it in Chromium's default arguments; it is named here
+// too so the dependency is written down. To run without it, set
+// `ignoreDefaultArgs: [WEBGL_FLAG]`: that removes Playwright's copy and this
+// one (Playwright filters the user's args as well), and on the runner
+// e2e/webgl-precondition.spec.ts then fails and nothing else runs.
+// Windows always has a software Direct3D adapter, so it keeps WebGL either way.
 const WEBGL_FLAG = '--enable-unsafe-swiftshader'
 
 // Which specs run in which viewport set.
@@ -37,7 +41,7 @@ export default defineConfig({
   use: {
     baseURL,
     browserName: 'chromium',
-    launchOptions: { args: [WEBGL_FLAG], ignoreDefaultArgs: [WEBGL_FLAG] },
+    launchOptions: { args: [WEBGL_FLAG] },
     // Pinned so the host's own settings never change a result.
     reducedMotion: 'no-preference',
     forcedColors: 'none',
