@@ -111,7 +111,7 @@ A release build stops while anything the site shows is not ready to ship: a row 
 
 ```bash
 RELEASE=1 npm run build                 # the release check, locally
-node scripts/check-about-labels.mjs     # the seven AI-agent-built repos carry their About label
+node scripts/check-readme-labels.mjs    # the seven AI-agent-built READMEs carry the role line
 ```
 
 Vercel sets `VERCEL_ENV=production` for every build of `master`, so the gate fails closed: a merge while the gate is open fails its production build, and the site that is live stays live. Preview builds go ahead and show the weaker wording.

@@ -3,7 +3,7 @@ import path from 'node:path'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { AgentBuiltBlock } from '@/components/AgentBuiltBlock'
-import { labelled, LABEL, REPOS } from '../../scripts/check-about-labels.mjs'
+import { labelled, REPOS, ROLE_LINE } from '../../scripts/check-readme-labels.mjs'
 import { dataModuleText, sourceFileText, type PlacedText } from './claim-text'
 import { AGENT_BUILT_LABEL, AGENT_BUILT_ROLE_LINE, agentBuilt, agentBuiltRepos, heroMetrics, skillGroups } from './data'
 import { selectedWork } from './exhibit-order'
@@ -57,7 +57,7 @@ describe('the seven repos', () => {
     }
   })
 
-  it('are the repos scripts/check-about-labels.mjs checks', () => {
+  it('are the repos scripts/check-readme-labels.mjs checks', () => {
     expect([...REPOS]).toEqual(SEVEN)
   })
 })
@@ -166,12 +166,19 @@ describe('the seven appear only in the block', () => {
   })
 })
 
-describe('the About label check', () => {
-  it('passes a description that starts with the label, and nothing else', () => {
-    expect(LABEL).toBe('AI-agent-built.')
-    expect(labelled('AI-agent-built. EU261 rules as decision tables.')).toBe(true)
-    expect(labelled('EU261 rules as decision tables. AI-agent-built.')).toBe(false)
-    expect(labelled('AI-agent-built EU261 rules')).toBe(false)
+// The release gate reads each README for the role line (plan amendment of
+// 2026-12-02: the README labels carry the disclosure, not the About text).
+describe('the README label check', () => {
+  it('looks for the same role line the block quotes', () => {
+    expect(ROLE_LINE).toBe(AGENT_BUILT_ROLE_LINE)
+  })
+
+  it('passes a README with the role line word for word, and nothing else', () => {
+    expect(labelled(`# eu261-rules-engine\n\n> ${ROLE_LINE}\n\nRules as decision tables.`)).toBe(true)
+    // Markdown renders a line break inside the line as a space.
+    expect(labelled('Commissioned by Alex. Researched, chosen, designed,\nwritten and tested by AI agents.')).toBe(true)
+    expect(labelled('Commissioned by Alex. Built by AI agents.')).toBe(false)
+    expect(labelled('Researched, chosen, designed, written and tested by AI agents.')).toBe(false)
     expect(labelled(null)).toBe(false)
     expect(labelled('')).toBe(false)
   })
