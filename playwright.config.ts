@@ -17,7 +17,7 @@ const WEBGL_FLAG = '--enable-unsafe-swiftshader'
 
 // Which specs run in which viewport set.
 const SPECS: Record<ViewportSet, RegExp> = {
-  core: /(a11y|smoke|cv|no-webgl)\.spec\.ts$/,
+  core: /(a11y|smoke|cv|no-webgl|route-change)\.spec\.ts$/,
   reflow: /reflow\.spec\.ts$/,
   fold: /fold\.spec\.ts$/,
 }
