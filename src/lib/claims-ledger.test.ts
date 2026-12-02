@@ -1,13 +1,16 @@
 import { readdirSync } from 'node:fs'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   assertReleaseReady,
   ledger,
   NEITHER,
+  pendingRows,
   SELF_REPORTED,
   type LedgerRow,
 } from '@/content/claims-ledger'
+import config from '../../next.config'
 import { dataModuleText, numberTokens, sourceFileText, type PlacedText } from './claim-text'
 
 // H-04: every number the site shows, and every listed claim in words, has a
@@ -172,6 +175,8 @@ describe('the release gate', () => {
   const okRow: LedgerRow = { id: 'x', claim: 'x', numbers: [], shown: [], source: 'cv.md, x', evidence: SELF_REPORTED, status: 'ok' }
   const pendingRow: LedgerRow = { ...okRow, id: 'y', status: 'pending', waitingOn: 'WP-00b item 7' }
 
+  afterEach(() => vi.unstubAllEnvs())
+
   it('lets any build through without RELEASE=1', () => {
     expect(() => assertReleaseReady({}, [pendingRow])).not.toThrow()
     expect(() => assertReleaseReady({ RELEASE: '0' }, [pendingRow])).not.toThrow()
@@ -183,5 +188,14 @@ describe('the release gate', () => {
 
   it('lets a RELEASE=1 build through once nothing is pending', () => {
     expect(() => assertReleaseReady({ RELEASE: '1' }, [okRow])).not.toThrow()
+  })
+
+  it('is what next.config.ts runs for a production build, and only for one', () => {
+    vi.stubEnv('RELEASE', '1')
+    if (pendingRows().length > 0) expect(() => config(PHASE_PRODUCTION_BUILD)).toThrow(/claims ledger rows are still pending/)
+    else expect(() => config(PHASE_PRODUCTION_BUILD)).not.toThrow()
+    expect(() => config(PHASE_DEVELOPMENT_SERVER)).not.toThrow()
+    vi.stubEnv('RELEASE', '')
+    expect(config(PHASE_PRODUCTION_BUILD).headers).toBeTypeOf('function')
   })
 })

@@ -5,7 +5,7 @@ import { createElement } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
-import nextConfig from '../../next.config'
+import { nextConfig } from '../../next.config'
 import { SiteNav } from '@/components/SiteNav'
 import { site } from './data'
 

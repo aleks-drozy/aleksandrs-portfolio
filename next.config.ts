@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next'
-const nextConfig: NextConfig = {
+import { PHASE_PRODUCTION_BUILD } from 'next/constants'
+import { assertReleaseReady } from './src/content/claims-ledger'
+
+export const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.jsdelivr.net' }],
   },
@@ -15,4 +18,11 @@ const nextConfig: NextConfig = {
     ]
   },
 }
-export default nextConfig
+
+// H-04: a release build (RELEASE=1 npm run build) stops while any row of the
+// claims ledger is still pending. Other builds and the dev server are not
+// affected.
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD) assertReleaseReady(process.env)
+  return nextConfig
+}
