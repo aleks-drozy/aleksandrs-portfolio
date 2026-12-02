@@ -1,5 +1,5 @@
 import { defineConfig, devices, type Project } from '@playwright/test'
-import { VIEWPORT_SETS, viewportName, type ViewportSet } from './e2e/helpers/viewports'
+import { projectSpecs, VIEWPORT_SETS, viewportName, type SpecName, type ViewportSet } from './e2e/helpers/viewports'
 
 // Browser tests run against the production build: `next build`, then `next start`.
 const PORT = Number(process.env.E2E_PORT ?? 3100)
@@ -15,20 +15,24 @@ const baseURL = `http://localhost:${PORT}`
 // Windows always has a software Direct3D adapter, so it keeps WebGL either way.
 const WEBGL_FLAG = '--enable-unsafe-swiftshader'
 
-// Which specs run in which viewport set.
-const SPECS: Record<ViewportSet, RegExp> = {
-  core: /(a11y|smoke|cv|no-webgl|route-change)\.spec\.ts$/,
-  reflow: /reflow\.spec\.ts$/,
-  fold: /fold\.spec\.ts$/,
-}
+// Matches e2e/<name>.spec.ts for each of the names.
+const specFiles = (specs: SpecName[]) => new RegExp(`(^|[\\\\/])(${specs.join('|')})\\.spec\\.ts$`)
 
+// One project per viewport in the set, running the specs that SPEC_SETS in
+// e2e/helpers/viewports.ts places there.
 const setProjects = (set: ViewportSet): Project[] =>
-  VIEWPORT_SETS[set].map((viewport) => ({
-    name: `${set}-${viewportName(viewport)}`,
-    testMatch: SPECS[set],
-    use: { ...devices['Desktop Chrome'], viewport },
-    dependencies: ['webgl-precondition'],
-  }))
+  VIEWPORT_SETS[set].flatMap((viewport) => {
+    const specs = projectSpecs(set, viewport)
+    if (specs.length === 0) return []
+    return [
+      {
+        name: `${set}-${viewportName(viewport)}`,
+        testMatch: specFiles(specs),
+        use: { ...devices['Desktop Chrome'], viewport },
+        dependencies: ['webgl-precondition'],
+      },
+    ]
+  })
 
 export default defineConfig({
   testDir: './e2e',

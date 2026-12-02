@@ -5,8 +5,9 @@ import { documentSize, openFigurePanels } from './helpers/page'
 import { CHECKED_ROUTES, expectedStatus } from './helpers/routes'
 import { viewportName } from './helpers/viewports'
 
-// A-06 and M-01: no sideways scroll on any checked route at any reflow
-// viewport, in three modes, with the figure panels open, against
+// A-06 and M-01: no sideways scroll on any checked route at every reflow
+// viewport and at the core viewports (so 1440 x 900 too; SPEC_SETS in
+// helpers/viewports.ts), in three modes, with the figure panels open, against
 // e2e/known-failures.json.
 describeModes(THREE_MODES, (mode) => {
   for (const route of CHECKED_ROUTES) {
