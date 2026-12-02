@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useScroll } from 'motion/react'
+import { motion, useScroll } from 'framer-motion'
 
 // This component has no useReducedMotion branch because it is not
 // a time-based animation. scaleX is driven strictly 1:1 by scrollYProgress,
