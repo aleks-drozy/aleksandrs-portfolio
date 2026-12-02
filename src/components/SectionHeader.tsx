@@ -1,6 +1,15 @@
 // The heading block every homepage section opens with: an eyebrow label, the
 // section heading (h2) and, from 640 px, its index label. Index labels carry
-// no numeral (plan section 2): only exhibits and figures are numbered.
+// no numeral (plan section 2): only exhibits and figures are numbered. An
+// index label that only repeats the eyebrow ("Archive" and "ARCHIVE",
+// "AI-agent-built" and "AGENT-BUILT") is left out, so the block stays quiet.
+
+const letters = (text: string) => text.toLowerCase().replace(/[^a-z]/g, '')
+
+export function repeatsEyebrow(eyebrow: string, index: string): boolean {
+  return letters(eyebrow).includes(letters(index))
+}
+
 export function SectionHeader({ eyebrow, title, index }: { eyebrow: string; title: string; index: string }) {
   return (
     <div className="mb-11 flex items-end justify-between gap-6">
@@ -10,7 +19,7 @@ export function SectionHeader({ eyebrow, title, index }: { eyebrow: string; titl
           {title}
         </h2>
       </div>
-      <span className="hidden shrink-0 font-mono text-xs tracking-[0.08em] text-ink-3 sm:block">{index}</span>
+      {!repeatsEyebrow(eyebrow, index) && <span className="hidden shrink-0 font-mono text-xs tracking-[0.08em] text-ink-3 sm:block">{index}</span>}
     </div>
   )
 }

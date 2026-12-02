@@ -3,17 +3,29 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { caseStudies, getCaseStudy } from '@/lib/case-studies'
 import { howBuiltLine } from '@/lib/how-built'
-import { howBuiltFor } from '@/lib/exhibit-gate'
+import { howBuiltFor } from '@/lib/exhibit-order'
 import { EquityCurve } from '@/components/EquityCurve'
+import { IdentityLine } from '@/components/IdentityLine'
 import { ReadingRule } from '@/components/ReadingRule'
+import { SiteFooter } from '@/components/SiteFooter'
+import { SiteHeader } from '@/components/SiteHeader'
 import { MAIN_ID } from '@/components/SkipLink'
 import { site } from '@/lib/data'
 import { caseStudyMetadata } from '@/lib/metadata'
-import { SITE_HOST } from '@/lib/site-url'
 
 const CONTAINER = 'mx-auto w-full max-w-[820px] px-6 sm:px-8'
 
 const HAS_NUMBER = /\d/
+
+// The stat grid takes as many columns as it has stats, so a row is always
+// full and no empty cell shows the hairline background (2 and 4 stats go two
+// across first; 4 go four across from 1024).
+const STAT_COLUMNS: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-1 sm:grid-cols-2',
+  3: 'grid-cols-1 sm:grid-cols-3',
+  4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+}
 
 export function generateStaticParams() {
   return caseStudies.map((c) => ({ slug: c.slug }))
@@ -30,23 +42,16 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const { slug } = await params
   const cs = getCaseStudy(slug)
   if (!cs) notFound()
-  // Lead A only for an exhibit Alex has confirmed at the walk-through gate.
+  // Lead A only for an exhibit keyed lead-a (src/lib/exhibit-order.ts).
   const howBuilt = howBuiltLine(howBuiltFor(cs.slug, cs.howBuilt))
 
   return (
     <>
-      {/* slim top bar, outside main so the skip link passes it (A-02) */}
-      <header className="sticky top-0 z-40 border-b border-hair bg-paper/80 backdrop-blur-md backdrop-saturate-150">
-        <div className={`${CONTAINER} !max-w-[1180px] flex h-16 items-center justify-between`}>
-          <Link href="/" className="font-mono text-[13px] font-semibold tracking-[0.04em] text-ink">
-            A<span className="text-cobalt">·</span>DROZDOVS
-          </Link>
-          <Link href="/#work" className="font-mono text-xs uppercase tracking-[0.08em] text-ink-3 hover:text-cobalt">
-            ← All work
-          </Link>
-        </div>
+      {/* The shared header, outside main so the skip link passes it (A-02),
+          with the reading position under it. */}
+      <SiteHeader>
         <ReadingRule />
-      </header>
+      </SiteHeader>
 
       <main id={MAIN_ID} tabIndex={-1}>
         <article className={`${CONTAINER} py-16 md:py-20`}>
@@ -54,6 +59,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           <h1 className="mt-4 text-balance font-serif text-[clamp(2rem,5vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.02em]">
             {cs.title}
           </h1>
+          {/* A reader who lands here from a shared link sees whose page it is (plan section 3). */}
+          <IdentityLine />
 
           {/* meta strip */}
           <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4 border-y border-hair py-5 font-mono text-xs uppercase tracking-[0.08em]">
@@ -79,7 +86,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           {/* stack + links */}
           <div className="mt-6 flex flex-wrap gap-2">
             {cs.stack.map((s) => (
-              <span key={s} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-[11px] text-ink-3">
+              <span key={s} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-xs text-ink-3">
                 {s}
               </span>
             ))}
@@ -88,7 +95,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             <div className="mt-6 flex flex-wrap gap-3.5">
               {cs.links.map((l) => (
                 <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                  {l.label} ↗
+                  {l.label}
+                  <span aria-hidden="true">↗</span>
                 </a>
               ))}
             </div>
@@ -98,7 +106,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
               A value with a number in it never breaks across lines; a value in
               words, such as a verdict, may wrap between them in a narrow cell. */}
           {cs.metrics && (
-            <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-hair bg-hair sm:grid-cols-2 lg:grid-cols-4">
+            <div className={`mt-10 grid gap-px overflow-hidden rounded-sm border border-hair bg-hair ${STAT_COLUMNS[cs.metrics.length] ?? STAT_COLUMNS[4]}`}>
               {cs.metrics.map((m) => (
                 <div key={m.label} className="bg-surface px-4 py-5">
                   <div
@@ -145,24 +153,18 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
           {/* footer nav */}
           <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-hair pt-8">
-            <Link href="/#work" className="font-mono text-xs uppercase tracking-[0.08em] text-cobalt hover:underline">
-              ← Back to all work
+            <Link href="/#work" className="inline-flex min-h-6 items-center font-mono text-xs uppercase tracking-[0.08em] text-cobalt hover:underline">
+              <span aria-hidden="true">←&nbsp;</span>Back to all work
             </Link>
             <a href={`mailto:${site.email}`} className="btn btn-primary">
-              Get in touch →
+              Get in touch
+              <span aria-hidden="true">→</span>
             </a>
           </div>
         </article>
       </main>
 
-      <footer className="border-t border-hair">
-        <div className="mx-auto flex w-full max-w-[1180px] flex-col items-center justify-between gap-3 px-6 py-9 font-mono text-[11px] tracking-[0.04em] text-ink-3 sm:flex-row sm:px-8">
-          <span>© 2026 Aleksandrs Drozdovs</span>
-          <Link href="/" className="hover:text-cobalt">
-            {SITE_HOST}
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   )
 }

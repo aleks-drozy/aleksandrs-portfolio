@@ -6,7 +6,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import { nextConfig } from '../../next.config'
-import { SiteNav } from '@/components/SiteNav'
+import { SiteHeader } from '@/components/SiteHeader'
 import { site } from './data'
 
 // WP-01: what a visitor reads in public/cv.pdf (H-01 and H-02 for the CV
@@ -199,18 +199,18 @@ describe('the CV download', () => {
       .map((file) => path.join(src, file))
     const links = files.flatMap(cvLinksIn)
     const where = links.map((link) => link.where.split(':')[0].replaceAll('\\', '/'))
-    expect(where).toContain('src/components/SiteNav.tsx')
+    expect(where).toContain('src/components/SiteHeader.tsx')
     expect(where).toContain('src/app/page.tsx')
     for (const link of links) {
       expect(link.download, `${link.where} has no download={site.cvFileName}`).toBe('{site.cvFileName}')
     }
   })
 
-  it('the header gives both of its CV links the file name', () => {
-    const { container } = render(createElement(SiteNav))
-    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+  it('the header gives its CV button the file name, with the menu open or closed', () => {
+    const { container } = render(createElement(SiteHeader))
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     const links = [...container.querySelectorAll(`a[href="${site.cvUrl}"]`)]
-    expect(links).toHaveLength(2)
+    expect(links).toHaveLength(1)
     for (const link of links) {
       expect(link.getAttribute('download')).toBe(CV_FILE_NAME)
       expect(link.hasAttribute('target'), 'a download link opens no new tab').toBe(false)

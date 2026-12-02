@@ -91,7 +91,9 @@ export function Hero({ container }: { container: string }) {
             <p data-first-screen="lede" className="max-w-[21.5em] text-pretty text-base leading-relaxed text-ink-2">
               <KeepHyphenated text={site.lede} />
             </p>
-            <ul data-first-screen="numbers" className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-y-3 sm:gap-y-2">
+            {/* The values sit left-aligned in a fixed 5.5rem column with
+                tabular figures, so the strip keeps one clean left edge. */}
+            <ul data-first-screen="numbers" className="mt-4 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-y-3 sm:gap-y-2">
               {heroMetrics.map((m) => (
                 <li key={m.href} className="col-span-2 grid grid-cols-subgrid">
                   <a
@@ -100,7 +102,7 @@ export function Hero({ container }: { container: string }) {
                   >
                     <span
                       data-stat-value
-                      className="whitespace-nowrap font-serif text-[30px] leading-none tracking-[-0.01em] text-cobalt sm:justify-self-end"
+                      className="justify-self-start whitespace-nowrap font-serif text-[30px] tabular-nums leading-none tracking-[-0.01em] text-cobalt"
                     >
                       {m.value}
                     </span>
@@ -114,7 +116,11 @@ export function Hero({ container }: { container: string }) {
           </div>
         </div>
 
-        {/* Fig. 01 is never wrapped and never starts transparent; only its line draws (WP-09). */}
+        {/* Fig. 01 is never wrapped and never starts transparent; only its line draws (WP-09).
+            Decision (round-2 designer review, left open by the spec): Fig. 01
+            stays top-aligned with block 1 at every width. Centring it from
+            1280 would push its caption below the name and headline it is read
+            beside; the empty space under it at 1366 to 1536 is accepted. */}
         <EquityCurve variant="hero" />
       </div>
     </header>

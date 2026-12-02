@@ -73,9 +73,11 @@ body {
   border-radius: 2px;
 }
 
-/* main#main takes focus only as the skip link's target (tabindex -1, never a
-   Tab stop), so it shows no ring around the whole page. */
-main[tabindex="-1"]:focus {
+/* An element with tabindex -1 is never a Tab stop: main#main takes focus as
+   the skip link's target, a section as the focus start after a route change
+   to its fragment (RouteFocusReset), the menu panel when it is pressed. None
+   shows a ring around a whole block. */
+[tabindex="-1"]:focus {
   outline: none;
 }
 
@@ -223,25 +225,26 @@ main[tabindex="-1"]:focus {
 /* ---- motion: CSS only, never needed to see anything (plan WP-09, R-04) ----
    Both effects exist only where the browser supports them and the reader has
    not asked for reduced motion. Everywhere else, and with JavaScript off or
-   failed, the markup's own state shows: every block at full opacity and Fig. 01
+   failed, the markup's own state shows: every block in place and Fig. 01
    fully drawn. No script adds a class and nothing waits for hydration. */
 
-/* Scroll fade: a block fades in and rises 8 px while its top edge travels the
-   first 120 px into the viewport, tied to scroll position, with no delay and
-   no stagger. Once a block is 120 px into view it is at full opacity, at any
-   scroll position. Nothing on the first screen carries the class. */
+/* Scroll rise: a block rises 8 px while its top edge travels the first 48 px
+   into the viewport, tied to scroll position, with no delay and no stagger.
+   It moves the block only and never touches opacity: a scroll-driven fade
+   leaves text that comes to rest in its band part transparent for as long as
+   the reader stays there, under 4.5:1 (the round-2 accessibility review's
+   resting-contrast rule). Nothing on the first screen carries the class. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .scroll-fade {
       animation: scroll-fade linear both;
       animation-timeline: view();
-      animation-range: entry 0 entry 120px;
+      animation-range: entry 0 entry 48px;
     }
   }
 }
 @keyframes scroll-fade {
   from {
-    opacity: 0;
     transform: translateY(8px);
   }
 }

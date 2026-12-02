@@ -6,7 +6,7 @@ import { AgentBuiltBlock } from '@/components/AgentBuiltBlock'
 import { labelled, LABEL, REPOS } from '../../scripts/check-about-labels.mjs'
 import { dataModuleText, sourceFileText, type PlacedText } from './claim-text'
 import { AGENT_BUILT_LABEL, AGENT_BUILT_ROLE_LINE, agentBuilt, agentBuiltRepos, heroMetrics, skillGroups } from './data'
-import { selectedWork } from './exhibit-gate'
+import { selectedWork } from './exhibit-order'
 
 // H-05 (plan section 4.4, WP-08): every row that names one of the seven
 // AI-agent-built repos carries the "AI-agent-built" label; the role line is
@@ -153,7 +153,7 @@ describe('the seven appear only in the block', () => {
   })
 
   it('have no nav item', () => {
-    const nav = readFileSync(path.join(ROOT, 'src/components/SiteNav.tsx'), 'utf8')
+    const nav = readFileSync(path.join(ROOT, 'src/components/SiteHeader.tsx'), 'utf8')
     expect(nav).not.toMatch(/ai-built|agent/i)
   })
 

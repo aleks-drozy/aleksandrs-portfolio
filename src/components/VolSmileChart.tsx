@@ -96,7 +96,10 @@ export function VolSmileChart() {
         </svg>
       </div>
 
-      <div className="mt-3.5 overflow-x-auto border-t border-hair pt-3.5">
+      {/* A labelled region that takes focus, so a keyboard can scroll the
+          table sideways on a narrow screen (A-06, A-11; moved into the short
+          release from WP-11b). It shows the global focus ring. */}
+      <div tabIndex={0} role="region" aria-label="SPY at-the-money values by expiry" className="mt-3.5 overflow-x-auto border-t border-hair pt-3.5">
         <table className="w-full min-w-[480px] border-collapse font-mono text-[10.5px] text-ink-3">
           <thead>
             <tr className="text-left uppercase tracking-[0.08em]">

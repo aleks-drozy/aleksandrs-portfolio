@@ -1,7 +1,8 @@
 import { Fragment } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { SiteNav } from '@/components/SiteNav'
+import { SiteHeader } from '@/components/SiteHeader'
+import { SiteFooter } from '@/components/SiteFooter'
 import { Hero } from '@/components/Hero'
 import { OptionSurfacePanel } from '@/components/OptionSurfacePanel'
 import { VolSmilePanel } from '@/components/VolSmilePanel'
@@ -25,6 +26,7 @@ import {
 } from '@/lib/data'
 import { getCaseStudy } from '@/lib/case-studies'
 import { homeMetadata, jsonLdScript, profilePageJsonLd } from '@/lib/metadata'
+import { shortStatus } from '@/lib/statuses'
 import {
   archiveList,
   archiveTitle,
@@ -32,19 +34,23 @@ import {
   selectedWork,
   selectedWorkNote,
   selectedWorkTitle,
-} from '@/lib/exhibit-gate'
+} from '@/lib/exhibit-order'
 
 const CONTAINER = 'mx-auto w-full max-w-[1180px] px-6 sm:px-8'
 
-// Blocks below the first screen fade in as they scroll into view. CSS only
-// (globals.css): without the feature, or with reduced motion, they simply show.
-// The hero, the Selected work header, the first exhibit row, Contact and the
-// footer never carry it (plan WP-09).
+// Every section below the first screen has the same rhythm: 80 px above and
+// below at every width (M-09 asks for a shorter page than at c2d2176).
+const SECTION = `${CONTAINER} py-20`
+
+// Blocks below the first screen rise 8 px as they scroll into view. CSS only
+// (globals.css): without the feature, or with reduced motion, they simply
+// sit in place. Opacity is never touched. The hero, the Selected work header,
+// the first exhibit row, Contact and the footer never carry it (plan WP-09).
 const FADE = 'scroll-fade'
 
 const [emailUser, emailDomain] = site.email.split('@')
 
-// Selected work and the archive follow the walk-through gate (question 7).
+// Selected work and the archive follow the exhibit order (src/lib/exhibit-order.ts).
 const work = selectedWork()
 const archive = archiveList()
 
@@ -56,7 +62,7 @@ export default function Home() {
     <>
       {/* A ProfilePage about a Person: city only, no phone (S-05). */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(profilePageJsonLd()) }} />
-      <SiteNav />
+      <SiteHeader home />
 
       {/* The skip link's target (A-02). The header stays outside main. */}
       <main id={MAIN_ID} tabIndex={-1}>
@@ -65,10 +71,10 @@ export default function Home() {
 
         {/* ---------- SELECTED WORK ---------- */}
         <section id="work">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
+          <div className={SECTION}>
             <SectionHeader eyebrow="Selected work" title={selectedWorkTitle()} index="EVIDENCE" />
 
-            {/* One note for every exhibit: lead B until Alex closes the walk-through gate. */}
+            {/* One note for every exhibit: lead B until every listed exhibit is lead A. */}
             <p className="-mt-4 mb-10 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">
               <span className="font-medium text-ink">{HOW_THESE_WERE_BUILT}</span> {selectedWorkNote()}
             </p>
@@ -96,7 +102,7 @@ export default function Home() {
                     <p className="mt-2 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">{ex.line}</p>
                     <div className="mt-3.5 flex flex-wrap gap-2">
                       {ex.tags.map((t) => (
-                        <span key={t} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-[11px] text-ink-3">
+                        <span key={t} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-xs text-ink-3">
                           {t}
                         </span>
                       ))}
@@ -132,7 +138,7 @@ export default function Home() {
               })}
             </div>
 
-            {/* The five studies behind the hero number (plan section 4.2): a plain list, not more exhibits. */}
+            {/* The studies behind the hero number (plan section 4.2): a plain list, not more exhibits. */}
             <div id="verdicts" className="mt-14 border-t border-ink pt-7">
               <h3 className="max-w-[40ch] text-balance font-serif text-[1.3rem] font-medium leading-snug tracking-[-0.01em]">
                 {verdictsTitle}
@@ -160,8 +166,8 @@ export default function Home() {
 
         {/* ---------- OPEN SOURCE ---------- */}
         <section id="open-source" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Open source" title="Merged upstream, under other people's review." index="UPSTREAM" />
+          <div className={SECTION}>
+            <SectionHeader eyebrow="Open source" title="Merged upstream by other teams’ maintainers." index="UPSTREAM" />
 
             <p className={`-mt-4 mb-10 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2 ${FADE}`}>{ossIntro}</p>
 
@@ -185,9 +191,10 @@ export default function Home() {
                     href={c.prUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-xs text-cobalt hover:underline md:pt-0.5"
+                    className="inline-flex min-h-6 items-center font-mono text-xs text-cobalt hover:underline md:min-h-0 md:pt-0.5"
                   >
-                    PR {c.prNumber} ↗
+                    PR {c.prNumber}
+                    <span aria-hidden="true">&nbsp;↗</span>
                   </a>
                 </article>
               ))}
@@ -198,17 +205,17 @@ export default function Home() {
 
         {/* ---------- EXPERIENCE & EDUCATION ---------- */}
         <section id="experience" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
+          <div className={SECTION}>
             <SectionHeader eyebrow="Track record" title="Real work, research, and pressure." index="RECORD" />
 
             <div className="grid grid-cols-1 gap-14 md:grid-cols-2">
               <div>
                 {experience.map((e, i) => (
                   <div key={e.org} className={`py-5 ${FADE} ${i === 0 ? '' : 'border-t border-hair'}`}>
-                    <div className="font-mono text-[11px] tracking-[0.06em] text-ink-3">
+                    <div className="font-mono text-xs tracking-[0.06em] text-ink-3">
                       {e.when} · {e.location}
                     </div>
-                    <h4 className="mt-1.5 font-semibold">{e.role}</h4>
+                    <h3 className="mt-1.5 font-semibold">{e.role}</h3>
                     <div className="text-sm text-cobalt">{e.org}</div>
                     <ul className="marker-list mt-3 flex flex-col gap-2">
                       {e.bullets.map((b, bi) => (
@@ -224,17 +231,17 @@ export default function Home() {
 
               <div>
                 <div className={`py-5 ${FADE}`}>
-                  <div className="font-mono text-[11px] tracking-[0.06em] text-ink-3">
+                  <div className="font-mono text-xs tracking-[0.06em] text-ink-3">
                     {education.when} · {education.location}
                   </div>
-                  <h4 className="mt-1.5 font-semibold">
+                  <h3 className="mt-1.5 font-semibold">
                     {education.degree}, {education.honours}
-                  </h4>
+                  </h3>
                   <div className="text-sm text-cobalt">{education.org}</div>
                   <p className="mt-3 text-sm leading-relaxed text-ink-2">{education.summary}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {education.coursework.map((c) => (
-                      <span key={c} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-[11px] text-ink-3">
+                      <span key={c} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-xs text-ink-3">
                         {c}
                       </span>
                     ))}
@@ -259,26 +266,26 @@ export default function Home() {
         {/* ---------- AI-AGENT-BUILT ---------- */}
         {/* After his own record and before the archive; no nav item (plan section 4.4). */}
         <section id="ai-built" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
+          <div className={SECTION}>
             <AgentBuiltBlock />
           </div>
         </section>
 
         {/* ---------- ARCHIVE ---------- */}
-        {/* One line per project: its name and its status in words (plan section 4.5). */}
+        {/* One line per project: its name, and its short status in words under it (plan section 4.5). */}
         <section id="archive" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
+          <div className={SECTION}>
             <SectionHeader eyebrow="Archive" title={archiveTitle()} index="ARCHIVE" />
-            <ul className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
               {archive.map((p) => (
-                <li key={p.slug} className="flex flex-wrap items-baseline gap-x-3 border-t border-hair py-2.5">
+                <li key={p.slug} className="flex flex-col items-start border-t border-hair py-2.5">
                   <Link
                     href={`/projects/${p.slug}`}
                     className="inline-flex min-h-6 items-center font-medium text-ink transition-colors hover:text-cobalt"
                   >
                     {p.title}
                   </Link>
-                  <span className="text-sm text-ink-3">{p.status}</span>
+                  <span className="text-sm text-ink-3">{shortStatus(p.status)}</span>
                 </li>
               ))}
             </ul>
@@ -293,15 +300,15 @@ export default function Home() {
 
         {/* ---------- SKILLS ---------- */}
         <section id="skills" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
+          <div className={SECTION}>
             <SectionHeader eyebrow="Stack" title="What I build with" index="STACK" />
 
             <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
               {skillGroups.map((g) => (
                 <div key={g.name} className={FADE}>
-                  <h5 className="mb-3.5 border-b border-hair pb-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
+                  <h3 className="mb-3.5 border-b border-hair pb-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
                     {g.name}
-                  </h5>
+                  </h3>
                   {g.note && <p className="mb-3.5 text-[13px] leading-snug text-ink-2">{g.note}</p>}
                   <ul className="flex flex-col gap-2">
                     {g.items.map((s) => {
@@ -338,17 +345,16 @@ export default function Home() {
 
         {/* ---------- CHARACTER ---------- */}
         <section id="character" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
+          <div className={SECTION}>
             <SectionHeader
               eyebrow="The stuff that changes how I work"
               title="Composure, tested three ways."
               index="CHARACTER"
             />
             <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
-              {character.map((c, i) => (
+              {character.map((c) => (
                 <div key={c.title} className={`border-t border-ink pt-5 ${FADE}`}>
-                  <div className="font-mono text-xs tracking-[0.06em] text-cobalt">0{i + 1}</div>
-                  <h4 className="mb-2.5 mt-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink">{c.title}</h4>
+                  <h3 className="mb-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink">{c.title}</h3>
                   <p className="text-[0.95rem] leading-relaxed text-ink-2">{c.copy}</p>
                 </div>
               ))}
@@ -358,9 +364,10 @@ export default function Home() {
 
         {/* ---------- CONTACT ---------- */}
         <section id="contact" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
+          <div className={SECTION}>
             <span className="eyebrow">Get in touch</span>
-            <h2 className="mt-3.5 max-w-[16ch] text-balance font-serif text-[clamp(1.9rem,5vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.02em]">
+            {/* Below the h1 at every width (40 px from 1024, 48 px from 1280). */}
+            <h2 className="mt-3.5 max-w-[16ch] text-balance font-serif text-[30px] font-medium leading-[1.05] tracking-[-0.02em] sm:text-[36px] xl:text-[42px]">
               Hiring a graduate engineer? <em className="italic text-cobalt">Let&rsquo;s talk.</em>
             </h2>
             <p className="mt-5 max-w-[52ch] text-ink-2">{contactParagraph}</p>
@@ -373,13 +380,13 @@ export default function Home() {
               {emailDomain}
             </a>
             <div className="mt-8 flex flex-wrap gap-6 font-mono text-[13px] text-ink-2">
-              <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-cobalt">
-                LinkedIn ↗
+              <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center hover:text-cobalt">
+                LinkedIn<span aria-hidden="true">&nbsp;↗</span>
               </a>
-              <a href={site.github} target="_blank" rel="noopener noreferrer" className="hover:text-cobalt">
-                GitHub ↗
+              <a href={site.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center hover:text-cobalt">
+                GitHub<span aria-hidden="true">&nbsp;↗</span>
               </a>
-              <a href={site.cvUrl} download={site.cvFileName} className="hover:text-cobalt">
+              <a href={site.cvUrl} download={site.cvFileName} className="inline-flex min-h-6 items-center hover:text-cobalt">
                 Download CV
               </a>
             </div>
@@ -387,12 +394,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-hair">
-        <div className={`${CONTAINER} flex flex-col items-center justify-between gap-3 py-9 font-mono text-[11px] tracking-[0.04em] text-ink-3 sm:flex-row`}>
-          <span>© 2026 Aleksandrs Drozdovs</span>
-          <span>Built with Next.js · Tailwind · Deployed on Vercel</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   )
 }

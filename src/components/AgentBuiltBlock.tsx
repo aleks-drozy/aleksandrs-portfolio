@@ -9,7 +9,9 @@ import { AGENT_BUILT_LABEL, AGENT_BUILT_ROLE_LINE, agentBuilt, agentBuiltRepos, 
 // display-serif stat column; the "AI-agent-built" chip once per row in mono
 // 12 px ink with a 1 px ink-3 border and no fill; the repo name in mono 14 px
 // as the link; the sentence in 15 px ink-2; the test count in mono 13 px
-// ink-3, right-aligned from 768 and on its own last line below. No row leads
+// ink-3, right-aligned from 1024 and on its own last line below (the round-2
+// designer review: at 768 three columns left the sentence about 240 px wide,
+// so the rows stay stacked below 1024). No row leads
 // with the count. The block has no nav item.
 export function AgentBuiltBlock() {
   return (
@@ -25,7 +27,7 @@ export function AgentBuiltBlock() {
         {agentBuiltRepos.map((r) => (
           <li
             key={r.repo}
-            className="grid grid-cols-1 gap-y-2 border-t border-hair py-4 md:grid-cols-[13.5rem_minmax(0,1fr)_auto] md:items-baseline md:gap-x-6"
+            className="grid grid-cols-1 gap-y-2 border-t border-hair py-4 lg:grid-cols-[13.5rem_minmax(0,1fr)_auto] lg:items-baseline lg:gap-x-6"
           >
             <div className="flex flex-col items-start gap-1.5">
               <span className="rounded-sm border border-ink-3 px-1.5 py-px font-mono text-xs leading-5 text-ink">
@@ -44,7 +46,7 @@ export function AgentBuiltBlock() {
               </a>
             </div>
             <p className="max-w-[64ch] text-[15px] leading-relaxed text-ink-2">{r.line}</p>
-            <p className="whitespace-nowrap font-mono text-[13px] text-ink-3 md:text-right">{r.tests} JUnit tests</p>
+            <p className="whitespace-nowrap font-mono text-[13px] text-ink-3 lg:text-right">{r.tests} JUnit tests</p>
           </li>
         ))}
       </ul>

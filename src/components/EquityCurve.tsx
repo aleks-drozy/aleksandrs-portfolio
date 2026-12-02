@@ -47,11 +47,29 @@ export function EquityCurve({ variant = 'full' }: { variant?: 'full' | 'hero' })
       className={`m-0 border border-hair bg-surface shadow-[0_18px_40px_-28px_rgba(18,21,28,0.35)] ${hero ? 'p-4 sm:p-5' : 'p-5'}`}
     >
       {hero ? (
-        <figcaption className="mb-3 font-mono text-xs uppercase leading-5 tracking-[0.08em] text-ink-3">
-          Fig. 01 ·{' '}
-          <span className="text-ink">
-            <KeepHyphenated text={heroFigure.caption} />
-          </span>
+        // Sentence case, as the spec gives it (plan section 3). Each separator
+        // is bound to the word after it, so a line break never leaves a dot
+        // hanging at the end of a line; a phrase may still wrap between its
+        // own words, never inside a hyphenated one.
+        <figcaption className="mb-3 font-mono text-xs leading-5 tracking-[0.02em] text-ink-3">
+          Fig. 01
+          {heroFigure.caption.split(' · ').map((part) => {
+            const [first, ...rest] = part.split(' ')
+            return (
+              <Fragment key={part}>
+                {' '}
+                <span className="whitespace-nowrap">
+                  · <span className="text-ink">{first}</span>
+                </span>
+                {rest.length > 0 && (
+                  <span className="text-ink">
+                    {' '}
+                    <KeepHyphenated text={rest.join(' ')} />
+                  </span>
+                )}
+              </Fragment>
+            )
+          })}
         </figcaption>
       ) : (
         <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
@@ -101,8 +119,8 @@ export function EquityCurve({ variant = 'full' }: { variant?: 'full' | 'hero' })
           </g>
         </svg>
 
-        <span className="pointer-events-none absolute bottom-1.5 left-0 font-mono text-[10px] text-ink-3">Jan 2025</span>
-        <span className="pointer-events-none absolute bottom-1.5 right-0 font-mono text-[10px] text-ink-3">Feb 2026</span>
+        <span className="pointer-events-none absolute bottom-1.5 left-0 font-mono text-xs text-ink-3">Jan 2025</span>
+        <span className="pointer-events-none absolute bottom-1.5 right-0 font-mono text-xs text-ink-3">Feb 2026</span>
       </div>
 
       {hero ? (
@@ -136,15 +154,15 @@ export function EquityCurve({ variant = 'full' }: { variant?: 'full' | 'hero' })
         </dl>
       ) : (
         <div className="mt-3.5 flex gap-6 border-t border-hair pt-3.5">
-          <div className="font-mono text-[11px] text-ink-3">
+          <div className="font-mono text-xs text-ink-3">
             <span className="mb-0.5 block text-base tracking-[-0.01em] text-pos">{FYP_RESULTS.inSample.netPnl}</span>
             Net P&amp;L
           </div>
-          <div className="font-mono text-[11px] text-ink-3">
+          <div className="font-mono text-xs text-ink-3">
             <span className="mb-0.5 block text-base tracking-[-0.01em] text-ink">{FYP_RESULTS.inSample.winRate}</span>
             Win rate
           </div>
-          <div className="font-mono text-[11px] text-ink-3">
+          <div className="font-mono text-xs text-ink-3">
             <span className="mb-0.5 block text-base tracking-[-0.01em] text-ink">{FYP_RESULTS.inSample.profitFactor}</span>
             Profit factor
           </div>
