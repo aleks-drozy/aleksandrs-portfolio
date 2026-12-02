@@ -1,7 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { createElement } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import nextConfig from '../../next.config'
+import { SiteNav } from '@/components/SiteNav'
+import { site } from './data'
 
 // WP-01: what a visitor reads in public/cv.pdf (H-01 and H-02 for the CV
 // text). scripts/public-cv-text.mjs reads the PDF in its own Node process, so
@@ -103,5 +109,76 @@ describe('public/cv.pdf', () => {
     ['ship, ships or shipped (the old line about shipping code in other languages)', /\bship(s|ped|ping)?\b/i],
   ])('does not say %s', (name, pattern) => {
     expect(pattern.test(text), `public/cv.pdf says ${name}`).toBe(false)
+  })
+})
+
+// M-03, file name half: the CV saves as Aleksandrs-Drozdovs-CV.pdf, from a CV
+// link and from a shared link to /cv.pdf. e2e/cv.spec.ts checks the download
+// in a browser.
+const CV_FILE_NAME = 'Aleksandrs-Drozdovs-CV.pdf'
+const CV_HREFS = ['{site.cvUrl}', '"/cv.pdf"', "'/cv.pdf'", "{'/cv.pdf'}"]
+
+type CvLink = { where: string; download: string | undefined }
+
+// Every <a> in the site's source whose href is the CV, with the source text
+// of its download attribute.
+function cvLinksIn(file: string): CvLink[] {
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const attribute = (element: ts.JsxOpeningLikeElement, name: string) =>
+    element.attributes.properties
+      .find((p): p is ts.JsxAttribute => ts.isJsxAttribute(p) && p.name.getText(source) === name)
+      ?.initializer?.getText(source)
+  const links: CvLink[] = []
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      node.tagName.getText(source) === 'a' &&
+      CV_HREFS.includes(attribute(node, 'href') ?? '')
+    ) {
+      const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
+      links.push({ where: `${path.relative(ROOT, file)}:${line}`, download: attribute(node, 'download') })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return links
+}
+
+describe('the CV download', () => {
+  it(`is named ${CV_FILE_NAME}`, () => {
+    expect(site.cvUrl).toBe('/cv.pdf')
+    expect(site.cvFileName).toBe(CV_FILE_NAME)
+  })
+
+  it('/cv.pdf is sent with a Content-Disposition header that carries the file name', async () => {
+    const rules = (await nextConfig.headers?.()) ?? []
+    const rule = rules.find((r) => r.source === site.cvUrl)
+    const disposition = rule?.headers.find((h) => h.key.toLowerCase() === 'content-disposition')?.value
+    expect(disposition).toBe(`inline; filename="${CV_FILE_NAME}"`)
+  })
+
+  it('every CV link in the source has the download attribute', () => {
+    const src = path.join(ROOT, 'src')
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.tsx') && !file.endsWith('.test.tsx'))
+      .map((file) => path.join(src, file))
+    const links = files.flatMap(cvLinksIn)
+    const where = links.map((link) => link.where.split(':')[0].replaceAll('\\', '/'))
+    expect(where).toContain('src/components/SiteNav.tsx')
+    expect(where).toContain('src/app/page.tsx')
+    for (const link of links) {
+      expect(link.download, `${link.where} has no download={site.cvFileName}`).toBe('{site.cvFileName}')
+    }
+  })
+
+  it('the header gives both of its CV links the file name', () => {
+    const { container } = render(createElement(SiteNav))
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    const links = [...container.querySelectorAll(`a[href="${site.cvUrl}"]`)]
+    expect(links).toHaveLength(2)
+    for (const link of links) {
+      expect(link.getAttribute('download')).toBe(CV_FILE_NAME)
+      expect(link.hasAttribute('target'), 'a download link opens no new tab').toBe(false)
+    }
   })
 })

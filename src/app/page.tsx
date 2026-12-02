@@ -125,7 +125,7 @@ export default function Home() {
                 <a href="#work" className="btn btn-primary">
                   See the proof →
                 </a>
-                <a href={site.cvUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                <a href={site.cvUrl} download={site.cvFileName} className="btn btn-ghost">
                   Download CV
                 </a>
               </div>
@@ -446,7 +446,7 @@ export default function Home() {
               <a href={site.github} target="_blank" rel="noopener noreferrer" className="hover:text-cobalt">
                 GitHub ↗
               </a>
-              <a href={site.cvUrl} target="_blank" rel="noopener noreferrer" className="hover:text-cobalt">
+              <a href={site.cvUrl} download={site.cvFileName} className="hover:text-cobalt">
                 Download CV ↗
               </a>
             </div>
