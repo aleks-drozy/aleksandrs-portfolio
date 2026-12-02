@@ -41,9 +41,14 @@ const RULES: Rule[] = [
   { phrase: '10x', pattern: /\b10x\b/i, why: 'empty praise' },
   { phrase: 'guru', pattern: /\bguru\b/i, why: 'empty praise' },
   { phrase: 'live SaaS', pattern: /\blive\s+SaaS\b/i, why: 'Maken is dormant and DailyAtlas is paused' },
+  // Any verb: "written", "built" or "coded from scratch" all read as hand-written code.
   { phrase: 'from scratch', pattern: /\bfrom scratch\b/i, why: 'reads as hand-written code (rule 2)' },
   { phrase: 'Solo', pattern: /\bsolo\b/i, why: 'wrong for work built with Claude Code; covers "built solo"' },
   { phrase: 'under review', pattern: /\bunder (active )?(maintainer )?review\b/i, why: 'the open pull request sentence is gone (section 4.3)' },
+  // The round-2 honesty seat: phrases that promise an explanation no one has confirmed he can give.
+  { phrase: 'built to be explained', pattern: /\bbuilt to be explained\b/i, why: 'implies a walk-through that is not confirmed' },
+  { phrase: 'walk through', pattern: /\bwalk(s|ed|ing)? (you |me |them )?through\b/i, why: 'implies a walk-through that is not confirmed' },
+  { phrase: 'the commit trailers say so', pattern: /\bcommit (trailers|history)\b[^.]*\bsays? so\b/i, why: 'most exhibit repos have no Co-Authored-By trailers' },
   {
     phrase: 'Part-Time beside DLT Capital',
     pattern: /part[- ]time/i,
@@ -71,7 +76,11 @@ describe('the banned phrase rules', () => {
     ['Solo: design, agent, infra', 'Solo'],
     ['Ships production full-stack live SaaS', 'live SaaS'],
     ['A job queue written from scratch in Go', 'from scratch'],
+    ['Built from scratch', 'from scratch'],
     ['Nine more fixes are open under maintainer review.', 'under review'],
+    ['the systems-programming piece, built to be explained rather than just to run', 'built to be explained'],
+    ['I can walk you through the reasoning on any commit', 'walk through'],
+    ['the commit history on these repos says so openly', 'the commit trailers say so'],
   ])('finds "%s"', (text, phrase) => {
     const rule = RULES.find((r) => r.phrase === phrase)!
     expect(hits(rule, [{ place: 'home:intro', text }])).toHaveLength(1)

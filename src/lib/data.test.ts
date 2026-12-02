@@ -20,7 +20,9 @@ import {
   verdicts,
 } from './data'
 import { getCaseStudy, projectLinks } from './case-studies'
-import { archiveList, selectedWork } from './exhibit-gate'
+import { archiveList, selectedWork } from './exhibit-order'
+import { caseDescription, titleFor } from './metadata'
+import { caseCard, caseCardText } from './og-copy'
 
 // Every card on the homepage links to /projects/[slug]. A slug that is
 // duplicated or missing from case-studies.ts builds cleanly and 404s live;
@@ -62,7 +64,7 @@ describe('project slugs', () => {
 })
 
 describe('exhibits', () => {
-  // Plan section 4.1: seven exhibits, in this order, until question 7 says otherwise.
+  // Plan section 4.1: seven exhibits, in this order, until an exhibit key moves one to the archive.
   it('are the plan’s seven, in the plan’s order', () => {
     expect(exhibits.map((e) => e.slug)).toEqual([
       'options-pricing-engine',
@@ -143,26 +145,56 @@ describe('Job-Hunt Analytics', () => {
   })
 })
 
-// Plan section 4.2: the five studies, each with its verdict in words.
+// Plan section 4.2: the studies whose pass rule was fixed in public before the
+// run, each with its verdict in words. Four, since WP-00b answer 2c left Alpha
+// Signal Lab out (its methodology and results were committed one second apart).
 describe('the verdict list', () => {
-  it('names the five studies with their verdicts in words', () => {
+  it('names the four studies with their verdicts in words', () => {
     expect(verdicts.map((v) => [v.study, v.verdict])).toEqual([
       ['Quant Strategy Research Program', 'Edge disproven'],
-      ['Alpha Signal Lab', 'NULL: the model does not beat plain momentum'],
       ['Prompt Placebo', 'None of 39 comparisons earned a still-works verdict: 20 placebo, 17 inconclusive, 2 harmful'],
       ['Football Career Trajectory Model', 'NOT PROVEN'],
       ['Polymarket Favourite Bias', 'NOT PROVEN'],
     ])
+    expect(verdicts.map((v) => v.slug)).not.toContain('alpha-signal-lab')
   })
 
+  // One wording everywhere the project shows (plan section 4.1): the exhibit
+  // line, the verdict list, its case study, its search and share text, and
+  // its link preview card.
   it('uses the one Prompt Placebo wording, never "verdict PLACEBO" or "0 of 39" alone', () => {
     const pp = exhibits.find((e) => e.slug === 'prompt-placebo')!
     expect(pp.line).toContain('None of 39 comparisons earned a still-works verdict: 20 placebo, 17 inconclusive, 2 harmful.')
     expect(PROMPT_PLACEBO_RESULT).toBe('none of 39 comparisons earned a still-works verdict: 20 placebo, 17 inconclusive, 2 harmful')
-    const shown = [pp.line, ...(pp.stats ?? []).flatMap((s) => [s.value, s.label]), ...verdicts.map((v) => v.verdict)].join(' ')
-    expect(shown).not.toMatch(/verdict PLACEBO|\b0 ?(of|\/) ?39\b/i)
+    const cs = getCaseStudy('prompt-placebo')!
+    const caseText = [
+      cs.timeline,
+      ...(cs.metrics ?? []).flatMap((m) => [m.value, m.label]),
+      ...cs.sections.flatMap((s) => [s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? [])]),
+    ].join(' ')
+    expect(caseText).toContain(sentence(PROMPT_PLACEBO_RESULT))
+    const shown = [
+      pp.line,
+      ...(pp.stats ?? []).flatMap((s) => [s.value, s.label]),
+      ...verdicts.map((v) => v.verdict),
+      caseText,
+      titleFor(cs.title),
+      caseDescription('prompt-placebo'),
+      ...caseCardText(caseCard('prompt-placebo')),
+    ].join(' ')
+    expect(shown).not.toMatch(/verdict PLACEBO|\b0 ?(of|\/) ?39\b|still_works|actively_hurts/i)
+  })
+
+  // A harm is stated with the scope it was found in: claude-sonnet-5, reasoning off, procedural tasks.
+  it('never states a Prompt Placebo harm without its scope', () => {
+    const cs = getCaseStudy('prompt-placebo')!
+    for (const p of cs.sections.flatMap((s) => [...(s.paragraphs ?? []), ...(s.bullets ?? [])])) {
+      if (/hurt|drop|harm/i.test(p) && /politeness|few-shot/i.test(p)) expect(p, p).toMatch(/claude-sonnet-5/)
+    }
   })
 })
+
+const sentence = (text: string) => text[0].toUpperCase() + text.slice(1)
 
 describe('site + hero', () => {
   it('hero metrics all have a value and a label', () => {
@@ -248,6 +280,15 @@ describe('open source', () => {
     }
   })
 
+  // What the record shows: every one merged by its maintainers; five ran the
+  // project's tests on the pull request (yfinance #2936 ran no checks). No
+  // claim that every one was reviewed or passed a suite.
+  it('says what the merge record shows, and no more', () => {
+    expect(ossIntro).toMatch(/^Six of my pull requests are merged into other teams’ projects by their maintainers\. Five of them ran the project’s test suite/)
+    expect(ossContributions.filter((c) => c.testsRan).map((c) => c.repo)).not.toContain('yfinance')
+    expect(ossIntro).not.toMatch(/reviewed them|test suites had to pass/i)
+  })
+
   it('counts the list in the intro, and claims nothing about open pull requests', () => {
     expect(ossIntro).toMatch(/^Six of my pull requests are merged/)
     expect(`${ossIntro} ${site.lede}`).not.toMatch(/\b(five|5) (fixes|merged)|under (active )?(maintainer )?review|solo work/i)
@@ -291,7 +332,7 @@ describe('the first screen', () => {
     expect(factRows.map(factText)).toEqual([
       'BSc (Hons) Computer Science and Software Engineering, Maynooth University. Graduated 2026, 2:1.',
       'Six months full time at DLT Capital, quantitative researcher and software engineer. February to July 2025.',
-      'Java is my strongest language (where my Java comes from). Elsewhere I set the design and what counts as a pass, Claude Code writes the code, and tests decide if it is done.',
+      'Java is my strongest language (where my Java comes from). Elsewhere I set the question and what counts as a pass, Claude Code writes the code, and tests decide if it is done.',
     ])
   })
 
@@ -314,7 +355,7 @@ describe('the first screen', () => {
   it('has the three numbers in the plan’s order and words, each linking its evidence', () => {
     expect(heroMetrics).toEqual([
       { value: '6', label: 'merged upstream pull requests', href: '#open-source' },
-      { value: '5', label: 'studies published with the pass rule fixed before the run', href: '#verdicts' },
+      { value: '4', label: 'studies published with the pass rule fixed before the run', href: '#verdicts' },
       { value: '~$15K', label: 'live trading profit, DLT Capital internship (self-reported)', href: '#experience' },
     ])
   })
@@ -355,8 +396,9 @@ describe('hero numbers', () => {
 describe('character panels', () => {
   it('has a "How I work with AI" panel that names his part and Claude Code’s', () => {
     const ai = character.find((c) => c.title === 'How I work with AI')
-    expect(ai?.copy).toContain('I set the question, the design and what counts as a pass. Claude Code writes the code.')
-    expect(ai?.copy).toMatch(/Tests, CI and a real browser decide whether it is done/)
+    expect(ai?.copy).toContain('I set the question and what counts as a pass. Claude Code writes the code, and tests decide whether it is done.')
+    // Not every project has CI or a browser check, so the panel names neither.
+    expect(ai?.copy).not.toMatch(/\bCI\b|real browser|the design/)
     expect(ai?.copy).toMatch(/AI agents built them to a process I set up, I did not hand-write the code/)
   })
 

@@ -10,7 +10,8 @@ describe('caseStudies', () => {
   it.each(caseStudies.map((c) => [c.slug, c] as const))('"%s" is renderable', (_slug, cs) => {
     expect(cs.title.trim()).not.toBe('')
     expect(cs.kicker.trim()).not.toBe('')
-    expect(cs.year).toMatch(/^\d{4}$/)
+    // A year, or a range as cv.md gives it ("2025 to 2026" for the final-year strategy).
+    expect(cs.year).toMatch(/^\d{4}( to \d{4})?$/)
     expect(cs.stack.length).toBeGreaterThan(0)
     expect(cs.sections.length).toBeGreaterThan(0)
     for (const section of cs.sections) {

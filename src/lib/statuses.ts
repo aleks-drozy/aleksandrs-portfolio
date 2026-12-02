@@ -10,3 +10,10 @@ export const STATUS = {
   maken: 'Dormant since May 2026, private repo',
   dailyAtlas: 'Paused, feature-complete, private repo',
 } as const
+
+// The short form the homepage archive list shows (plan section 4.5): the
+// status without its reason in brackets. /archive and the case study keep
+// the reason.
+export function shortStatus(status: string): string {
+  return status.replace(/\s*\([^)]*\)$/, '')
+}

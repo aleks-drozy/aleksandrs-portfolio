@@ -12,10 +12,21 @@ import {
 } from '@/content/claims-ledger'
 import config from '../../next.config'
 import { dataModuleText, numberTokens, sourceFileText, type PlacedText } from './claim-text'
+import { verdicts } from './data'
 
 // H-04: every number the site shows, and every listed claim in words, has a
 // row in src/content/claims-ledger.ts with its source and its evidence, and a
-// build with RELEASE=1 fails while any row is pending.
+// release build (RELEASE=1, or Vercel's production build) fails while any
+// row is pending.
+
+// next.config.ts runs the exhibit order's check beside the ledger's, and the
+// order is not settled yet either. The wiring test below is about the ledger
+// alone, so the order reports nothing here (src/lib/exhibit-order.test.ts
+// tests it).
+vi.mock('./exhibit-order', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./exhibit-order')>()),
+  orderReport: () => ({ check: 'the exhibit order', problems: [] }),
+}))
 
 const ROOT = path.resolve(__dirname, '../..')
 
@@ -72,6 +83,11 @@ describe('reading numbers out of copy', () => {
 
   it('skips figure and exhibit labels, and digits inside names', () => {
     expect(numberTokens('Fig. 02a, Exhibit 07, NQ1! futures and GSM8K')).toEqual([])
+  })
+
+  it('reads "one" before a unit of time, and leaves any other "one" alone', () => {
+    expect(numberTokens('Built in one week, one weekend and one day')).toEqual(['one', 'one', 'one'])
+    expect(numberTokens('one direction, one mistake, one-minute chart')).toEqual(['one'])
   })
 })
 
@@ -161,8 +177,8 @@ describe('the claims ledger', () => {
     // The six pull request summaries, and one "How it was built" line per case study.
     expect(ids.filter((id) => id.startsWith('oss-summary-'))).toHaveLength(6)
     expect(ids.filter((id) => id.startsWith('how-built-'))).toHaveLength(20)
-    // The five studies behind the hero number each have pre-registration evidence.
-    expect(ids.filter((id) => id.startsWith('prereg-'))).toHaveLength(5)
+    // Each study behind the hero number has pre-registration evidence: one row per study.
+    expect(ids.filter((id) => id.startsWith('prereg-'))).toHaveLength(verdicts.length)
   })
 
   it('quotes the AI-agent-built role line exactly', () => {
@@ -177,25 +193,34 @@ describe('the release gate', () => {
 
   afterEach(() => vi.unstubAllEnvs())
 
-  it('lets any build through without RELEASE=1', () => {
+  it('lets a preview, development or plain local build through', () => {
     expect(() => assertReleaseReady({}, [pendingRow])).not.toThrow()
     expect(() => assertReleaseReady({ RELEASE: '0' }, [pendingRow])).not.toThrow()
+    expect(() => assertReleaseReady({ VERCEL_ENV: 'preview' }, [pendingRow])).not.toThrow()
   })
 
   it('stops a RELEASE=1 build while a row is pending, and names the row', () => {
-    expect(() => assertReleaseReady({ RELEASE: '1' }, [okRow, pendingRow])).toThrow(/1 claims ledger rows are still pending[\s\S]*y \(waiting on WP-00b item 7\)/)
+    expect(() => assertReleaseReady({ RELEASE: '1' }, [okRow, pendingRow])).toThrow(/the claims ledger \(1\):\n {2}y \(waiting on WP-00b item 7\)/)
   })
 
-  it('lets a RELEASE=1 build through once nothing is pending', () => {
+  // Fail closed: a merge to master builds on Vercel without RELEASE set.
+  it('stops Vercel’s production build the same way, with no RELEASE set', () => {
+    expect(() => assertReleaseReady({ VERCEL_ENV: 'production' }, [okRow, pendingRow])).toThrow(/y \(waiting on WP-00b item 7\)/)
+  })
+
+  it('lets a release build through once nothing is pending', () => {
     expect(() => assertReleaseReady({ RELEASE: '1' }, [okRow])).not.toThrow()
   })
 
   it('is what next.config.ts runs for a production build, and only for one', () => {
     vi.stubEnv('RELEASE', '1')
-    if (pendingRows().length > 0) expect(() => config(PHASE_PRODUCTION_BUILD)).toThrow(/claims ledger rows are still pending/)
+    if (pendingRows().length > 0) expect(() => config(PHASE_PRODUCTION_BUILD)).toThrow(/the claims ledger \(\d+\)/)
     else expect(() => config(PHASE_PRODUCTION_BUILD)).not.toThrow()
     expect(() => config(PHASE_DEVELOPMENT_SERVER)).not.toThrow()
     vi.stubEnv('RELEASE', '')
+    vi.stubEnv('VERCEL_ENV', 'production')
+    if (pendingRows().length > 0) expect(() => config(PHASE_PRODUCTION_BUILD)).toThrow(/the claims ledger/)
+    vi.stubEnv('VERCEL_ENV', 'preview')
     expect(config(PHASE_PRODUCTION_BUILD).headers).toBeTypeOf('function')
   })
 })

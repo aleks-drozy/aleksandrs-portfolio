@@ -4,6 +4,10 @@ import { STATUS } from './statuses'
 // Open source: the six merged upstream pull requests in cv.md, newest first.
 // Each summary says only what its pull request page shows (H-11), and each
 // row links that page. Counts on the site come from the length of this list.
+// testsRan: the project's own test suite ran on the pull request and passed,
+// as its checks show (gh pr view, 2026-12-02). yfinance #2936 ran no checks;
+// soccerdata #965 passed its test and CI workflows (only codecov/project, a
+// coverage status, failed).
 export type OssContribution = {
   repo: string
   org: string
@@ -11,6 +15,7 @@ export type OssContribution = {
   prUrl: string
   merged: string
   summary: string
+  testsRan: boolean
 }
 
 export const ossContributions: OssContribution[] = [
@@ -19,6 +24,7 @@ export const ossContributions: OssContribution[] = [
     org: 'probberechts',
     prNumber: '#965',
     prUrl: 'https://github.com/probberechts/soccerdata/pull/965',
+    testsRan: true,
     merged: 'Oct 2026',
     summary:
       'The library parsed English month abbreviations such as "Aug" with the system locale, so it failed under a non-English one. Replaced that with a fixed English lookup at both call sites, with regression tests that run under a Spanish locale.',
@@ -28,6 +34,7 @@ export const ossContributions: OssContribution[] = [
     org: 'Hebbian Robotics',
     prNumber: '#288',
     prUrl: 'https://github.com/Hebbian-Robotics/hflow/pull/288',
+    testsRan: true,
     merged: 'Aug 2026',
     summary:
       'Transform content refusals were filed under the catch-all infrastructure bucket, so an operator retrying by failure kind would retry a batch that could never succeed. Added a dedicated exception and a source-unsupported failure kind, and updated the docs to match.',
@@ -37,6 +44,7 @@ export const ossContributions: OssContribution[] = [
     org: 'narwhals-dev',
     prNumber: '#3856',
     prUrl: 'https://github.com/narwhals-dev/narwhals/pull/3856',
+    testsRan: true,
     merged: 'Aug 2026',
     summary:
       'On the pandas-like backend, from_dicts used the schema only as a dtype hint and ignored its column selection and order. Fixed by reindexing to the schema’s columns before the dtype cast, with tests for reordered, extra and missing keys.',
@@ -46,6 +54,7 @@ export const ossContributions: OssContribution[] = [
     org: 'gerrymanoim',
     prNumber: '#593',
     prUrl: 'https://github.com/gerrymanoim/exchange_calendars/pull/593',
+    testsRan: true,
     merged: 'Aug 2026',
     summary:
       'Added a trading calendar for the Dubai Financial Market (XDFM), with holidays taken from DFM and Nasdaq Dubai circulars and cited inline. It starts at the 2022 date the UAE moved to a Monday to Friday week, which avoids modelling the old week with code that has an open upstream bug.',
@@ -55,6 +64,7 @@ export const ossContributions: OssContribution[] = [
     org: 'vacanza',
     prNumber: '#3748',
     prUrl: 'https://github.com/vacanza/holidays/pull/3748',
+    testsRan: true,
     merged: 'Aug 2026',
     summary:
       'Added Russian as a supported language for Latvia’s holidays: the holiday names translated into Russian, and a localisation test.',
@@ -64,6 +74,7 @@ export const ossContributions: OssContribution[] = [
     org: 'ranaroussi',
     prNumber: '#2936',
     prUrl: 'https://github.com/ranaroussi/yfinance/pull/2936',
+    testsRan: false,
     merged: 'Aug 2026',
     summary:
       'An earlier, changelogged release changed which timezone the index returned by download() carries, but the docstring never stated the contract either way. Documented it: docstring only, no behaviour change.',
@@ -79,17 +90,22 @@ export function countWord(n: number, { capital = false } = {}): string {
 }
 
 const mergedCount = countWord(ossContributions.length, { capital: true })
+const testedCount = countWord(ossContributions.filter((c) => c.testsRan).length, { capital: true })
 
-// The wording the public CV uses: these pull requests were built with Claude
-// Code. Whether that holds for all six is a merge gate (WP-19 defence sheet).
-export const ossIntro = `${mergedCount} of my pull requests are merged into other teams’ projects. Their maintainers reviewed them and their test suites had to pass. Like my other work outside Java, they were built with Claude Code.`
+// What the record shows, and no more: every pull request was merged by the
+// project's maintainers, but not every one had a review, and one ran no
+// checks at all. The last sentence is the wording the public CV uses; Alex
+// signs it off before merge.
+export const ossIntro = `${mergedCount} of my pull requests are merged into other teams’ projects by their maintainers. ${testedCount} of them ran the project’s test suite on the pull request and passed it. Like my other work outside Java, they were built with Claude Code.`
 
 export type Metric = { value: string; label: string; href: string }
 export type Stat = { value: string; label: string }
 
 // What he is looking for, in the words of question 4's default (plan section
 // 10): three role types, Dublin, no dates. The first screen and the contact
-// paragraph both use it.
+// paragraph both use it. "data" comes from that default, not from cv.md,
+// whose Profile names other role types; the public CV is regenerated with
+// these three once Alex confirms question 4.
 export const OPEN_TO = 'Open to graduate roles in software engineering, quant development and data'
 
 export const site = {
@@ -118,15 +134,18 @@ export const PROMPT_PLACEBO_RESULT = 'none of 39 comparisons earned a still-work
 
 const sentence = (text: string) => text[0].toUpperCase() + text.slice(1)
 
-// The verdict list (#verdicts, plan section 4.2): the five studies behind the
-// hero number, each with its verdict in words and a link to its case study.
-// Two of them (football and Polymarket) are archive projects, which is why
-// the list closes Selected work instead of being five more exhibits.
+// The verdict list (#verdicts, plan section 4.2): the studies behind the hero
+// number, each with its verdict in words and a link to its case study. A
+// study counts only where the pass rule was fixed in public before its
+// results: four do. Alpha Signal Lab is left out (WP-00b answer 2c): its
+// methodology and its results were committed one second apart, so "fixed
+// before the run" cannot be shown for it. Two of the four (football and
+// Polymarket) are archive projects, which is why the list closes Selected
+// work instead of being more exhibits.
 export type Verdict = { slug: string; study: string; verdict: string }
 
 export const verdicts: Verdict[] = [
   { slug: 'fyp-strategy-engine', study: 'Quant Strategy Research Program', verdict: 'Edge disproven' },
-  { slug: 'alpha-signal-lab', study: 'Alpha Signal Lab', verdict: 'NULL: the model does not beat plain momentum' },
   { slug: 'prompt-placebo', study: 'Prompt Placebo', verdict: sentence(PROMPT_PLACEBO_RESULT) },
   { slug: 'football-trajectory', study: 'Football Career Trajectory Model', verdict: 'NOT PROVEN' },
   { slug: 'polymarket-favourite-bias', study: 'Polymarket Favourite Bias', verdict: 'NOT PROVEN' },
@@ -164,14 +183,18 @@ export const factRows: FactRow[] = [
     value: ['Six months full time at DLT Capital, quantitative researcher and software engineer. February to July 2025.'],
   },
   {
-    // cv.md Technical Skills, proficiency line. Question 6 (a merge gate): the
-    // basis line in his own words sits under Java in the Stack section, so
-    // this row links to it with the plan's words.
+    // cv.md Technical Skills, proficiency line. The basis line in his own
+    // words sits under Java in the Stack section (question 6, option b), so
+    // this row links to it with the plan's words. The weaker wording the
+    // round-2 board asked for: "the question", not "the design". Every case
+    // study outside the exhibits says "Designed and built with Claude Code",
+    // so a sentence that covers all his work outside Java cannot claim the
+    // design (src/lib/how-built.test.ts checks it).
     term: 'How I build',
     value: [
       'Java is my strongest language (',
       { text: 'where my Java comes from', href: '#skills' },
-      '). Elsewhere I set the design and what counts as a pass, Claude Code writes the code, and tests decide if it is done.',
+      '). Elsewhere I set the question and what counts as a pass, Claude Code writes the code, and tests decide if it is done.',
     ],
   },
 ]
@@ -198,8 +221,8 @@ export const contactParagraph =
 // Selected work (plan section 4.1): the seven exhibits in the plan's order,
 // each with one plain line and only figures the claims ledger marks ok. The
 // order that renders, the labels (Fig. 02, then Exhibit 03 onwards) and which
-// exhibit moves to the archive come from src/lib/exhibit-gate.ts, which
-// records Alex's answer to question 7 for each one.
+// exhibit moves to the archive come from src/lib/exhibit-order.ts, which
+// holds one how-built key for each one.
 export type Exhibit = {
   slug: string
   kicker: string
@@ -295,8 +318,8 @@ export const exhibits: Exhibit[] = [
 // line each, with its status in words (H-08, A-16). The homepage lists name
 // and status only; /archive adds the line and the Case study, Source and Live
 // links, which come from each case study (projectLinks in case-studies.ts).
-// An exhibit Alex cannot walk through joins the end of this list
-// (archiveList in exhibit-gate.ts), so twelve is a minimum.
+// An exhibit keyed to the archive joins the end of this list (archiveList in
+// exhibit-order.ts), so twelve is a minimum.
 export type ArchiveEntry = { slug: string; title: string; status: string; line: string }
 
 // The status an exhibit carries if it moves to the archive: every exhibit is a public repo.
@@ -338,7 +361,7 @@ export const archiveProjects: ArchiveEntry[] = [
     slug: 'job-hunt-analytics',
     title: 'Job-Hunt Analytics',
     status: OPEN_SOURCE,
-    line: 'A tested pipeline that parses markdown trackers into DuckDB and publishes an anonymised export behind a privacy gate that closed 7 leak paths before anything went public. 164 tests.',
+    line: 'A tested pipeline that parses markdown trackers into DuckDB and publishes an anonymised export behind a privacy gate. An adversarial review of the gate found and fixed 8 defects (5 leak paths, 3 fail-open checks) before anything went public. 164 tests.',
   },
   {
     slug: 'football-trajectory',
@@ -558,7 +581,8 @@ export const skillGroups: SkillGroup[] = [
     items: [
       {
         name: 'Java',
-        detail: 'The first language I learned, the one I used most at college, and the language of all my LeetCode practice.',
+        // cv.md Technical Skills: the approved first-person sentence (WP-00b answer 5b).
+        detail: 'Java was the first language I learned, where I learned the basics and syntax of programming. It is the language I used most at college, and all my LeetCode practice is in Java.',
       },
     ],
   },
@@ -604,8 +628,10 @@ export const skillGroups: SkillGroup[] = [
 
 export type CharacterPanel = { title: string; copy: string }
 
-// WP-06: the judo and trading panels keep only what cv.md says. The coaching
-// sentence waits on WP-00b item 6a: it is cut if Alex says no.
+// WP-06: the judo and trading panels keep only what cv.md says (the coaching
+// sentence since WP-00b answer 6a). The AI panel uses the weaker wording, the
+// same as the How I build row: "the question", not "the design", and only
+// tests decide, since not every project has CI or a browser check.
 export const character: CharacterPanel[] = [
   {
     title: 'Judo: 16 years, black belt',
@@ -620,6 +646,6 @@ export const character: CharacterPanel[] = [
   {
     title: 'How I work with AI',
     copy:
-      'I set the question, the design and what counts as a pass. Claude Code writes the code. Tests, CI and a real browser decide whether it is done. Seven Java projects on my GitHub are different: AI agents built them to a process I set up, I did not hand-write the code, and each README says so.',
+      'I set the question and what counts as a pass. Claude Code writes the code, and tests decide whether it is done. Seven Java projects on my GitHub are different: AI agents built them to a process I set up, I did not hand-write the code, and each README says so.',
   },
 ]

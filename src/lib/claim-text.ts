@@ -32,8 +32,9 @@ import {
   selectedWork,
   selectedWorkNote,
   selectedWorkTitle,
-} from './exhibit-gate'
+} from './exhibit-order'
 import { FYP_RESULTS } from './fyp-data'
+import { shortStatus } from './statuses'
 import {
   ARCHIVE_DESCRIPTION,
   ARCHIVE_TITLE,
@@ -56,8 +57,9 @@ import { caseCard, caseCardText, homeCardText } from './og-copy'
 export type PlacedText = { place: string; text: string }
 
 // Spelled-out numbers count too: "Nine exhibits" is as much a claim as "9".
-// "one" is left out because it is mostly not a count ("one direction",
-// "one mistake"); a real "one" claim usually sits next to a digit anyway.
+// "one" on its own is left out because it is mostly not a count ("one
+// direction", "one mistake"), but "one" before a unit of time ("built in one
+// week", "one day") is a claim and is read (ONE_TIME below).
 const NUMBER_WORDS = [
   'zero', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
   'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen',
@@ -75,12 +77,15 @@ const NUMBERING = /\b(?:Fig\.|Exhibit)\s+\d+[a-z]?\b/g
 // not part of the token: "-$15,650" gives "15,650", "65µs" gives "65".
 const DIGITS = /\b\d{4}-\d{2}-\d{2}\b|(?<![A-Za-z\d])v?\d+(?:[.,:]\d+)*(?:e[-−]?\d+)?/g
 const WORDS = new RegExp(`\\b(?:${NUMBER_WORDS.join('|')})\\b`, 'gi')
+// "one" before a unit of time, read as the token "one".
+const ONE_TIME = /\bone[\s-](?:second|minute|hour|day|night|week|weekend|month|year)s?\b/gi
 
 export function numberTokens(text: string): string[] {
   const plain = text.replace(NUMBERING, ' ')
   const digits = plain.match(DIGITS) ?? []
   const words = (plain.match(WORDS) ?? []).map((w) => w.toLowerCase())
-  return [...digits, ...words]
+  const ones = (plain.match(ONE_TIME) ?? []).map(() => 'one')
+  return [...digits, ...words, ...ones]
 }
 
 // Every piece of copy the data modules put on the site, with its place. Only
@@ -98,7 +103,7 @@ export function dataModuleText(): PlacedText[] {
   for (const m of heroMetrics) add('home:hero', m.value, m.label)
   add('home:contact', contactParagraph)
 
-  // Selected work as the walk-through gate renders it (src/lib/exhibit-gate.ts).
+  // Selected work as the exhibit order renders it (src/lib/exhibit-order.ts).
   add('home:work', selectedWorkTitle(), `${HOW_THESE_WERE_BUILT} ${selectedWorkNote()}`)
   for (const ex of selectedWork()) {
     const stats = (ex.stats ?? []).flatMap((s) => [s.value, s.label])
@@ -107,11 +112,12 @@ export function dataModuleText(): PlacedText[] {
   add('home:verdicts', verdictsTitle)
   for (const v of verdicts) add(`home:verdict:${v.slug}`, v.study, v.verdict)
 
-  // The archive: name and status on the homepage, and the line too on /archive.
+  // The archive: name and short status on the homepage, and the full status
+  // and the line on /archive.
   add('home:archive', archiveTitle())
   add('archive:intro', archiveIntro())
   for (const p of archiveList()) {
-    add(`home:archive:${p.slug}`, p.title, p.status)
+    add(`home:archive:${p.slug}`, p.title, shortStatus(p.status))
     add(`archive:${p.slug}`, p.title, p.status, p.line)
   }
 
@@ -144,7 +150,7 @@ export function dataModuleText(): PlacedText[] {
 
   for (const cs of caseStudies) {
     const place = `case:${cs.slug}`
-    add(place, cs.kicker, cs.title, cs.year, cs.summary, cs.timeline, howBuiltLine(howBuiltFor(cs.slug, cs.howBuilt)), ...cs.stack)
+    add(place, cs.kicker, cs.title, cs.year, cs.timeline, howBuiltLine(howBuiltFor(cs.slug, cs.howBuilt)), ...cs.stack)
     add(place, ...cs.links.map((l) => l.label))
     add(place, ...(cs.metrics ?? []).flatMap((m) => [m.value, m.label]))
     for (const s of cs.sections) add(place, s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? []))
@@ -173,11 +179,6 @@ export function dataModuleText(): PlacedText[] {
 const SHOWN_ATTRIBUTES = new Set(['aria-label', 'alt', 'label', 'hint', 'title', 'eyebrow'])
 const SHOWN_PROPERTIES = new Set(['title', 'description', 'alt', 'siteName', 'jobTitle'])
 
-// Text in these files that is numbering, not a claim.
-const NOT_CLAIMS: { file: string; text: string; why: string }[] = [
-  { file: 'src/app/page.tsx', text: '0', why: 'the "0" in front of each Character panel number (01 to 03)' },
-]
-
 function literalText(node: ts.Node): string[] {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return [node.text]
   if (ts.isTemplateExpression(node)) return [node.head.text, ...node.templateSpans.map((s) => s.literal.text)]
@@ -197,7 +198,6 @@ export function sourceFileText(root: string, file: string): PlacedText[] {
   const add = (text: string) => {
     const trimmed = text.replace(/\s+/g, ' ').trim()
     if (!trimmed) return
-    if (NOT_CLAIMS.some((n) => n.file === file && n.text === trimmed)) return
     out.push({ place, text: trimmed })
   }
 
