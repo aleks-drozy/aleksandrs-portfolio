@@ -1,5 +1,88 @@
 import { STATUS } from './statuses'
 
+// Open source: the six merged upstream pull requests in cv.md, newest first.
+// Each summary says only what its pull request page shows (H-11), and each
+// row links that page. Counts on the site come from the length of this list.
+export type OssContribution = {
+  repo: string
+  org: string
+  prNumber: string
+  prUrl: string
+  merged: string
+  summary: string
+}
+
+export const ossContributions: OssContribution[] = [
+  {
+    repo: 'soccerdata',
+    org: 'probberechts',
+    prNumber: '#965',
+    prUrl: 'https://github.com/probberechts/soccerdata/pull/965',
+    merged: 'Oct 2026',
+    summary:
+      'The library parsed English month abbreviations such as "Aug" with the system locale, so it failed under a non-English one. Replaced that with a fixed English lookup at both call sites, with regression tests that run under a Spanish locale.',
+  },
+  {
+    repo: 'hflow',
+    org: 'Hebbian Robotics',
+    prNumber: '#288',
+    prUrl: 'https://github.com/Hebbian-Robotics/hflow/pull/288',
+    merged: 'Aug 2026',
+    summary:
+      'Transform content refusals were filed under the catch-all infrastructure bucket, so an operator retrying by failure kind would retry a batch that could never succeed. Added a dedicated exception and a source-unsupported failure kind, and updated the docs to match.',
+  },
+  {
+    repo: 'narwhals',
+    org: 'narwhals-dev',
+    prNumber: '#3856',
+    prUrl: 'https://github.com/narwhals-dev/narwhals/pull/3856',
+    merged: 'Aug 2026',
+    summary:
+      'On the pandas-like backend, from_dicts used the schema only as a dtype hint and ignored its column selection and order. Fixed by reindexing to the schema’s columns before the dtype cast, with tests for reordered, extra and missing keys.',
+  },
+  {
+    repo: 'exchange_calendars',
+    org: 'gerrymanoim',
+    prNumber: '#593',
+    prUrl: 'https://github.com/gerrymanoim/exchange_calendars/pull/593',
+    merged: 'Aug 2026',
+    summary:
+      'Added a trading calendar for the Dubai Financial Market (XDFM), with holidays taken from DFM and Nasdaq Dubai circulars and cited inline. It starts at the 2022 date the UAE moved to a Monday to Friday week, which avoids modelling the old week with code that has an open upstream bug.',
+  },
+  {
+    repo: 'holidays',
+    org: 'vacanza',
+    prNumber: '#3748',
+    prUrl: 'https://github.com/vacanza/holidays/pull/3748',
+    merged: 'Aug 2026',
+    summary:
+      'Added Russian as a supported language for Latvia’s holidays: the holiday names translated into Russian, and a localisation test.',
+  },
+  {
+    repo: 'yfinance',
+    org: 'ranaroussi',
+    prNumber: '#2936',
+    prUrl: 'https://github.com/ranaroussi/yfinance/pull/2936',
+    merged: 'Aug 2026',
+    summary:
+      'An earlier, changelogged release changed which timezone the index returned by download() carries, but the docstring never stated the contract either way. Documented it: docstring only, no behaviour change.',
+  },
+]
+
+const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+
+// A count in words, so a sentence never repeats a number that has gone stale.
+export function countWord(n: number, { capital = false } = {}): string {
+  const word = COUNT_WORDS[n] ?? String(n)
+  return capital ? word[0].toUpperCase() + word.slice(1) : word
+}
+
+const mergedCount = countWord(ossContributions.length, { capital: true })
+
+// The wording the public CV uses: these pull requests were built with Claude
+// Code. Whether that holds for all six is a merge gate (WP-19 defence sheet).
+export const ossIntro = `${mergedCount} of my pull requests are merged into other teams’ projects. Their maintainers reviewed them and their test suites had to pass. Like my other work outside Java, they were built with Claude Code.`
+
 export type Metric = { value: string; label: string; href: string }
 export type Stat = { value: string; label: string }
 
@@ -12,7 +95,7 @@ export const site = {
   status: 'Available now · Graduate roles',
   location: 'Dublin, Ireland',
   lede:
-    'Computer Science & Software Engineering graduate (Maynooth, 2026). I ship production systems end to end: live SaaS, an agentic AI assistant, a durable job queue in Go, and five pre-registered research programs that publish their verdict even when the answer is no. Five fixes merged upstream into other teams’ codebases.',
+    `Computer Science & Software Engineering graduate (Maynooth, 2026). Built with Claude Code and checked by tests: an AI assistant, a durable job queue in Go, and five pre-registered research programs that publish their verdict even when the answer is no. ${mergedCount} of my pull requests are merged upstream into other teams’ codebases.`,
   email: 'aleksandrs.drozdovs2005@gmail.com',
   cvUrl: '/cv.pdf',
   // The name the CV saves under. next.config.ts sends the same name for /cv.pdf.
@@ -23,9 +106,11 @@ export const site = {
 
 // Every hero number links to the section that proves it. Nothing here comes
 // from a private repo: the old "790+ tests" figure did, and was unverifiable.
+// H-10: the pull request count is the length of its list, and the one figure
+// with no public record says it is self-reported.
 export const heroMetrics: Metric[] = [
-  { value: '5', label: 'Merged upstream PRs', href: '#open-source' },
-  { value: '~$15K', label: 'Live trading profit', href: '#experience' },
+  { value: String(ossContributions.length), label: 'Merged upstream PRs', href: '#open-source' },
+  { value: '~$15K', label: 'Live trading profit (self-reported)', href: '#experience' },
   { value: '5', label: 'Pre-registered verdicts', href: '#work' },
 ]
 
@@ -248,69 +333,6 @@ export const alsoShipped: AlsoShipped[] = [
     github: 'https://github.com/aleks-drozy/aleksander-backtest-engine',
   },
 ]
-
-export type OssContribution = {
-  repo: string
-  org: string
-  prNumber: string
-  prUrl: string
-  merged: string
-  summary: string
-}
-
-export const ossIntro =
-  'Everything above is solo work. These fixes shipped into other teams’ codebases: reviewed by their maintainers, held to their test suites, merged on their terms. Each link is the pull request itself.'
-
-export const ossContributions: OssContribution[] = [
-  {
-    repo: 'hflow',
-    org: 'Hebbian Robotics',
-    prNumber: '#288',
-    prUrl: 'https://github.com/Hebbian-Robotics/hflow/pull/288',
-    merged: 'Aug 2026',
-    summary:
-      'A robotics data-quality SDK filed transform content refusals under its catch-all infrastructure bucket, so operators retried batches that could never succeed. Added a dedicated exception and failure kind so refusals classify as source-unsupported, with docs rewritten to match.',
-  },
-  {
-    repo: 'narwhals',
-    org: 'narwhals-dev',
-    prNumber: '#3856',
-    prUrl: 'https://github.com/narwhals-dev/narwhals/pull/3856',
-    merged: 'Aug 2026',
-    summary:
-      'The pandas-like backend ignored the schema argument’s column selection and order in from_dicts. Fixed with a reindex before dtype casting; six new test cases covering reordered, extra, and missing keys, each proven failing before the fix.',
-  },
-  {
-    repo: 'exchange_calendars',
-    org: 'gerrymanoim',
-    prNumber: '#593',
-    prUrl: 'https://github.com/gerrymanoim/exchange_calendars/pull/593',
-    merged: 'Aug 2026',
-    summary:
-      'Built the Dubai Financial Market (XDFM) trading calendar from scratch: 1,483 lines, holidays sourced from DFM and Nasdaq Dubai circulars with inline citations, and the calendar bounded at the exact 2022 date the UAE switched to a Monday-Friday work week, sidestepping a known upstream bug by design.',
-  },
-  {
-    repo: 'holidays',
-    org: 'vacanza',
-    prNumber: '#3748',
-    prUrl: 'https://github.com/vacanza/holidays/pull/3748',
-    merged: 'Aug 2026',
-    summary:
-      'Added Russian localization for Latvia’s holiday calendar, a real gap for roughly a quarter of the country’s population. Native-speaker translation, not machine output.',
-  },
-  {
-    repo: 'yfinance',
-    org: 'ranaroussi',
-    prNumber: '#2936',
-    prUrl: 'https://github.com/ranaroussi/yfinance/pull/2936',
-    merged: 'Aug 2026',
-    summary:
-      'Investigated a suspected intraday timezone regression, found it was an intentional, changelogged change rather than a bug, and fixed the real gap instead: download()’s docstring never stated the index timezone contract at all.',
-  },
-]
-
-export const ossUnderReview =
-  'Nine more fixes are open under maintainer review across scipy, splink, uvicorn, duckdb-python, quantstats, and soccerdata.'
 
 // A bullet may carry a note shown under it, such as the self-reported label
 // on a figure that has no public record.

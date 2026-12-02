@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alsoShipped, education, exhibits, experience, heroMetrics, site } from './data'
+import { alsoShipped, countWord, education, exhibits, experience, heroMetrics, ossContributions, ossIntro, site } from './data'
 import { getCaseStudy } from './case-studies'
 
 // Every card on the homepage links to /projects/[slug]. A slug that is
@@ -120,6 +120,58 @@ describe('project statuses', () => {
 
   it('the JARVIS row has no interview or demo scoring language', () => {
     expect(homeText('jarvis')).not.toMatch(/interview|demo/i)
+  })
+})
+
+// WP-05, section 4.3: the six merged pull requests in cv.md, newest first.
+describe('open source', () => {
+  it('lists the six merged pull requests in cv.md, newest first, each linking its own page', () => {
+    expect(ossContributions.map((c) => `${c.repo} ${c.prNumber}`)).toEqual([
+      'soccerdata #965',
+      'hflow #288',
+      'narwhals #3856',
+      'exchange_calendars #593',
+      'holidays #3748',
+      'yfinance #2936',
+    ])
+    for (const c of ossContributions) {
+      expect(c.prUrl).toMatch(new RegExp(`^https://github\\.com/[\\w.-]+/${c.repo}/pull/${c.prNumber.slice(1)}$`))
+    }
+  })
+
+  it('counts the list in the intro and the lede, and claims nothing about open pull requests', () => {
+    expect(ossIntro).toMatch(/^Six of my pull requests are merged/)
+    expect(site.lede).toContain('Six of my pull requests are merged upstream')
+    expect(`${ossIntro} ${site.lede}`).not.toMatch(/\b(five|5) (fixes|merged)|under (active )?(maintainer )?review|solo work/i)
+  })
+
+  it('keeps the public CV wording on how the pull requests were built', () => {
+    expect(ossIntro).toContain('Like my other work outside Java, they were built with Claude Code.')
+  })
+
+  it('cuts each summary to what its pull request page shows', () => {
+    const all = ossContributions.map((c) => c.summary).join(' ')
+    expect(all).not.toMatch(/1,483|six new test cases|quarter of the|native-speaker|machine output|from scratch/i)
+  })
+
+  it('spells counts in words', () => {
+    expect(countWord(6)).toBe('six')
+    expect(countWord(7, { capital: true })).toBe('Seven')
+    expect(countWord(13)).toBe('13')
+  })
+})
+
+// H-10: the hero numbers come from the data, and the figure with no public
+// record says it is self-reported.
+describe('hero numbers', () => {
+  it('shows the merged pull request count as the length of the list', () => {
+    const prs = heroMetrics.find((m) => m.href === '#open-source')
+    expect(prs?.value).toBe(String(ossContributions.length))
+  })
+
+  it('labels the trading profit as self-reported', () => {
+    const profit = heroMetrics.find((m) => m.value.includes('$'))
+    expect(profit?.label).toMatch(/self-reported/i)
   })
 })
 

@@ -11,7 +11,6 @@ import {
   heroMetrics,
   ossContributions,
   ossIntro,
-  ossUnderReview,
   site,
   skillGroups,
 } from './data'
@@ -72,7 +71,7 @@ export function dataModuleText(): PlacedText[] {
   }
   for (const p of alsoShipped) add(`home:also:${p.slug}`, p.title, p.blurb)
 
-  add('home:oss', ossIntro, ossUnderReview)
+  add('home:oss', ossIntro)
   for (const c of ossContributions) add(`home:oss:${c.repo}`, c.repo, c.org, `PR ${c.prNumber}`, `Merged ${c.merged}`, c.summary)
 
   for (const e of experience) {

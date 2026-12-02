@@ -16,7 +16,6 @@ import {
   alsoShipped,
   ossIntro,
   ossContributions,
-  ossUnderReview,
   experience,
   education,
   skillGroups,
@@ -275,9 +274,6 @@ export default function Home() {
               ))}
             </div>
 
-            <Reveal>
-              <p className="mt-8 font-mono text-[11px] leading-relaxed tracking-[0.02em] text-ink-3">{ossUnderReview}</p>
-            </Reveal>
           </div>
         </section>
 
