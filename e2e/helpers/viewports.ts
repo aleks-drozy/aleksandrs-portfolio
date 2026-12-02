@@ -65,6 +65,9 @@ export const SPEC_SETS = {
   // The round-3 designer review: no line of the identity line or the Fig. 01
   // caption starts with a middle dot, from 320 up and at the fold sizes.
   'middle-dots': ['header', 'fold'],
+  // The round-3 accessibility review: real-background text contrast of the
+  // static Fig. 02 figures, in reduced-motion and no-WebGL modes.
+  'figure-contrast': ['core'],
 } as const satisfies Record<string, readonly ViewportSet[]>
 
 export type SpecName = keyof typeof SPEC_SETS

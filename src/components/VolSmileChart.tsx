@@ -1,4 +1,5 @@
 import { buildSmileLines, nearestStrikePoint, FLAT_VOL_REFERENCE, SPY_SNAPSHOT } from '@/lib/spy-chain'
+import { KeepHyphenated } from '@/components/KeepHyphenated'
 
 const W = 720
 const H = 405
@@ -25,6 +26,38 @@ function yFor(iv: number): number {
   return H - PB - t * (H - PT - PB)
 }
 
+// Where each expiry's label goes, on the plain surface. A curve that reaches
+// the right edge is labelled in the right gutter, beyond every curve. A curve
+// that stops short is labelled just below and right of its last point, where
+// the longer curves (which run above it there) do not reach. Labels that
+// would sit closer than one line of text to each other are pushed apart, top
+// to bottom.
+const LABEL_GAP = 6
+const LABEL_LINE = 11
+const LABEL_DROP = 14
+
+type SmileLine = ReturnType<typeof buildSmileLines>[number]
+
+function expiryLabels(lines: SmileLine[], xFor: (strike: number) => number) {
+  const placed = lines
+    .map((line) => {
+      const last = line.points[line.points.length - 1]
+      const end = xFor(last.strike)
+      const gutter = end >= W - PX - 0.5
+      const x = gutter ? W - PX + LABEL_GAP : end + 2
+      const y = yFor(last.iv) + (gutter ? 3 : LABEL_DROP)
+      return { key: line.expiry, text: `${line.dte}d`, x, y }
+    })
+    .sort((a, b) => a.y - b.y)
+  for (let i = 1; i < placed.length; i++) {
+    for (let j = 0; j < i; j++) {
+      const near = Math.abs(placed[i].x - placed[j].x) < 24
+      if (near && placed[i].y - placed[j].y < LABEL_LINE) placed[i].y = placed[j].y + LABEL_LINE
+    }
+  }
+  return placed
+}
+
 // SVG small-multiples fallback for VolSmileScene: same data, same
 // wash-to-cobalt ramp, zero three.js. Serves as the reduced-motion,
 // no-WebGL, and low-end-device fallback, and doubles as the loading
@@ -39,9 +72,11 @@ export function VolSmileChart() {
 
   return (
     <figure className="m-0 border border-hair bg-surface p-5 shadow-[0_18px_40px_-28px_rgba(18,21,28,0.35)]">
-      <figcaption className="mb-3 flex items-baseline justify-between font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-3">
+      {/* The two parts wrap onto their own lines on a narrow screen instead
+          of running into each other (the round-3 accessibility review). */}
+      <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-3">
         <span>
-          Fig. 02b market data · <span className="text-ink">SPY implied-volatility smile</span>
+          Fig. 02b market data · <span className="text-ink"><KeepHyphenated text="SPY implied-volatility smile" /></span>
         </span>
         <span>Static · reduced motion</span>
       </figcaption>
@@ -80,19 +115,25 @@ export function VolSmileChart() {
           {lines.map((line, li) => {
             const opacity = 0.55 + (0.45 * li) / Math.max(lines.length - 1, 1)
             const path = line.points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xFor(p.strike)} ${yFor(p.iv)}`).join(' ')
-            const atm = nearestStrikePoint(line, spot)
             return (
               <g key={line.expiry} opacity={opacity}>
                 <path d={path} fill="none" stroke={COBALT} strokeWidth={1.5} />
                 {line.points.map((p) => (
                   <circle key={p.strike} cx={xFor(p.strike)} cy={yFor(p.iv)} r={2.1} fill={lerpHex(WASH, COBALT, Math.min(Math.max((p.iv - IV_MIN) / (IV_MAX - IV_MIN), 0), 1))} />
                 ))}
-                <text x={xFor(line.points[line.points.length - 1].strike) + 4} y={yFor(atm.iv) + 3} className="font-mono" fontSize={8.5} fill="var(--color-ink-3)">
-                  {line.dte}d
-                </text>
               </g>
             )
           })}
+
+          {/* The expiry labels sit outside the faded line groups, at full
+              opacity in ink-3, at the end of each curve on the plain surface,
+              so each keeps at least 4.5:1 (inside the groups, and over the
+              curves, they fell to 2.32 to 3.58:1). */}
+          {expiryLabels(lines, xFor).map((label) => (
+            <text key={label.key} x={label.x} y={label.y} className="font-mono" fontSize={8.5} fill="var(--color-ink-3)">
+              {label.text}
+            </text>
+          ))}
         </svg>
       </div>
 
