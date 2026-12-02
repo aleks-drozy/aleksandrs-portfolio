@@ -31,6 +31,7 @@ export const SPEC_SETS = {
   cv: ['core'],
   'no-webgl': ['core'],
   'route-change': ['core'],
+  'no-dashes': ['core'],
   reflow: ['reflow', 'core'],
   fold: ['fold'],
 } as const satisfies Record<string, readonly ViewportSet[]>
