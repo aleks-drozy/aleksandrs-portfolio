@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { factRows, factText, heroFigure, heroMetrics, site } from '../src/lib/data'
-import { fontsReady, lineBoxes } from './helpers/page'
+import { fontsReady, lineBoxes, lineTexts } from './helpers/page'
 import { specViewports, viewportName } from './helpers/viewports'
 
 // WP-10, the first screen (plan section 3) at the seven fold viewports.
@@ -55,29 +55,6 @@ const box = (locator: Locator): Promise<Box> =>
 
 const css = (locator: Locator, property: string) => locator.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property)
 const px = async (locator: Locator, property: string) => parseFloat(await css(locator, property))
-
-// The characters on each line of an element's text, each line trimmed, so a
-// space where the line breaks is not counted.
-function lineTexts(locator: Locator): Promise<string[]> {
-  return locator.evaluate((el) => {
-    const lines: { top: number; text: string }[] = []
-    const range = document.createRange()
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = node.textContent ?? ''
-      for (let i = 0; i < text.length; i++) {
-        range.setStart(node, i)
-        range.setEnd(node, i + 1)
-        const rect = [...range.getClientRects()].find((r) => r.height > 0)
-        if (!rect) continue
-        const line = lines.find((l) => Math.abs(l.top - rect.top) < rect.height / 2)
-        if (line) line.text += text[i]
-        else lines.push({ top: rect.top, text: text[i] })
-      }
-    }
-    return lines.sort((a, b) => a.top - b.top).map((l) => l.text.trim())
-  })
-}
 
 test('the fold rules name every fold viewport', () => {
   expect(Object.keys(ABOVE_THE_FOLD).sort()).toEqual(specViewports('fold').sort())
@@ -243,9 +220,14 @@ test('the first screen keeps the type scale and layout of the spec', async ({ pa
   expect(await strip.locator('[data-first-screen="numbers"]').count(), `${at}: lede and numbers share one strip`).toBe(1)
 
   // 6. Numbers: each a link to its evidence. Value in Fraunces 30 px, cobalt;
-  // label in Geist Mono 12 px, 0.08em, at most two lines.
+  // label in Geist Mono 12 px, lowercase at 0.02em (plan amendment 6), at
+  // most two lines. From 640 the value column is as wide as the widest value
+  // and every label starts 16 px after it, on one shared left edge; below 640
+  // each value sits above its label.
   const numbers = block(page, 'numbers').getByRole('link')
   await expect(numbers).toHaveCount(heroMetrics.length)
+  const valueBoxes: Box[] = []
+  const labelBoxes: Box[] = []
   for (const [i, metric] of heroMetrics.entries()) {
     const link = numbers.nth(i)
     await expect(link).toHaveAttribute('href', metric.href)
@@ -257,9 +239,22 @@ test('the first screen keeps the type scale and layout of the spec', async ({ pa
     expect(await css(value, 'color'), `${at}: ${metric.value}`).toBe(COBALT)
     const label = link.getByText(metric.label, { exact: true })
     expect(await px(label, 'font-size'), `${at}: ${metric.label}`).toBe(12)
-    expect((await px(label, 'letter-spacing')) / 12, `${at}: ${metric.label} tracking`).toBeCloseTo(0.08, 2)
+    expect((await px(label, 'letter-spacing')) / 12, `${at}: ${metric.label} tracking`).toBeCloseTo(0.02, 2)
     expect(await css(label, 'font-family'), `${at}: ${metric.label}`).toMatch(/Geist ?Mono/i)
     expect((await lineBoxes(label))[0], `${at}: "${metric.label}" lines`).toBeLessThanOrEqual(2)
+    valueBoxes.push(await box(value))
+    labelBoxes.push(await box(label))
+  }
+  if (width >= 640) {
+    const widest = Math.max(...valueBoxes.map((v) => v.right))
+    for (const [i, l] of labelBoxes.entries()) {
+      expect(Math.abs(l.left - labelBoxes[0].left), `${at}: "${heroMetrics[i].label}" shares the labels' left edge`).toBeLessThan(1)
+      expect(l.left - widest, `${at}: "${heroMetrics[i].label}" starts 16 px after the widest value`).toBeCloseTo(16, 0)
+    }
+  } else {
+    for (const [i, l] of labelBoxes.entries()) {
+      expect(l.top, `${at}: "${heroMetrics[i].label}" sits under its value`).toBeGreaterThanOrEqual(valueBoxes[i].bottom - 1)
+    }
   }
 
   // Fig. 01, hero variant: beside the six blocks from 1024, below them under

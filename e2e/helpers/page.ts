@@ -208,6 +208,29 @@ export function waitForAnyDownload(page: Page, timeout = 15_000): Promise<Downlo
   })
 }
 
+// The characters on each line of an element's text, each line trimmed, so a
+// space where the line breaks is not counted.
+export function lineTexts(locator: Locator): Promise<string[]> {
+  return locator.evaluate((el) => {
+    const lines: { top: number; text: string }[] = []
+    const range = document.createRange()
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent ?? ''
+      for (let i = 0; i < text.length; i++) {
+        range.setStart(node, i)
+        range.setEnd(node, i + 1)
+        const rect = [...range.getClientRects()].find((r) => r.height > 0)
+        if (!rect) continue
+        const line = lines.find((l) => Math.abs(l.top - rect.top) < rect.height / 2)
+        if (line) line.text += text[i]
+        else lines.push({ top: rect.top, text: text[i] })
+      }
+    }
+    return lines.sort((a, b) => a.top - b.top).map((l) => l.text.trim())
+  })
+}
+
 // Resolves once the page's web fonts have loaded, so text is measured in the
 // face it is shown in.
 export async function fontsReady(page: Page): Promise<void> {

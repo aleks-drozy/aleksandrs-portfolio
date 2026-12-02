@@ -91,9 +91,11 @@ export function Hero({ container }: { container: string }) {
             <p data-first-screen="lede" className="max-w-[21.5em] text-pretty text-base leading-relaxed text-ink-2">
               <KeepHyphenated text={site.lede} />
             </p>
-            {/* The values sit left-aligned in a fixed 5.5rem column with
-                tabular figures, so the strip keeps one clean left edge. */}
-            <ul data-first-screen="numbers" className="mt-4 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-y-3 sm:gap-y-2">
+            {/* The values sit left-aligned, with tabular figures, in a column
+                as wide as the widest value; from 640 the labels start 16 px
+                after it, so all three share one left edge (round-3 designer
+                review). Below 640 each value sits above its label. */}
+            <ul data-first-screen="numbers" className="mt-4 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-3 sm:gap-y-2">
               {heroMetrics.map((m) => (
                 <li key={m.href} className="col-span-2 grid grid-cols-subgrid">
                   <a
@@ -106,7 +108,8 @@ export function Hero({ container }: { container: string }) {
                     >
                       {m.value}
                     </span>
-                    <span className="font-mono text-xs leading-snug tracking-[0.08em] text-ink-3 transition-colors group-hover:text-cobalt">
+                    {/* Lowercase mono label: 0.02em tracking (plan amendment 6). */}
+                    <span className="font-mono text-xs leading-snug tracking-[0.02em] text-ink-3 transition-colors group-hover:text-cobalt">
                       {m.label}
                     </span>
                   </a>
