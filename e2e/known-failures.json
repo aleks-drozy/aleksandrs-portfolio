@@ -1,5 +1,5 @@
 {
-  "about": "Failures that exist on master at c2d2176, measured on 2026-12-01. The list may only shrink: a failure not listed here fails the run, and an entry that no longer fails fails the run until it is deleted. Scopes and rules are in e2e/helpers/known-failures.ts. The list is empty by the end of WP-11a.",
+  "about": "Failures that exist on master at c2d2176, measured on Windows and on the Linux CI runner on 2026-12-01 and 2026-12-02. The list may only shrink: a failure not listed here fails the run, and an entry that no longer fails fails the run until it is deleted. Scopes and rules are in e2e/helpers/known-failures.ts. The list is empty by the end of WP-11a.",
   "axe": [
     {
       "rule": "heading-order",
@@ -30,10 +30,10 @@
   ],
   "scrollWidth": [
     {
-      "scrollWidth": 382,
+      "scrollWidth": 389,
       "routes": ["/"],
       "viewports": ["320x256", "360x640", "375x812"],
-      "note": "The contact email link is 358 px wide and ends at 382."
+      "note": "The contact email link runs past the viewport. The page is 389 px wide on the Linux CI runner and 382 px on Windows, where the line renders 7 px narrower; the ceiling is the CI value."
     }
   ],
   "console": [
