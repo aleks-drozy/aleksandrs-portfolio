@@ -10,12 +10,16 @@ export function repeatsEyebrow(eyebrow: string, index: string): boolean {
   return letters(eyebrow).includes(letters(index))
 }
 
-export function SectionHeader({ eyebrow, title, index }: { eyebrow: string; title: string; index: string }) {
+// wide: the heading may run to 32ch instead of 20ch, for a block that must
+// stay short (the AI-agent-built plate).
+export function SectionHeader({ eyebrow, title, index, wide = false }: { eyebrow: string; title: string; index: string; wide?: boolean }) {
   return (
     <div className="mb-11 flex items-end justify-between gap-6">
       <div>
         <span className="eyebrow">{eyebrow}</span>
-        <h2 className="mt-3.5 max-w-[20ch] text-balance font-serif text-[clamp(1.6rem,3.4vw,2.35rem)] font-medium leading-[1.1] tracking-[-0.015em]">
+        <h2
+          className={`mt-3.5 ${wide ? 'max-w-[32ch]' : 'max-w-[20ch]'} text-balance font-serif text-[clamp(1.6rem,3.4vw,2.35rem)] font-medium leading-[1.1] tracking-[-0.015em]`}
+        >
           {title}
         </h2>
       </div>
