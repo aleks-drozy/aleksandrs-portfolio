@@ -1,7 +1,8 @@
 import { expect, type Download, type Locator, type Page, type Request } from '@playwright/test'
 import { WEBGL_REQUEST_COUNTER } from './modes'
 
-// Disclosure buttons (Fig. 02a, Fig. 02b) carry aria-controls; the menu button does not.
+// Disclosure buttons (Fig. 02a, Fig. 02b) in main. The menu button carries
+// aria-controls too, but it sits in the header, outside main.
 const CLOSED_DISCLOSURE = 'main button[aria-expanded="false"][aria-controls]'
 
 // Waits until React has hydrated the element and the main thread is idle.
@@ -98,9 +99,9 @@ export async function openFigurePanels(page: Page, kind: 'webgl' | 'fallback'): 
 
 // Scrolls through the whole page so anything that loads or starts on scroll
 // does, returns to the top, and waits for time-based animations and
-// transitions to end. The CSS scroll fade (WP-09) follows the scroll position,
-// so back at the top the blocks below the first screen are faded out again;
-// a check that reads every block as a visitor sees it once scrolled to
+// transitions to end. The CSS scroll effect (WP-09) follows the scroll
+// position, so back at the top the blocks below the first screen sit 8 px low
+// again; a check that reads every block as a visitor sees it once scrolled to
 // calls showAtRest() as well.
 export async function revealAll(page: Page): Promise<void> {
   await page.evaluate(async () => {
@@ -118,12 +119,13 @@ export async function revealAll(page: Page): Promise<void> {
   await settleAnimations(page)
 }
 
-// The class of the CSS scroll fade (globals.css).
+// The class of the CSS scroll effect (globals.css). It moves a block 8 px and
+// never touches its opacity.
 export const SCROLL_FADE = 'scroll-fade'
 
-// Puts every scroll fade block in the state it reaches once scrolled into
-// view (full opacity, no offset), whatever the scroll position. For checks
-// that read the whole page at once, such as the axe scan: the fade itself is
+// Puts every scroll effect block in the state it reaches once scrolled into
+// view (no offset), whatever the scroll position. For checks that read the
+// whole page at once, such as the axe scan: the effect itself is
 // checked by e2e/scroll-fade.spec.ts.
 export async function showAtRest(page: Page): Promise<void> {
   await page.addStyleTag({ content: `.${SCROLL_FADE} { animation: none !important; }` })

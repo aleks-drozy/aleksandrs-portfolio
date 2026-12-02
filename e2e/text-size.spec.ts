@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { menuButton } from './helpers/header'
 import { fontsReady, hydrated, lineBoxes } from './helpers/page'
 import { CHECKED_ROUTES, expectedStatus, NOT_FOUND_ROUTE, OTHER_CASE_STUDY_ROUTES } from './helpers/routes'
 import { viewportName } from './helpers/viewports'
@@ -19,11 +20,11 @@ const MAX_LINES_AT_375 = 2
 const LABEL = 'data-e2e-uppercase-label'
 
 async function openMenuIfAny(page: Page) {
-  const button = page.getByRole('button', { name: 'Open menu' })
+  const button = menuButton(page)
   if ((await button.count()) === 0 || !(await button.isVisible())) return
   await hydrated(button)
   await button.click()
-  await expect(page.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
 }
 
 async function labelProblems(page: Page, route: string): Promise<{ count: number; problems: string[] }> {

@@ -51,6 +51,8 @@ for (const route of CHECKED_ROUTES) {
       { selector: FOCUSABLE, mark: FIRST_IN_MAIN },
     )
     expect(found, 'the route should have main#main').not.toBeNull()
+    // Every route has something to Tab to inside main, so the check below always runs.
+    expect(found, 'main should hold a visible focusable element').toBeTruthy()
 
     await page.keyboard.press('Enter')
     const main = page.locator('main#main')
@@ -58,7 +60,7 @@ for (const route of CHECKED_ROUTES) {
     await expect(main).toHaveAttribute('tabindex', '-1')
 
     await page.keyboard.press('Tab')
-    if (found) await expect(page.locator(`[${FIRST_IN_MAIN}]`), `the next Tab should land on ${found}`).toBeFocused()
+    await expect(page.locator(`[${FIRST_IN_MAIN}]`), `the next Tab should land on ${found}`).toBeFocused()
 
     // The sticky header is outside main.
     const headerInMain = await page.evaluate(() =>

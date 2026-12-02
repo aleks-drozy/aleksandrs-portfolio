@@ -50,3 +50,22 @@ describeModes(THREE_MODES, (mode) => {
     })
   }
 })
+
+// One scan with the scroll effect live, as a reader meets it (round-2
+// accessibility review: name the scroll state of every scan). The scans
+// above put every block at rest; this one leaves the effect running and
+// stops at a named place: Experience at the top of the viewport, under the
+// header, so the blocks below it are still entering. Default mode.
+const LIVE_AT = '#experience'
+
+test(`axe with the scroll effect live, scrolled to ${LIVE_AT}: /`, async ({ page }) => {
+  const response = await page.goto('/', { waitUntil: 'networkidle' })
+  expect(response?.status()).toBe(200)
+  await page.locator(LIVE_AT).evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await page.waitForTimeout(200)
+
+  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
+  const viewport = viewportName(page.viewportSize()!)
+  const problems = compareAxe(results.violations, { route: '/', viewport, mode: 'default' })
+  expect(problems, problems.join('\n')).toEqual([])
+})

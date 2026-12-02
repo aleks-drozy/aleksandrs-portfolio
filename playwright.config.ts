@@ -74,5 +74,6 @@ export default defineConfig({
     ...setProjects('core'),
     ...setProjects('reflow'),
     ...setProjects('fold'),
+    ...setProjects('header'),
   ],
 })

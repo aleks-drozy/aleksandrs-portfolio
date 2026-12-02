@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { projectLinks } from '../src/lib/case-studies'
-import { verdicts } from '../src/lib/data'
-import { archiveList, selectedWork } from '../src/lib/exhibit-gate'
+import { site, verdicts } from '../src/lib/data'
+import { archiveList, selectedWork } from '../src/lib/exhibit-order'
+import { shortStatus } from '../src/lib/statuses'
 
 // WP-07 in the browser. H-07: Selected work renders in the order and with the
-// labels the walk-through gate gives. The verdict list and the homepage
-// archive list show what the data holds, and /archive answers 200 with every
-// row and every internal link resolving. H-12: Job-Hunt Analytics has no Live
-// link on any route.
+// labels the exhibit order gives. The verdict list and the homepage archive
+// list show what the data holds (the homepage list gives each status in its
+// short form, on its own line under the name), and /archive answers 200 with
+// every row and every internal link resolving. H-12: Job-Hunt Analytics has
+// no Live link on any route.
 
 const JOB_HUNT_DASHBOARD = 'a[href*="github.io/job-hunt-analytics"]'
 
@@ -42,7 +44,11 @@ test('the homepage archive list gives one line per project and links the full ar
   for (const [i, p] of archive.entries()) {
     await expect(items.nth(i).getByRole('link')).toHaveAccessibleName(p.title)
     await expect(items.nth(i)).toContainText(p.title)
-    await expect(items.nth(i)).toContainText(p.status)
+    const status = items.nth(i).getByText(shortStatus(p.status), { exact: true })
+    await expect(status).toBeVisible()
+    // The status sits on its own line, under the name.
+    const name = (await items.nth(i).getByRole('link').boundingBox())!
+    expect((await status.boundingBox())!.y, `${p.title}: the status sits under the name`).toBeGreaterThanOrEqual(name.y + name.height - 1)
   }
   await expect(page.locator('#archive').getByRole('link', { name: 'Full archive' })).toHaveAttribute('href', '/archive')
 })
@@ -53,7 +59,9 @@ test('/archive lists every project with its status, line and links, and each int
   await expect(page.locator('main h1')).toHaveCount(1)
 
   const archive = archiveList()
-  const rows = page.locator('main li')
+  // A project row is a list item with its name as a heading (the identity
+  // line under the h1 is a list of links too).
+  const rows = page.locator('main li:has(h2)')
   await expect(rows).toHaveCount(archive.length)
   for (const [i, p] of archive.entries()) {
     const row = rows.nth(i)
@@ -70,8 +78,11 @@ test('/archive lists every project with its status, line and links, and each int
 
   // Every link that stays on the site answers 200. In-page links (the skip
   // link, WP-11a) point at an element on this page. External links are
-  // https and come from the case studies (checked in src/lib/data.test.ts).
-  const hrefs = await page.locator('a[href]').evaluateAll((links) => links.map((a) => a.getAttribute('href')!))
+  // https and come from the case studies (checked in src/lib/data.test.ts);
+  // the one mail link is the identity line's, to the site's own address.
+  const hrefs = (await page.locator('a[href]').evaluateAll((links) => links.map((a) => a.getAttribute('href')!))).filter(
+    (h) => h !== `mailto:${site.email}`,
+  )
   const internal = [...new Set(hrefs.filter((h) => h.startsWith('/')).map((h) => h.split('#')[0] || '/'))]
   expect(internal.length).toBeGreaterThan(archive.length)
   for (const path of internal) {

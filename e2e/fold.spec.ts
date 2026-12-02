@@ -28,6 +28,9 @@ const ABOVE_THE_FOLD: Record<string, readonly Block[]> = {
   '375x667': BLOCKS_1_TO_4,
 }
 
+// The space a block must leave below it at the two tightest fold sizes.
+const CLEARANCE: Record<string, number> = { '375x667': 8, '1366x650': 8 }
+
 const block = (page: Page, name: Block) => page.locator(`[data-first-screen="${name}"]`)
 
 const INK = 'rgb(18, 21, 28)'
@@ -94,10 +97,15 @@ test('the first screen has its six blocks, in order, and the fold rules hold', a
   const order = await page.locator('[data-first-screen]').evaluateAll((els) => els.map((el) => el.getAttribute('data-first-screen')))
   expect(order).toEqual([...BLOCKS])
 
+  // At the two tightest sizes a block must clear the fold by 8 px, so a
+  // font-rendering difference cannot flip the result (round-2 designer review).
+  const clearance = CLEARANCE[viewport] ?? 0
   const problems: string[] = []
   for (const name of ABOVE_THE_FOLD[viewport]) {
     const { bottom } = await box(block(page, name))
-    if (bottom > innerHeight) problems.push(`block ${name} ends at ${Math.round(bottom)} px, below the ${innerHeight} px fold`)
+    if (bottom > innerHeight - clearance) {
+      problems.push(`block ${name} ends at ${Math.round(bottom)} px, not ${clearance} px clear of the ${innerHeight} px fold`)
+    }
   }
 
   // A CV control is in view without opening anything.
@@ -111,6 +119,23 @@ test('the first screen has its six blocks, in order, and the fold rules hold', a
   if (cvInView === 0) problems.push('no CV control is fully in view at scroll 0')
 
   expect(problems, `at ${viewport}:\n${problems.join('\n')}`).toEqual([])
+})
+
+// The type scale (round-2 designer review): no h2 on the page is set larger
+// than the h1, at any fold viewport. The Contact heading once was.
+test('no h2 outranks the h1 in size', async ({ page }) => {
+  await openHome(page)
+  const at = `at ${viewportName(page.viewportSize()!)}`
+  const sizes = await page.evaluate(() => {
+    const size = (el: Element) => parseFloat(getComputedStyle(el).fontSize)
+    return {
+      h1: size(document.querySelector('h1')!),
+      h2: [...document.querySelectorAll('h2')].map((el) => ({ text: (el.textContent ?? '').trim().slice(0, 40), size: size(el) })),
+    }
+  })
+  expect(sizes.h2.length).toBeGreaterThan(0)
+  const larger = sizes.h2.filter((h) => h.size >= sizes.h1).map((h) => `"${h.text}" is ${h.size} px`)
+  expect(larger, `${at}: h2s not smaller than the ${sizes.h1} px h1`).toEqual([])
 })
 
 test('the first screen keeps the type scale and layout of the spec', async ({ page }) => {

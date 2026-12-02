@@ -8,10 +8,14 @@ import type { Page } from '@playwright/test'
 
 export type Faint = { text: string; tag: string; opacity: number; top: number }
 
-// The scroll fade ends once a block's top edge is 120 px into the viewport
-// (globals.css). A block whose top is further in than this must be at full
-// opacity; the extra 2 px cover rounding.
-export const FADE_DISTANCE = 122
+// The resting-contrast rule for the scroll effect (round-2 accessibility
+// review, WP-09): nothing more than 48 px above the viewport's bottom edge
+// may be under full opacity, at any scroll position, because text that comes
+// to rest part transparent fails 1.4.3. The extra 2 px cover rounding.
+export const FADE_DISTANCE = 50
+
+// How far apart the scroll positions are that walkForFaint checks.
+export const WALK_STEP = 100
 
 // Elements that carry what a reader sees: an element with text of its own,
 // an image, or an SVG figure. Each one whose box meets the band from the top of
@@ -50,7 +54,7 @@ const show = (y: number, items: Faint[]) =>
 // scroll-driven animation has caught up with the new position.
 const nextFrames = (page: Page) => page.waitForTimeout(120)
 
-// Scrolls from the top to the bottom of the page in steps of half a viewport.
+// Scrolls from the top to the bottom of the page in WALK_STEP steps.
 // At every stop, everything whose box meets the band ending `bottomInset` px
 // above the viewport's bottom edge must be at full opacity; at the last stop
 // (the very bottom of the page) the band is the whole viewport. Returns one
@@ -62,8 +66,7 @@ export async function walkForFaint(page: Page, bottomInset: number): Promise<str
     innerHeight: window.innerHeight,
   }))
   const last = Math.max(0, scrollHeight - innerHeight)
-  const step = Math.max(100, Math.floor(innerHeight / 2))
-  for (let y = 0; ; y = Math.min(last, y + step)) {
+  for (let y = 0; ; y = Math.min(last, y + WALK_STEP)) {
     await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
     await nextFrames(page)
     const at = await page.evaluate(() => Math.round(window.scrollY))

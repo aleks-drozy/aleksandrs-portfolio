@@ -68,9 +68,11 @@ test('the plate and every chip keep the fixed treatment', async ({ page }) => {
   }
 })
 
-test('rows stack below 768 and put the count on the same line from 768', async ({ page }) => {
+// The round-2 designer review: three columns only from 1024. At 768 they left
+// the sentence about 240 px wide, so the rows stay stacked below 1024.
+test('rows stack below 1024 and put the count on the same line from 1024', async ({ page }) => {
   await page.goto('/')
-  const wide = page.viewportSize()!.width >= 768
+  const wide = page.viewportSize()!.width >= 1024
   for (const row of await page.locator(`${BLOCK} li`).all()) {
     const count = row.locator('p').filter({ hasText: /JUnit tests$/ })
     const sentence = row.locator('p').filter({ hasNotText: /JUnit tests$/ })

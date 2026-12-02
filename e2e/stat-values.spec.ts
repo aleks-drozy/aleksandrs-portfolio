@@ -98,3 +98,23 @@ test.describe('reduced motion', () => {
     expect(problems, `at ${viewportName(page.viewportSize()!)}:\n${problems.join('\n')}`).toEqual([])
   })
 })
+
+// The case study stat grid takes as many columns as it has stats, so every
+// row is full and no empty cell shows the grid's hairline background, which
+// reads as a tile that failed to load (round-2 review of the short release).
+test('every row of a case study stat grid is full', async ({ page }) => {
+  test.setTimeout(120_000)
+  const problems: string[] = []
+  for (const route of [...CHECKED_ROUTES.filter((r) => r.startsWith('/projects/')), ...OTHER_CASE_STUDY_ROUTES]) {
+    const response = await page.goto(route)
+    expect(response?.status(), route).toBe(200)
+    const grid = await page.evaluate(() => {
+      const cell = document.querySelector('main [data-stat-value]')?.parentElement
+      const el = cell?.parentElement
+      if (!el) return null
+      return { columns: getComputedStyle(el).gridTemplateColumns.split(' ').length, cells: el.children.length }
+    })
+    if (grid && grid.cells % grid.columns !== 0) problems.push(`${route}: ${grid.cells} stats in ${grid.columns} columns leave an empty cell`)
+  }
+  expect(problems, `at ${viewportName(page.viewportSize()!)}:\n${problems.join('\n')}`).toEqual([])
+})

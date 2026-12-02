@@ -175,4 +175,30 @@ describeModes(['default', 'reduced-motion'], () => {
     await expect(skip).toBeInViewport()
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
   })
+
+  // A link back to a place on the homepage keeps the keyboard there: after
+  // Enter on "Back to all work" (/#work) the page is at #work and the next Tab
+  // goes into it, as on a fresh load of /#work, not back to the skip link.
+  test('following a link to /#work with Enter starts Tab inside #work', async ({ page }) => {
+    await page.goto('/projects/jobq', { waitUntil: 'networkidle' })
+    const back = page.locator('main a[href="/#work"]').last()
+    await hydrated(back)
+    await back.focus()
+    await page.evaluate(() => ((window as unknown as Record<string, boolean>).__beforeRouteChange = true))
+    await page.keyboard.press('Enter')
+    await page.waitForURL((url) => url.pathname === '/' && url.hash === '#work')
+    expect(
+      await page.evaluate(() => (window as unknown as Record<string, boolean>).__beforeRouteChange === true),
+      'Enter on the link should navigate on the client, without a full reload',
+    ).toBe(true)
+    await scrollsSettled(page)
+    await expect.poll(() => page.locator('#work').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(200)
+
+    await page.keyboard.press('Tab')
+    const inWork = await page.evaluate(() => {
+      const el = document.activeElement
+      return { inside: !!el && !!document.getElementById('work')?.contains(el), name: (el?.textContent ?? '').trim().slice(0, 40) }
+    })
+    expect(inWork.inside, `the next Tab landed on "${inWork.name}", outside #work`).toBe(true)
+  })
 })
