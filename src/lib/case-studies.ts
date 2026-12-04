@@ -1,3 +1,6 @@
+import type { HowBuilt } from './how-built'
+import { STATUS } from './statuses'
+
 export type CaseLink = { label: string; href: string }
 export type CaseMetric = { value: string; label: string }
 export type CaseSection = { heading: string; paragraphs?: string[]; bullets?: string[] }
@@ -7,9 +10,10 @@ export type CaseStudy = {
   kicker: string
   title: string
   year: string
-  summary?: string
+  // The Status cell of the meta strip: a status in words, nothing else.
   timeline?: string
-  role?: string
+  // The "How it was built" line: approved constants only (src/lib/how-built.ts).
+  howBuilt: HowBuilt
   stack: string[]
   links: CaseLink[]
   metrics?: CaseMetric[]
@@ -21,15 +25,15 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'jarvis',
     kicker: 'AI agent',
-    title: 'JARVIS – voice-controlled AI assistant',
+    title: 'JARVIS: voice-controlled AI assistant',
     year: '2026',
-    timeline: 'Open source · built in public',
-    role: 'Solo – design, agent, infra',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Claude agent', 'Electron', 'whisper.cpp', 'PowerShell', 'Windows Task Scheduler', 'Telegram Bot API', 'REST APIs'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/jarvis' }],
     metrics: [
       { value: '100%', label: 'Local speech-to-text' },
-      { value: '25', label: 'Test suites, CI 11/11' },
+      { value: '25', label: 'Test suites' },
       { value: '0', label: 'Financial actions allowed' },
     ],
     sections: [
@@ -44,92 +48,98 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'The unattended pipeline',
         bullets: [
-          'Aggregates my git history, notes, job alerts, and a real bank feed (aggregates only) into a single grounded morning brief, then delivers it to my phone over Telegram at 08:30 – email optional.',
-          'Two-way Telegram remote: request a briefing or status from my phone, and text quick notes that surface in the next morning’s brief – with command de-duplication and at-most-once semantics.',
-          'Runs on Windows Task Scheduler with no human in the loop – collectors are plain PowerShell, covered by unit tests, with a burst-window cache added 2026-08-21 for the Telegram collectors.',
+          'Aggregates my git history, notes, job alerts, and a real bank feed (aggregates only) into a single grounded morning brief, then delivers it to my phone over Telegram at 08:30 (email optional).',
+          'Two-way Telegram remote: request a briefing or status from my phone, and text quick notes that surface in the next morning’s brief, with command de-duplication and at-most-once semantics.',
+          'Runs on Windows Task Scheduler with no human in the loop: collectors are plain PowerShell, covered by unit tests, with a burst-window cache for the Telegram collectors.',
           'Integrates a jobs REST API (Jooble) for automated role discovery, with provider fallback and rate-aware querying.',
-          'Opt-in Night Shift task (off by default): stages prep sheets for career triggers – interview, assessment, deadline within 48h – from already-collected local data into a vault folder. Nothing is sent, nothing is applied automatically.',
+          'Opt-in Night Shift task (off by default): stages prep sheets for career triggers (interview, assessment, deadline within 48h) from already-collected local data into a vault folder. Nothing is sent, nothing is applied automatically.',
           'A deferred-intents system captures "someday" utterances, verifies them in code rather than trusting the model, and resurfaces them through the existing hourly opportunity alarm.',
         ],
       },
       {
         heading: 'Safety and secrets',
         bullets: [
-          'Hard-coded safety rules: no financial actions, and every send is self-only – the send lock fails closed if no owner is configured.',
+          'Hard-coded safety rules: no financial actions, and every send is self-only; the send lock fails closed if no owner is configured.',
           'OAuth token management with DPAPI-encrypted credentials at rest.',
           'Failure alarms so a broken run surfaces loudly instead of failing silently.',
-          'The Telegram remote chat surface is pinned to Read/Glob/Grep only at the command line – Bash, Write, Edit, WebFetch, and WebSearch are explicitly denied, enforced by a structural test that fails the build if that allowlist ever widens.',
+          'The Telegram remote chat surface is pinned to Read/Glob/Grep only at the command line. Bash, Write, Edit, WebFetch, and WebSearch are explicitly denied, enforced by a structural test that fails the build if that allowlist ever widens.',
           'Opt-in weekly memory consolidation (Sunday 21:00, off by default) rewrites PATTERNS.md from the trailing week of debriefs, with contradiction flags computed in PowerShell, not by the model.',
         ],
       },
       {
         heading: 'Bugs caught, not hidden',
         bullets: [
-          'A command-injection bug shipped and was fixed 2026-07-15: a job-alert email subject line was interpolated straight into a shell command string. Caught by an adversarial review pass – not by the test suite – and the README documents it as such rather than omitting it.',
+          'A command-injection bug shipped and was fixed 2026-07-15: a job-alert email subject line was interpolated straight into a shell command string. Caught by an adversarial review pass, not by the test suite, and the README documents it as such rather than omitting it.',
           'A kill-switch parsing bug meant the safety off-switch could silently fail to parse under certain input; fixed with composed-in-script push text so the failure mode can’t go quiet again.',
-          'A duplicate-command bug produced five briefings from four texts; fixed with at-most-once command consumption plus a single-flight lock, backed by table-driven near-miss tests aimed at the exact edge that broke.',
+          'A duplicate-command bug sent the same briefing more than once; fixed with at-most-once command consumption plus a single-flight lock, backed by table-driven near-miss tests aimed at the exact edge that broke.',
           'A "lied about being late" bug had the assistant report an on-time status when a run had actually slipped; fixed with an explicit -OnDemand flag rather than papering over the report path.',
-          'As of v3.0.0: 25 test suites, CI green 11/11, and gitleaks run over full history – the honesty is in the paper trail, not the pass rate.',
+          'As of v3.0.0: 25 test suites, CI, and gitleaks run over full history. The honesty is in the paper trail, not the pass rate.',
         ],
       },
     ],
   },
   {
     slug: 'personal-performance-os',
-    kicker: 'Full-stack SaaS',
+    kicker: 'Full-stack app',
     title: 'Personal Performance OS',
     year: '2026',
-    timeline: '145 merged pull requests · private codebase, live app',
-    role: 'Solo full-stack',
-    stack: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Groq (Llama 3.3 70B)', 'Vitest', 'Playwright'],
+    timeline: STATUS.dailyAtlas,
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
+    stack: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Groq', 'Vitest', 'Playwright'],
     links: [{ label: 'Live app (DailyAtlas)', href: 'https://dailyatlas.vercel.app' }],
     metrics: [
       { value: '33', label: 'Postgres tables (RLS)' },
       { value: '28', label: 'Migrations' },
-      { value: '790+', label: 'Automated tests' },
+      { value: '792', label: 'Tests (Vitest)' },
     ],
     sections: [
       {
         heading: 'What it is',
         paragraphs: [
-          'A production "operating system" for training, food, habits, tasks, and ideas – shipped solo across 145 merged pull requests. It is the app I actually use to run my own week.',
+          'A personal operating system for sleep, training, nutrition, habits and daily execution (shipped as DailyAtlas), built across 145 pull requests merged to production.',
         ],
       },
       {
         heading: 'Engineering',
         bullets: [
           'Supabase auth over a 33-table Postgres schema with Row-Level Security on every table (28 migrations).',
-          'Streaming AI coaching and day-planning on Groq (Llama 3.3 70B), hardened against prompt injection with persistent rate limiting.',
-          'Backed by 790+ automated tests (Vitest unit + Playwright end-to-end), GitHub Actions CI, ESLint/Prettier, and light/dark theming.',
+          'Streaming AI coaching and day-planning on Groq, hardened against prompt injection with persistent rate limiting.',
+          'Backed by a 792-test Vitest suite, with merges going to production through an auto-deploy pipeline.',
         ],
       },
       {
-        heading: 'Why it matters',
+        heading: 'Where it stands',
         paragraphs: [
-          'It proves I can take a large, stateful product from schema to shipped: real auth, real data isolation, real AI features that stay safe, and a test suite big enough to change things without fear.',
+          'Paused at feature-complete, not mid-build. An independent security review of the RLS policies, the AI route guards, prompt sanitisation and export scoping came back clean first. What remains is owner-side launch steps (OAuth verification, a custom domain, billing), not further engineering. The repo is private.',
         ],
       },
     ],
   },
   {
     slug: 'maken',
-    kicker: 'Live SaaS · my sport',
-    title: 'Maken – AI weight-cut SaaS',
+    kicker: 'Coaching app · my sport',
+    title: 'Maken: AI weight-cut SaaS',
     year: '2026',
-    timeline: 'Live with alpha users',
-    role: 'Solo full-stack',
+    timeline: STATUS.maken,
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['Next.js 16', 'TypeScript', 'Supabase', 'Groq AI', 'Upstash Redis', 'Resend', 'PWA'],
     links: [{ label: 'Live app', href: 'https://maken-coach.vercel.app' }],
     metrics: [
-      { value: 'Live', label: 'Real alpha users' },
+      { value: 'Dormant', label: 'Since May 2026' },
       { value: 'Judo / BJJ', label: 'Built for' },
-      { value: 'PWA', label: 'Installable + offline' },
+      { value: 'Alpha', label: 'Friends-and-family test' },
     ],
     sections: [
       {
         heading: 'What it is',
         paragraphs: [
-          'An AI weight-cut platform for judo and BJJ athletes, built by a 16-year black belt for his own sport. It plans weight-class-aware cut protocols, training, and weekly check-ins around a tournament date.',
+          'An AI weight-cut platform for judo and BJJ athletes, built by a black belt with 16 years in the sport. It plans weight-class-aware cut protocols, training, and weekly check-ins around a tournament date.',
+        ],
+      },
+      {
+        heading: 'Where it stands',
+        paragraphs: [
+          'Dormant since May 2026. A friends-and-family alpha with real competitive judo and BJJ athletes and coaches came first; then the project was paused on purpose, to put the final year of the degree and the graduate job search first, not because of a technical failure. The repo is private.',
         ],
       },
       {
@@ -138,7 +148,7 @@ export const caseStudies: CaseStudy[] = [
           'Next.js 16 and Supabase (auth + RLS) with streaming AI estimates and training plans on Groq.',
           'Upstash Redis rate limiting, Resend email automation, and scheduled jobs.',
           'An installable, offline-capable PWA with full technical SEO (JSON-LD, sitemaps, long-form content).',
-          'GDPR-compliant data export and deletion built in from the start.',
+          'Cascade account deletion built in from the start.',
         ],
       },
     ],
@@ -147,9 +157,9 @@ export const caseStudies: CaseStudy[] = [
     slug: 'fyp-trading-strategy',
     kicker: 'Quant research',
     title: 'NASDAQ-100 FYP Strategy',
-    year: '2026',
-    timeline: 'Final-year project',
-    role: 'Research, implementation, evaluation',
+    year: '2025 to 2026',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['Pine Script v6', 'TradingView', 'NQ1! futures', 'Walk-forward analysis'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/fyp-trading-strategy' },
@@ -166,27 +176,27 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'What it is',
         paragraphs: [
-          'My final-year project: a rule-based quantitative strategy for NQ1! E-mini futures built around Smart Money Concepts. It targets the NY morning session with an Inverse Fair Value Gap plus Change in State of Delivery double confirmation, inside a strict 28-minute execution window.',
+          'My final-year project: a rule-based quantitative strategy for NQ1! E-mini futures built around Smart Money Concepts. It targets the NY morning session with an Inverse Fair Value Gap plus Change in State of Delivery double confirmation, inside a strict 28-minute execution window (09:32 to 10:00 New York time).',
         ],
       },
       {
         heading: 'Honest results',
         paragraphs: [
-          'In-sample (Jan 2025 – Feb 2026): 56.94% win rate, +$28,400 net P&L, 1.703 profit factor, 0.95% max drawdown across 72 trades.',
-          'Out-of-sample (Jan 2023 – Dec 2024): 36.27% win rate, 0.855 profit factor, −$15,650. Reporting the weaker out-of-sample period is deliberate – it shows awareness of overfitting and market-regime risk rather than hiding it.',
+          'In-sample backtest (Jan 2025 to Feb 2026): 56.94% win rate, +$28,400 net P&L, 1.703 profit factor, 0.95% max drawdown across 72 trades.',
+          'Out of sample, 95 trades from 6 March 2023 to 30 December 2024 returned a 37.89% win rate, a 0.898 profit factor and -$4,600 (36 winners, 59 losers). Reporting the weaker out-of-sample period is deliberate: it shows awareness of overfitting and market-regime risk rather than hiding it.',
         ],
       },
       {
         heading: 'What survived testing',
         bullets: [
-          'A 1-minute liquidity-sweep filter was the only added filter that helped: +7.76% win rate, +0.311 profit factor. It stayed.',
-          'HTF EMA trend filter, minimum FVG-size filter, strong-candle filter, and a volume filter were all tested and cut – no meaningful edge, or worse.',
+          'A liquidity-sweep filter on the one-minute chart was the only added filter that helped, and it stayed.',
+          'HTF EMA trend filter, minimum FVG-size filter, strong-candle filter, and a volume filter were all tested and cut: no meaningful edge, or worse.',
         ],
       },
       {
         heading: 'The sequel: the edge went on trial',
         paragraphs: [
-          'After submission I built a six-phase, pre-registered research program around this strategy – a no-lookahead backtest engine, walk-forward validation, and frozen decision rules – to settle whether the +$28,400 was a real edge or period-specific tuning. It was tuning: across ~10 years, three futures markets, and 1,402 out-of-sample trades, the edge did not survive. The full story is in the Quant Strategy Research Program case study.',
+          'After submission I set the question for a six-phase, pre-registered research program around this strategy, and Claude Code built it (a no-lookahead backtest engine, walk-forward validation, and frozen decision rules), to settle whether the +$28,400 was a real edge or period-specific tuning. It was tuning: across ~10 years, three futures markets, and 1,402 out-of-sample trades, the edge did not survive. The full story is in the Quant Strategy Research Program case study.',
         ],
       },
     ],
@@ -196,8 +206,8 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant research · capstone',
     title: 'Quant Strategy Research Program',
     year: '2026',
-    timeline: 'Six pre-registered phases',
-    role: 'Research design, engineering, statistics',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'pandas', 'NumPy', 'pytest', 'GitHub Actions', 'Walk-forward analysis', 'Bootstrap inference'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/fyp-strategy-engine' },
@@ -213,7 +223,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'The question',
         paragraphs: [
-          'My FYP strategy showed +$28,400 in backtests. "Impressive on paper" is exactly what overfitting looks like, so I built a research program to find out whether the edge was real – designed so I could not fool myself.',
+          'My FYP strategy showed +$28,400 in backtests. "Impressive on paper" is exactly what overfitting looks like, so I set the question and had Claude Code build a research program to find out whether the edge was real, with every pass rule fixed before the data could answer.',
         ],
       },
       {
@@ -222,20 +232,20 @@ export const caseStudies: CaseStudy[] = [
           'Every phase pre-registered: grids, folds, floors, and the full verdict decision table were frozen and git-timestamped before each run; the runner recomputes the config hash and refuses to run on mismatch.',
           'A bar-by-bar backtest engine with no lookahead, regression-locked across refactors (results reproduce to 12 decimal places).',
           'Leak-free walk-forward optimisation, Monte Carlo bootstrap robustness studies, an ML trade-filter experiment, and day-cluster bootstrap confidence intervals built for correlated instruments.',
-          'Adversarial design reviews before every build phase – 19 blockers caught and fixed before any result was produced.',
+          'Adversarial design reviews before every build phase, with every blocker they found fixed before any result was produced.',
         ],
       },
       {
         heading: 'The verdict',
         paragraphs: [
-          'Run with zero re-tuning over ten years of S&P, Dow, and independent-vendor Nasdaq futures, the frozen hypothesis lost everywhere: pooled profit factor 0.905 with the entire 90% confidence interval below breakeven across 1,402 out-of-sample trades. The pre-registered rule – which could equally have said "proven" – said DISPROVEN. The original edge was period-specific tuning, not a persistent effect.',
-          'Bonus finding: the validation gates forensically identified four defect classes in the original dataset, including a ±60-minute DST timestamp bug, proven with lag-correlation evidence and a cross-instrument referee test.',
+          'Run with zero re-tuning over ten years of S&P, Dow, and independent-vendor Nasdaq futures, the frozen hypothesis lost everywhere: pooled profit factor 0.905 with the entire 90% confidence interval below breakeven across 1,402 out-of-sample trades. The pre-registered rule, which could equally have said "proven", said DISPROVEN. The original edge was period-specific tuning, not a persistent effect.',
+          'Bonus finding: four defect classes in the third-party market dataset, including a 60-minute timestamp bug, found and proven with lag-correlation evidence and a cross-instrument referee test.',
         ],
       },
       {
         heading: 'Why it matters',
         paragraphs: [
-          'Anyone can produce a winning backtest. This project demonstrates the ability to design the experiment that determines whether it is real – and to accept the answer either way.',
+          'Anyone can produce a winning backtest. This project tests whether one is real, and accepts the answer either way.',
         ],
       },
     ],
@@ -245,20 +255,20 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant research',
     title: 'Monte Carlo Robustness Study',
     year: '2026',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'pandas', 'NumPy', 'Monte Carlo'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/Trading-Strategy-Monte-Carlo-Simulation' }],
     sections: [
       {
         heading: 'What it is',
         paragraphs: [
-          'A Monte Carlo stress-test of a real 72-trade NQ futures record. One equity curve is a single draw from a distribution – this study asks what the rest of that distribution looks like.',
+          'A Monte Carlo stress-test of the 72-trade in-sample backtest of the final-year strategy. One equity curve is a single draw from a distribution; this study asks what the rest of that distribution looks like.',
         ],
       },
       {
         heading: 'Method',
         bullets: [
-          'Bootstrap resampling and order-reshuffle simulations over the real trade sequence.',
+          'Bootstrap resampling and order-reshuffle simulations over the backtest’s trade sequence.',
           'Drawdown-risk distributions instead of a single max-drawdown number.',
           'An honest writeup of what the simulations do and do not establish.',
         ],
@@ -270,40 +280,40 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant research',
     title: 'Polymarket Favourite Bias',
     year: '2026',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'pandas', 'Pre-registration'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/polymarket-favourite-bias' }],
     metrics: [
       { value: '2,418', label: 'Resolved markets' },
       { value: '90.6%', label: 'Favourites win' },
-      { value: '−1%', label: 'Return after fees' },
+      { value: '-1%', label: 'Return after fees' },
       { value: 'NOT PROVEN', label: 'Verdict' },
     ],
     sections: [
       {
         heading: 'The question',
         paragraphs: [
-          'Is blindly backing the favourite on Polymarket profitable? A pre-registered backtest over 2,418 resolved markets gives the answer: favourites win 90.6% of the time – and the strategy still loses about 1% after fees.',
+          'Is blindly backing the favourite on Polymarket profitable? A pre-registered backtest over 2,418 resolved markets gives the answer: favourites win 90.6% of the time, and the strategy still loses about 1% after fees.',
         ],
       },
       {
         heading: 'Why it matters',
         paragraphs: [
-          'A 90% win rate that loses money is exactly the kind of result that never survives an unregistered analysis – there is always a filter that "fixes" it. The verdict rule was frozen before the data was pulled, so NOT PROVEN is the finding, not a disappointment.',
+          'A 90% win rate that loses money is exactly the kind of result that never survives an unregistered analysis: there is always a filter that "fixes" it. The verdict rule was frozen before the data was pulled, so NOT PROVEN is the finding, not a disappointment.',
         ],
       },
     ],
   },
   {
     slug: 'dublin-bikes-forecast',
-    kicker: 'Live ML · self-scoring',
+    kicker: 'ML forecasting · self-scoring',
     title: 'Dublin Bikes Forecast',
     year: '2026',
-    timeline: 'Paused since 23 Jul 2026 (cloud host suspended the VM)',
-    role: 'Solo – research, engineering, ops, design',
+    timeline: STATUS.offline,
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'scikit-learn', 'pandas', 'GitHub Actions', 'Oracle Cloud VM'],
     links: [
-      { label: 'Live scoreboard', href: 'https://aleks-drozy.github.io/dublin-bikes-forecast/' },
+      { label: 'Public scoreboard', href: 'https://aleks-drozy.github.io/dublin-bikes-forecast/' },
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/dublin-bikes-forecast' },
       { label: 'Offline validation report', href: 'https://github.com/aleks-drozy/dublin-bikes-forecast/blob/main/reports/p2/REPORT.md' },
     ],
@@ -311,19 +321,19 @@ export const caseStudies: CaseStudy[] = [
       { value: '671K', label: 'Training rows' },
       { value: '8/8', label: 'Offline CIs positive' },
       { value: '68', label: 'Tests' },
-      { value: 'PAUSED', label: '28-day live verdict' },
+      { value: 'Offline', label: 'Since July 2026' },
     ],
     sections: [
       {
         heading: 'The claim',
         paragraphs: [
-          'Twice a day, a frozen gradient-boosted model publishes the probability that each Dublin Bikes station will have a bike, and a free dock, at the next commute window (08:30 and 17:30). The forecasts answer a real commuter question – and they are the only kind of ML claim that cannot be dressed up afterwards, because they are scored live, in public, against pre-registered baselines.',
+          'Twice a day, a frozen gradient-boosted model published the probability that each Dublin Bikes station would have a bike, and a free dock, at the next commute window (08:30 and 17:30). The forecasts answered a real commuter question, and they are the only kind of ML claim that cannot be dressed up afterwards, because they were scored live, in public, against pre-registered baselines.',
         ],
       },
       {
-        heading: 'Why it cannot cheat',
+        heading: 'Why it could not cheat',
         paragraphs: [
-          'Every forecast is appended to a git ledger and pushed before its target time exists; the commit timestamp is the proof. Baselines (station climatology and persistence) are computed at issuance and stored inside each ledger row, so scoring can never recompute them with hindsight. Missed polls, feed gaps, and out-of-service stations are counted and published, never dropped. The verdict gate – beat both baselines at the overnight horizon over 28 scored days, day-clustered bootstrap 95% CIs excluding zero – was committed to the repo before the first byte of data was collected.',
+          'Every forecast was appended to a git ledger and pushed before its target time existed; the commit timestamp is the proof. Baselines (station climatology and persistence) were computed at issuance and stored inside each ledger row, so scoring could never recompute them with hindsight. Missed polls, feed gaps, and out-of-service stations were counted and published, never dropped. The verdict gate (beat both baselines at the overnight horizon over 28 scored days, day-clustered bootstrap 95% CIs excluding zero) was committed to the repo before the first byte of data was collected.',
         ],
       },
       {
@@ -335,13 +345,13 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'The first night',
         paragraphs: [
-          'Hours after going live, a poll process died mid-write and wedged the pipeline; the next morning’s forecasts scored as UNSCOREABLE_GAP – 228 rows of honest failure, permanently in the public record. The fix shipped the same morning with a self-healing recovery routine and a regression test for the exact failure class. A system that documents its own outages is the point: the 28-day verdict, PASS or NOT PROVEN, will mean something either way.',
+          'Hours after going live, a poll process died mid-write and wedged the pipeline; the next morning’s forecasts scored as UNSCOREABLE_GAP: 228 rows of honest failure, permanently in the public record. The fix shipped the same morning with a self-healing recovery routine and a regression test for the exact failure class. A system that documents its own outages is the point.',
         ],
       },
       {
         heading: 'Current status',
         paragraphs: [
-          'Collection has been paused since 23 July 2026: the cloud provider suspended the tenancy hosting the VM, an appeal is filed, and there is no SLA on a decision. The 28-day verdict clock is frozen at the day it stopped rather than restarted, because restarting would be exactly the kind of quiet re-rolling the ledger exists to prevent. The public scoreboard shows the gap. If the host does not restore service, the pipeline moves to a new VM and the clock resumes from where it stopped.',
+          'Offline since July 2026: the Oracle Cloud account hosting the VM was terminated, and collection stopped. The public ledger keeps what was recorded before then, and the scoreboard shows the gap rather than hiding it.',
         ],
       },
     ],
@@ -351,7 +361,7 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant research',
     title: 'Football Career Trajectory Model',
     year: '2026',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'pandas', 'Monte Carlo', 'FBref data'],
     links: [
       { label: 'Live explorer', href: 'https://aleks-drozy.github.io/football-trajectory/' },
@@ -361,20 +371,20 @@ export const caseStudies: CaseStudy[] = [
     metrics: [
       { value: '24,057', label: 'Player-seasons' },
       { value: '6', label: 'Horizons tested' },
-      { value: '2025–26', label: 'Unseen holdout' },
+      { value: '2025/26', label: 'Unseen holdout' },
       { value: 'NOT PROVEN', label: 'Verdict' },
     ],
     sections: [
       {
         heading: 'The question',
         paragraphs: [
-          'Can you project a teenager’s footballing career? A pre-registered Monte Carlo trajectory model with aging curves, built on 24,057 Big-5-league player-seasons from FBref and cross-checked against unseen 2025–26 data at six horizons.',
+          'Can you project a teenager’s footballing career? A pre-registered Monte Carlo trajectory model with aging curves, built on 24,057 Big-5-league player-seasons from FBref and cross-checked against unseen 2025/26 data at six horizons.',
         ],
       },
       {
         heading: 'The verdict',
         paragraphs: [
-          'NOT PROVEN: the model shows real skill, but its error bars are under-confident – and the pre-registered rule counts that as a fail. A model whose uncertainty cannot be trusted is not a model you can act on, however good its point estimates look.',
+          'NOT PROVEN: the model shows real skill, but its error bars are under-confident, and the pre-registered rule counts that as a fail. A model whose uncertainty cannot be trusted is not a model you can act on, however good its point estimates look.',
         ],
       },
     ],
@@ -382,9 +392,10 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'speed-to-lead',
     kicker: 'AI agent · product demo',
-    title: 'Speed-to-Lead AI Agent',
+    // Unlisted, noindex and out of the sitemap (plan section 4.6, src/lib/metadata.ts).
+    title: 'Speed-to-Lead (scripted demo)',
     year: '2026',
-    role: 'Solo – product, engineering, demo',
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['JavaScript', 'HTML/CSS', 'GitHub Pages'],
     links: [
       { label: 'Live demo', href: 'https://aleks-drozy.github.io/speed-to-lead-demo/' },
@@ -405,9 +416,9 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'The demo, honestly labelled',
         bullets: [
-          'The public demo is a scripted conversation engine in self-contained vanilla HTML/CSS/JS – zero external calls, zero API cost – so anyone can play a full lead-capture run and flip to the owner view without keys or setup.',
+          'The public demo is a scripted conversation engine in self-contained vanilla HTML/CSS/JS (zero external calls, zero API cost), so anyone can play a full lead-capture run and flip to the owner view without keys or setup.',
           'It still understands free text, not just button taps, with instant human-feeling chat: typing indicators, timestamps, "replied in 2s."',
-          'A single CONFIG block rebrands the whole product – business, colours, services, ROI copy – in one line.',
+          'A single CONFIG block rebrands the whole product (business, colours, services, ROI copy) in one line.',
         ],
       },
       {
@@ -423,8 +434,8 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Full-stack',
     title: 'Trading Analytics Dashboard',
     year: '2026',
-    role: 'Solo full-stack',
-    timeline: '230+ commits',
+    howBuilt: { lead: 'B', ending: 'tests' },
+    timeline: 'Live behind login',
     stack: ['TypeScript', 'Next.js', 'Python', 'FastAPI', 'Vitest', 'Vercel'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/Trading_Dashboard' },
@@ -452,7 +463,7 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant infra',
     title: 'Vectorised Backtesting Engine',
     year: '2026',
-    role: 'Solo',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'pandas', 'numpy', 'yfinance', 'GitHub Actions'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/aleksander-backtest-engine' }],
     sections: [
@@ -476,8 +487,8 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant research',
     title: 'Options Pricing Engine',
     year: '2026',
-    timeline: 'Built in one day',
-    role: 'Solo – research, engineering, validation',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'Black-Scholes', 'CRR Binomial Trees', 'Monte Carlo', 'Implied Volatility'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/options-pricing-engine' },
@@ -523,8 +534,8 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Systems programming',
     title: 'jobq: Durable Job Queue (Go)',
     year: '2026',
-    timeline: 'Built from scratch, standard library only',
-    role: 'Solo',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Go', 'Write-Ahead Log', 'Property-Based Testing'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/jobq' }],
     metrics: [
@@ -536,7 +547,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'What it is',
         paragraphs: [
-          'A durable, single-node job queue written from scratch in Go using only the standard library, the systems-programming piece, built to be explained rather than just to run. At-least-once delivery, leases with lazy expiry, retries with per-job attempt budgets, delayed jobs, and dead-letter queues.',
+          'A durable, single-node job queue in Go using only the standard library. At-least-once delivery, leases with lazy expiry, retries with per-job attempt budgets, delayed jobs, and dead-letter queues.',
         ],
       },
       {
@@ -560,36 +571,37 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Data engineering, public impact',
     title: 'Ghost Bus Tracker',
     year: '2026',
-    role: 'Solo – research, engineering, ops',
+    timeline: STATUS.offline,
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['Python', 'GTFS-Realtime', 'Oracle Cloud', 'systemd'],
     links: [
-      { label: 'Live site', href: 'https://aleks-drozy.github.io/ghost-bus/' },
+      { label: 'Public site', href: 'https://aleks-drozy.github.io/ghost-bus/' },
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/ghost-bus' },
     ],
     metrics: [
       { value: '6', label: 'Honest outcome classes' },
-      { value: 'Day 4 / 14', label: 'Baseline window, paused' },
+      { value: 'Day 4 / 14', label: 'Baseline window at shutdown' },
       { value: '1', label: 'Real feed outage caught' },
     ],
     sections: [
       {
         heading: 'What it is',
         paragraphs: [
-          'Which Dublin buses actually show up? A 24/7 pipeline polls TFI’s GTFS-Realtime feed once a minute and classifies every scheduled Dublin Bus or Go-Ahead Ireland trip into exactly one of six honest outcomes, then publishes a public scoreboard and an open dataset from the result.',
+          'Which Dublin buses actually show up? A 24/7 pipeline polled TFI’s GTFS-Realtime feed once a minute and classified every scheduled Dublin Bus or Go-Ahead Ireland trip into exactly one of six honest outcomes, then published a public scoreboard and an open dataset from the result.',
         ],
       },
       {
-        heading: 'The tracker grades itself',
+        heading: 'The tracker graded itself',
         bullets: [
-          'Every window where the tracker’s own polling drops below 90% uptime is pulled out of the operator’s stats and counted instead as tracker downtime, in public, on the same site as the bus data.',
+          'Every window where the tracker’s own polling dropped below 90% uptime was pulled out of the operator’s stats and counted instead as tracker downtime, in public, on the same site as the bus data.',
           'A self-designed feed-health gate caught a real NTA VehiclePositions outage on its first live day, two operators’ position reporting collapsed simultaneously, and withdrew that day’s verdicts rather than publish roughly 280 false "vanished bus" accusations.',
-          'Two rates, never summed: a bus that vanished mid-route (direct evidence) and a bus never tracked at all (which looks identical to a dead telematics unit) are reported as separate numbers, not combined into one accusatory score.',
+          'Two rates, never summed: a bus that vanished mid-route (direct evidence) and a bus never tracked at all (which looks identical to a dead telematics unit) were reported as separate numbers, not combined into one accusatory score.',
         ],
       },
       {
         heading: 'Why it matters',
         paragraphs: [
-          'Publicly grading a state service means the measurement itself has to be beyond reproach. It ran unattended on an Oracle Cloud VM until July 2026, when the provider suspended the tenancy four days into the 14-day pre-baseline window. Collection is paused, not restarted: the site shows the gap in its own uptime strip, and route rankings stay unpublished until the baseline genuinely exists.',
+          'Publicly grading a state service means the measurement itself has to be beyond reproach. It ran unattended on an Oracle Cloud VM until July 2026, when the Oracle Cloud account hosting it was terminated four days into the 14-day pre-baseline window, and it has been offline since. The site shows the gap in its own uptime strip, and route rankings were never published, because the baseline they needed was never finished.',
         ],
       },
     ],
@@ -599,14 +611,14 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Data engineering, entity resolution',
     title: 'registry-resolve',
     year: '2026',
-    timeline: 'Real Irish government data, built in one week',
-    role: 'Solo',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'DuckDB', 'Splink', 'pandas', 'Streamlit'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/registry-resolve' }],
     metrics: [
       { value: '898,481', label: 'Rows in the final entity spine' },
-      { value: '1.000', label: 'Cohen’s kappa, self-consistency' },
-      { value: '4.47M', label: 'Splink-scored candidate pairs' },
+      { value: '1,731,547', label: 'Candidate pairs scored, CRO-to-charities job' },
+      { value: '224', label: 'Unit tests' },
     ],
     sections: [
       {
@@ -618,8 +630,8 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'Proving the gold standard is trustworthy',
         bullets: [
-          'Evaluated against 330 blind human-labelled pairs, judged without ever seeing the model’s score. A planted 10% of pairs were secretly re-shown under a different ID to measure self-consistency: first run, Cohen’s kappa came back 0.608, which the textbook Landis and Koch convention calls “substantial” but a self-imposed stricter bar (built for exactly this reason) called “borderline, re-check before citing.”',
-          'Went back to the flagged disagreements, judged each one against the real record, re-ran the check. Kappa is genuinely 1.000, arrived at, not rounded there.',
+          'Evaluated against 300 blind human-labelled pairs, judged without ever seeing the model’s score, plus 30 planted re-asks: pairs secretly re-shown under a different ID to measure self-consistency. On the first run Cohen’s kappa came back 0.608 (26 of 30 agree), which the textbook Landis and Koch convention calls “substantial” but a self-imposed stricter bar (built for exactly this reason) called “borderline, re-check before citing.”',
+          'Went back to the flagged pairs and reconciled each one against the real record: kappa 1.000 after that. One labeller, so this measures self-consistency, not agreement between labellers.',
           'Assembled the final entity spine with best-match-per-record resolution rather than naive graph clustering, after measuring that the real data has enough crossing ties (245 charities, 683 procurement rows scoring above threshold against more than one company) that connected-components clustering would merge distinct real companies together.',
         ],
       },
@@ -636,8 +648,8 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Data engineering, dbt',
     title: 'Irish Property Price Index',
     year: '2026',
-    timeline: '797,774 real transactions, validated against the CSO',
-    role: 'Solo',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'dbt', 'DuckDB', 'SQL'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/irish-property-price-index' },
@@ -678,8 +690,8 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Quant research, applied ML',
     title: 'Alpha Signal Lab',
     year: '2026',
-    timeline: 'Zero-cost, built and shipped in one weekend',
-    role: 'Solo – research, engineering, validation',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'tests' },
     stack: ['Python', 'LightGBM', 'pandas', 'scikit-learn', 'SHAP', 'Plotly'],
     links: [
       { label: 'GitHub', href: 'https://github.com/aleks-drozy/alpha-signal-lab' },
@@ -689,27 +701,26 @@ export const caseStudies: CaseStudy[] = [
       { value: '0.0100', label: 'Honest rank IC' },
       { value: '0.1506', label: 'Leaky-twin rank IC' },
       { value: '8/8', label: 'Leakage audits pass' },
-      { value: '117', label: 'Tests (CI)' },
     ],
     sections: [
       {
         heading: 'What it is',
         paragraphs: [
-          'A pre-registered test of one question: does a gradient-boosted model (LightGBM) on twelve standard price/volume features beat plain 12-1 momentum and buy-and-hold on 5-day cross-sectional excess returns, for a 30-name US large-cap universe, under leakage-proof evaluation? The methodology (`specs/methodology.md`) was committed first and never edited after seeing results.',
+          'A test of one question: does a gradient-boosted model (LightGBM) on twelve standard price/volume features beat plain 12-1 momentum and buy-and-hold on 5-day cross-sectional excess returns, for a 30-name US large-cap universe, under leakage-proof evaluation? The pass bar is written down in specs/methodology.md.',
           'Purged walk-forward cross-validation (5-day purge, ~1% embargo, expanding window) produced 21 out-of-sample folds from 2016 to 2026. Eight automated leakage-audit tests, shuffled-label destruction, split-boundary checks, point-in-time feature recomputation, shift-sensitivity, label-window purity, no-full-series statistics, price sanity, and determinism, all run against the real pipeline code, not mocks, and all pass.',
         ],
       },
       {
         heading: 'The number that proves the audit is real',
         bullets: [
-          'A deliberately leaky “twin” control, same features, same model, same target, but naive shuffled k-fold instead of purged walk-forward, was run alongside the honest pipeline. Leaky rank IC: 0.1506. Honest rank IC: 0.0100. A fifteen-fold difference from a single methodological mistake, which is exactly what most published “alpha” likely is.',
-          'A per-fold SHAP diagnostic explains the honest result rather than just reporting it: a volatility ratio dominates the model’s decisions in 21 of 21 folds (not momentum, despite momentum being the only feature with real edge on its own), the model’s picks agree with momentum’s only ~0.05% of the time (so it is not a noisy momentum clone), and it diverges from momentum’s picks on 92% of days, losing money on that swap slightly more than half the time.',
+          'A deliberately leaky “twin” control, same features, same model, same target, but naive shuffled k-fold instead of purged walk-forward, was run alongside the honest pipeline. Leaky rank IC: 0.1506. Honest rank IC: 0.0100. A fifteen-fold difference from a single methodological mistake.',
+          'A SHAP explanation of the honest model, global, local and per fold, explains the result rather than just reporting it, without claiming causes it cannot show.',
         ],
       },
       {
         heading: 'Why it matters',
         paragraphs: [
-          'The honest model does not beat momentum, and the project says so as the headline, not a caveat. Built via a research/planning pass into an ultracode multi-phase build (scaffold, pipeline, audits/explainability, dashboard, verify), then hardened by three parallel adversarial audits that found and fixed twelve real data-integrity and numeric bugs before publishing. A static GitHub Pages dashboard (dark-mode aware, WCAG-checked contrast) leads with the honest-vs-leaky IC gap as the hero visual, not the model’s own performance.',
+          'Verdict against the bar in specs/methodology.md: NULL. The honest model does not beat momentum, and the project says so as the headline, not a caveat. Its static GitHub Pages dashboard leads with the honest-versus-leaky gap, not the model’s own performance.',
         ],
       },
     ],
@@ -719,13 +730,12 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'AI research, pre-registered',
     title: 'Prompt Placebo',
     year: '2026',
-    timeline: 'P3 complete, pre-registered before any full-run data existed',
-    role: 'Research design, LLM eval harness, statistics',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'none' },
     stack: ['Python', 'Anthropic API', 'Paired-delta design', 'Bootstrap confidence intervals', 'Holm-Bonferroni correction', 'Pre-registration'],
     links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/prompt-placebo' }],
     metrics: [
-      { value: '0/39', label: 'Comparisons that "still work"' },
-      { value: '-3.79pp', label: 'Few-shot accuracy drop, p=0.0004' },
+      { value: '39', label: 'Comparisons, none still works' },
       { value: '23,008', label: 'API requests, $20.01 spend' },
     ],
     sections: [
@@ -746,7 +756,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'The verdict',
         paragraphs: [
-          '0 of 39 technique-model-task comparisons earned a still_works verdict. 20 came back placebo, 17 inconclusive, 2 actively_hurts, 0 still_works. Math is placebo across both models tested. Logic is placebo or inconclusive. Procedural tasks are where the only real effects show up, and they are harms.',
+          'None of 39 comparisons earned a still-works verdict: 20 placebo, 17 inconclusive, 2 harmful. The only two effects that survive correction are both harms, both on procedural tasks.',
         ],
       },
       {
@@ -758,7 +768,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: 'Why it matters',
         paragraphs: [
-          'Most prompt-engineering advice is untested folklore repeated because it sounds plausible, not because anyone ran a paired, corrected comparison against a real baseline. This project ran that comparison and reports the null result as the headline: nothing tested here reliably helps, and two of the most commonly recommended techniques, politeness and few-shot examples, measurably hurt accuracy on procedural tasks. The finding is the exhibit, not a caveat attached to a positive one.',
+          'This project runs a paired, corrected comparison against a real baseline and reports the null result as the headline: nothing tested here reliably helped, and on claude-sonnet-5 with reasoning disabled, politeness and few-shot examples measurably hurt accuracy on procedural tasks. The finding is the exhibit, not a caveat attached to a positive one.',
         ],
       },
     ],
@@ -768,38 +778,35 @@ export const caseStudies: CaseStudy[] = [
     kicker: 'Data engineering, analytics',
     title: 'Job-Hunt Analytics',
     year: '2026',
-    timeline: 'One month of real, honestly-accumulated data',
-    role: 'Solo – ETL, privacy gate, analysis, dashboard',
+    timeline: 'Open source',
+    howBuilt: { lead: 'B', ending: 'testsAndCi' },
     stack: ['Python', 'DuckDB', 'SQL', 'Plotly', 'pytest', 'GitHub Actions'],
-    links: [
-      { label: 'GitHub', href: 'https://github.com/aleks-drozy/job-hunt-analytics' },
-      { label: 'Live dashboard', href: 'https://aleks-drozy.github.io/job-hunt-analytics/' },
-    ],
+    // No Live link (H-12, question 8): the dashboard shows an interviews
+    // tile, rejection figures and a finance panel. No application counts.
+    links: [{ label: 'GitHub', href: 'https://github.com/aleks-drozy/job-hunt-analytics' }],
     metrics: [
-      { value: '50', label: 'Tracked applications' },
-      { value: '65', label: 'Logged assistant ops' },
       { value: '164', label: 'Tests (1 skipped)' },
-      { value: '7', label: 'Leak paths closed pre-publish' },
+      { value: '8', label: 'Gate defects fixed before publishing' },
     ],
     sections: [
       {
         heading: 'What it is',
         paragraphs: [
-          'A month of my own real job search and AI-assistant operations, the same messy markdown trackers a personal agent (JARVIS) had already been keeping since early July, parsed by a tested ETL pipeline into a queryable DuckDB database and published as an anonymised static dashboard. Zero new data collection: the data already existed, honestly accumulated as a side effect of actually job-hunting.',
+          'Messy real-world markdown trackers that a personal agent (JARVIS) already keeps, parsed by a tested ETL pipeline into a queryable DuckDB database and published as an anonymised static dashboard.',
         ],
       },
       {
         heading: 'The privacy gate had to earn its keep',
         bullets: [
           'Role titles are not exported (re-identifiable via search), and internal topic slugs are not exported (they contain real company and person names); coarse derived categories replace both.',
-          'Three agents adversarially attacked the sanitisation gate beyond its own unit tests and found seven real, non-theoretical leak paths, most seriously, a hand-crafted row with an extra unquoted CSV field could smuggle a real company name past the scanner because nothing validated a row’s cell count against its header. All seven fixed and independently re-verified, not just trusted from the fix report, before any export was generated.',
+          'An adversarial review attacked the sanitisation gate beyond its own unit tests and found 8 real defects: 5 leak paths and 3 fail-open checks. The most serious: a hand-crafted row with an extra unquoted CSV field could smuggle a real company name past the scanner, because nothing validated a row’s cell count against its header. All were fixed and independently re-verified, not just trusted from the fix report, before any export was generated.',
           'A whole-branch review after the analysis stage caught the published “as of” date silently including a future scheduled reminder rather than the last real observation, directly undercutting the project’s own honesty framing; corrected and re-verified before publishing.',
         ],
       },
       {
         heading: 'The honest headline',
         paragraphs: [
-          'Nine SQL analyses, seven charts, and a static dashboard, deliberately framed as descriptive rather than inferential at this sample size: every rate is published beside its raw numerator and denominator rather than dressed up as a statistic it cannot support, including the conversion rate itself.',
+          'Nine SQL analyses, seven charts, and a static dashboard, deliberately framed as descriptive rather than inferential at this sample size: every rate is published beside its raw numerator and denominator rather than dressed up as a statistic it cannot support.',
         ],
       },
     ],
@@ -808,4 +815,15 @@ export const caseStudies: CaseStudy[] = [
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((c) => c.slug === slug)
+}
+
+// The Source and Live links a homepage or archive row offers beside its case
+// study (plan section 3): the case study's GitHub link, and its link whose
+// label starts with "Live". Either is missing where the project has none.
+export function projectLinks(slug: string): { source?: string; live?: string } {
+  const links = getCaseStudy(slug)?.links ?? []
+  return {
+    source: links.find((l) => l.label === 'GitHub')?.href,
+    live: links.find((l) => l.label.startsWith('Live'))?.href,
+  }
 }

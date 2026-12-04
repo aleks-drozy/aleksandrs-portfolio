@@ -21,8 +21,8 @@ const MAX_POLAR = THREE.MathUtils.degToRad(65)
 const EASE_BACK_MS = 600
 
 // Solves the CSS-style cubic-bezier(x1,y1,x2,y2) easing for y at a given
-// x (time fraction), matching the [0.23, 1, 0.32, 1] curve already used by
-// BlurText/EquityCurve elsewhere in the site.
+// x (time fraction), matching the [0.23, 1, 0.32, 1] curve (--ease-out-expo)
+// that the Fig. 01 line draw uses in globals.css.
 function cubicBezierEase(x1: number, y1: number, x2: number, y2: number) {
   const sampleCurveX = (u: number) => 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u
   const sampleCurveY = (u: number) => 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u
@@ -297,7 +297,7 @@ function Scene({ res, isMobile, onProbe }: { res: number; isMobile: boolean; onP
 
 export default function OptionSurfaceScene() {
   // This component only ever mounts client-side (next/dynamic with
-  // ssr:false), so window/navigator are guaranteed to exist here — the
+  // ssr:false), so window/navigator are guaranteed to exist here; the
   // capability checks can run as lazy initializers instead of an effect.
   const [isMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches)
   const [canRenderWebGL] = useState(() => {
@@ -319,7 +319,7 @@ export default function OptionSurfaceScene() {
   // no keyboard equivalent, so focusing the canvas and pressing the arrow
   // keys walks the same ATM ring up/down through days-to-expiry. `res` is
   // fixed for the lifetime of this component (isMobile is only read once,
-  // at mount), so a plain ref is enough to track the current row — no
+  // at mount), so a plain ref is enough to track the current row, no
   // effect needed to keep it in sync.
   const ringGrid = useMemo(() => buildSurfaceGrid(res, res), [res])
   const ringAtmIx = useMemo(() => nearestSpotIndex(res), [res])
@@ -344,7 +344,7 @@ export default function OptionSurfaceScene() {
     <figure className="m-0 border border-hair bg-surface p-5 shadow-[0_18px_40px_-28px_rgba(18,21,28,0.35)]">
       <figcaption className="mb-3 flex items-baseline justify-between font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-3">
         <span>
-          Fig. 02a live model – <span className="text-ink">Black-Scholes price surface</span>
+          Fig. 02a live model · <span className="text-ink">Black-Scholes price surface</span>
         </span>
         <span>Drag to orbit</span>
       </figcaption>

@@ -1,163 +1,96 @@
 import { Fragment } from 'react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
-import { SiteNav } from '@/components/SiteNav'
-import { Reveal } from '@/components/Reveal'
-import { EquityCurve } from '@/components/EquityCurve'
+import { SiteHeader } from '@/components/SiteHeader'
+import { SiteFooter } from '@/components/SiteFooter'
+import { Hero } from '@/components/Hero'
 import { OptionSurfacePanel } from '@/components/OptionSurfacePanel'
 import { VolSmilePanel } from '@/components/VolSmilePanel'
-import BlurText from '@/components/BlurText'
-import { MetricValue } from '@/components/MetricValue'
 import { Disclosure } from '@/components/Disclosure'
+import { SectionHeader } from '@/components/SectionHeader'
+import { ProjectLinks } from '@/components/ProjectLinks'
+import { AgentBuiltBlock } from '@/components/AgentBuiltBlock'
+import { MAIN_ID } from '@/components/SkipLink'
 import {
   site,
-  heroMetrics,
-  exhibits,
-  alsoShipped,
+  contactParagraph,
+  verdicts,
+  verdictsTitle,
   ossIntro,
   ossContributions,
-  ossUnderReview,
   experience,
   education,
   skillGroups,
+  STRONGEST_LANGUAGE,
   character,
 } from '@/lib/data'
 import { getCaseStudy } from '@/lib/case-studies'
+import { homeMetadata, jsonLdScript, profilePageJsonLd } from '@/lib/metadata'
+import { shortStatus } from '@/lib/statuses'
+import {
+  archiveList,
+  archiveTitle,
+  HOW_THESE_WERE_BUILT,
+  selectedWork,
+  selectedWorkNote,
+  selectedWorkTitle,
+} from '@/lib/exhibit-order'
 
 const CONTAINER = 'mx-auto w-full max-w-[1180px] px-6 sm:px-8'
 
-const personLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  jobTitle: 'Software Engineer',
-  email: `mailto:${site.email}`,
-  url: 'https://aleksandrs-portfolio.vercel.app',
-  address: { '@type': 'PostalAddress', addressLocality: 'Dublin', addressCountry: 'IE' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Maynooth University' },
-  sameAs: [site.github, site.linkedin],
-  knowsAbout: ['Software Engineering', 'Full-stack development', 'AI agents', 'Quantitative trading', 'Next.js', 'TypeScript'],
-}
+// Every section below the first screen has the same rhythm: 80 px above and
+// below at every width (M-09 asks for a shorter page than at c2d2176).
+const SECTION = `${CONTAINER} py-20`
 
-function SectionHeader({ eyebrow, title, index }: { eyebrow: string; title: string; index: string }) {
-  return (
-    <div className="mb-11 flex items-end justify-between gap-6">
-      <div>
-        <span className="eyebrow">{eyebrow}</span>
-        <h2 className="mt-3.5 max-w-[20ch] text-balance font-serif text-[clamp(1.6rem,3.4vw,2.35rem)] font-medium leading-[1.1] tracking-[-0.015em]">
-          {title}
-        </h2>
-      </div>
-      <span className="hidden shrink-0 font-mono text-xs tracking-[0.1em] text-ink-3 sm:block">{index}</span>
-    </div>
-  )
-}
+// Blocks below the first screen rise 8 px as they scroll into view. CSS only
+// (globals.css): without the feature, or with reduced motion, they simply
+// sit in place. Opacity is never touched. The hero, the Selected work header,
+// the first exhibit row, Contact and the footer never carry it (plan WP-09).
+const FADE = 'scroll-fade'
+
+const [emailUser, emailDomain] = site.email.split('@')
+
+// Selected work and the archive follow the exhibit order (src/lib/exhibit-order.ts).
+const work = selectedWork()
+const archive = archiveList()
+
+// Title, description, canonical and link preview fields (WP-13).
+export const metadata: Metadata = homeMetadata()
 
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
-      <SiteNav />
+      {/* A ProfilePage about a Person: city only, no phone (S-05). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(profilePageJsonLd()) }} />
+      <SiteHeader home />
 
-      <main id="top">
-        {/* ---------- HERO ---------- */}
-        <header className="border-b border-hair">
-          <div className={`${CONTAINER} grid grid-cols-1 items-center gap-14 pb-16 pt-20 md:pt-24 lg:grid-cols-[1.05fr_0.95fr]`}>
-            <div>
-              <div className="mb-6 flex items-center gap-4">
-                <Image
-                  src="/headshot.png"
-                  alt="Aleksandrs Drozdovs"
-                  width={88}
-                  height={88}
-                  preload
-                  className="h-[68px] w-[68px] rounded-full border border-hair object-cover shadow-[0_8px_22px_-10px_rgba(18,21,28,0.45)] ring-1 ring-cobalt/10 sm:h-[76px] sm:w-[76px]"
-                />
-                <div className="leading-tight">
-                  <div className="font-serif text-lg text-ink">{site.name}</div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">Dublin · Maynooth 2026</div>
-                </div>
-              </div>
-              <span className="eyebrow">
-                {site.status} · {site.location}
-              </span>
-              <h1 className="mt-5 text-balance font-serif text-[clamp(2.5rem,6vw,4.25rem)] font-medium leading-[1.02] tracking-[-0.02em]">
-                <BlurText
-                  as="span"
-                  text={site.headline}
-                  animateBy="words"
-                  delay={90}
-                  stepDuration={0.5}
-                  easing={[0.23, 1, 0.32, 1]}
-                  animationFrom={{ filter: 'blur(8px)', opacity: 0, y: 12 }}
-                  animationTo={[{ filter: 'blur(0px)', opacity: 1, y: 0 }]}
-                />
-                <BlurText
-                  as="span"
-                  className="italic text-cobalt"
-                  text={site.headlineAccent}
-                  animateBy="words"
-                  delay={90}
-                  stepDuration={0.5}
-                  easing={[0.23, 1, 0.32, 1]}
-                  animationFrom={{ filter: 'blur(8px)', opacity: 0, y: 12 }}
-                  animationTo={[{ filter: 'blur(0px)', opacity: 1, y: 0 }]}
-                />
-              </h1>
-              <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-ink-2">{site.lede}</p>
-
-              <dl className="mt-9 flex flex-wrap gap-9">
-                {heroMetrics.map((m) => (
-                  <div key={m.label}>
-                    <dd className="font-serif text-[1.9rem] leading-none tracking-[-0.01em] text-cobalt">
-                      <MetricValue value={m.value} duration={1.2} />
-                    </dd>
-                    <dt className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">
-                      <a href={m.href} className="border-b border-transparent transition-colors hover:border-cobalt hover:text-cobalt">
-                        {m.label} ↓
-                      </a>
-                    </dt>
-                  </div>
-                ))}
-              </dl>
-
-              <div className="mt-9 flex flex-wrap gap-3.5">
-                <a href="#work" className="btn btn-primary">
-                  See the proof →
-                </a>
-                <a href={site.cvUrl} download={site.cvFileName} className="btn btn-ghost">
-                  Download CV
-                </a>
-              </div>
-            </div>
-
-            <Reveal>
-              <EquityCurve />
-            </Reveal>
-          </div>
-        </header>
+      {/* The skip link's target (A-02). The header stays outside main. */}
+      <main id={MAIN_ID} tabIndex={-1}>
+        {/* ---------- HERO: the first screen (plan section 3) ---------- */}
+        <Hero container={CONTAINER} />
 
         {/* ---------- SELECTED WORK ---------- */}
         <section id="work">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Selected work" title="Nine exhibits, one direction." index="02 / EVIDENCE" />
+          <div className={SECTION}>
+            <SectionHeader eyebrow="Selected work" title={selectedWorkTitle()} index="EVIDENCE" />
+
+            {/* One note for every exhibit: lead B until every listed exhibit is lead A. */}
+            <p className="-mt-4 mb-10 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">
+              <span className="font-medium text-ink">{HOW_THESE_WERE_BUILT}</span> {selectedWorkNote()}
+            </p>
 
             <div>
-              {exhibits.map((ex, i) => {
-                const caseLinks = getCaseStudy(ex.slug)?.links ?? []
-                const githubLink = caseLinks.find((l) => l.label === 'GitHub')
-                const liveLink = caseLinks.find((l) => l.label.startsWith('Live'))
+              {work.map((ex, i) => {
                 return (
                 <Fragment key={ex.slug}>
-                <Reveal
-                  as="article"
+                <article
                   className={`grid grid-cols-1 items-start gap-7 py-7 md:grid-cols-[100px_1fr_auto] ${
-                    i === 0 ? 'border-t border-ink' : 'border-t border-hair'
+                    i === 0 ? 'border-t border-ink' : `border-t border-hair ${FADE}`
                   }`}
                 >
                   <div className="pt-1 font-mono text-xs tracking-[0.06em] text-cobalt">
-                    {ex.fig}
-                    <span className="mt-1.5 block text-[10px] uppercase tracking-[0.12em] text-ink-3">{ex.kicker}</span>
+                    {ex.label}
+                    <span className="mt-1.5 block text-xs uppercase tracking-[0.08em] text-ink-3">{ex.kicker}</span>
                   </div>
 
                   <div>
@@ -166,57 +99,30 @@ export default function Home() {
                         {ex.title}
                       </Link>
                     </h3>
-                    <p className="mt-2 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">{ex.blurb}</p>
+                    <p className="mt-2 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">{ex.line}</p>
                     <div className="mt-3.5 flex flex-wrap gap-2">
                       {ex.tags.map((t) => (
-                        <span key={t} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-[11px] text-ink-3">
+                        <span key={t} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-xs text-ink-3">
                           {t}
                         </span>
                       ))}
                     </div>
-                    <div className="mt-4 flex flex-wrap items-center gap-4">
-                      <Link
-                        href={`/projects/${ex.slug}`}
-                        className="font-mono text-xs text-cobalt hover:underline"
-                      >
-                        Open case study →
-                      </Link>
-                      {githubLink && (
-                        <a
-                          href={githubLink.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-xs text-ink-3 hover:text-cobalt"
-                        >
-                          GitHub ↗
-                        </a>
-                      )}
-                      {liveLink && (
-                        <a
-                          href={liveLink.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-xs text-ink-3 hover:text-cobalt"
-                        >
-                          Live ↗
-                        </a>
-                      )}
-                    </div>
+                    <ProjectLinks slug={ex.slug} title={ex.title} className="mt-3" />
                   </div>
 
                   {ex.stats && (
-                    <div className="flex gap-6 md:flex-col md:gap-4 md:pt-1 md:text-right">
+                    <div className="flex flex-wrap gap-x-6 gap-y-4 md:flex-col md:flex-nowrap md:gap-4 md:pt-1 md:text-right">
                       {ex.stats.map((s) => (
                         <div key={s.label}>
-                          <div className="font-serif text-[1.35rem] leading-none tracking-[-0.01em] text-ink">
-                            <MetricValue value={s.value} duration={1.2} />
+                          <div data-stat-value className="whitespace-nowrap font-serif text-[1.35rem] leading-none tracking-[-0.01em] text-ink">
+                            {s.value}
                           </div>
-                          <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{s.label}</div>
+                          <div className="mt-1 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{s.label}</div>
                         </div>
                       ))}
                     </div>
                   )}
-                </Reveal>
+                </article>
                 {ex.slug === 'options-pricing-engine' && (
                   <div className="mb-2 md:ml-[128px]">
                     <Disclosure label="Fig. 02a · Live Black-Scholes price surface" hint="Interactive · WebGL">
@@ -232,31 +138,51 @@ export default function Home() {
               })}
             </div>
 
+            {/* The studies behind the hero number (plan section 4.2): a plain list, not more exhibits. */}
+            <div id="verdicts" className="mt-14 border-t border-ink pt-7">
+              <h3 className="max-w-[40ch] text-balance font-serif text-[1.3rem] font-medium leading-snug tracking-[-0.01em]">
+                {verdictsTitle}
+              </h3>
+              <ul className="mt-5">
+                {verdicts.map((v) => (
+                  <li
+                    key={v.slug}
+                    className="grid grid-cols-1 gap-x-8 gap-y-1 border-t border-hair py-3 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-baseline"
+                  >
+                    <Link
+                      href={`/projects/${v.slug}`}
+                      className="inline-flex min-h-6 items-center self-start font-medium text-ink transition-colors hover:text-cobalt md:self-baseline"
+                    >
+                      {v.study}
+                    </Link>
+                    <span className="text-[0.95rem] leading-relaxed text-ink-2">{v.verdict}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
           </div>
         </section>
 
         {/* ---------- OPEN SOURCE ---------- */}
         <section id="open-source" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Open source" title="Merged upstream, under other people's review." index="03 / UPSTREAM" />
+          <div className={SECTION}>
+            <SectionHeader eyebrow="Open source" title="Merged upstream by other teams’ maintainers." index="UPSTREAM" />
 
-            <Reveal>
-              <p className="-mt-4 mb-10 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2">{ossIntro}</p>
-            </Reveal>
+            <p className={`-mt-4 mb-10 max-w-[64ch] text-[0.95rem] leading-relaxed text-ink-2 ${FADE}`}>{ossIntro}</p>
 
             <div>
               {ossContributions.map((c, i) => (
-                <Reveal
-                  as="article"
+                <article
                   key={c.prUrl}
-                  className={`grid grid-cols-1 items-start gap-4 py-6 md:grid-cols-[180px_1fr_auto] md:gap-7 ${
+                  className={`grid grid-cols-1 items-start gap-4 py-6 md:grid-cols-[180px_1fr_auto] md:gap-7 ${FADE} ${
                     i === 0 ? 'border-t border-ink' : 'border-t border-hair'
                   }`}
                 >
                   <div className="pt-0.5 font-mono text-xs tracking-[0.06em] text-cobalt">
                     {c.repo}
-                    <span className="mt-1.5 block text-[10px] uppercase tracking-[0.12em] text-ink-3">{c.org}</span>
-                    <span className="mt-1 block text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                    <span className="mt-1.5 block text-xs uppercase tracking-[0.08em] text-ink-3">{c.org}</span>
+                    <span className="mt-1 block text-xs uppercase tracking-[0.08em] text-ink-3">
                       Merged {c.merged}
                     </span>
                   </div>
@@ -265,106 +191,65 @@ export default function Home() {
                     href={c.prUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-xs text-cobalt hover:underline md:pt-0.5"
+                    className="inline-flex min-h-6 items-center font-mono text-xs text-cobalt hover:underline md:min-h-0 md:pt-0.5"
                   >
-                    PR {c.prNumber} ↗
+                    PR {c.prNumber}
+                    <span aria-hidden="true">&nbsp;↗</span>
                   </a>
-                </Reveal>
+                </article>
               ))}
             </div>
 
-            <Reveal>
-              <p className="mt-8 font-mono text-[11px] leading-relaxed tracking-[0.02em] text-ink-3">{ossUnderReview}</p>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* ---------- ALSO SHIPPED ---------- */}
-        <section id="also-shipped" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Also shipped" title="The rest of the ledger." index="04 / ARCHIVE" />
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {alsoShipped.map((p, i) => (
-                <Reveal key={p.slug} delay={i * 60} className="border-t border-hair pt-4">
-                  <h4 className="mb-1.5 mt-2 font-semibold">
-                    <Link href={`/projects/${p.slug}`} className="transition-colors hover:text-cobalt">
-                      {p.title}
-                    </Link>
-                  </h4>
-                  <p className="mt-1.5 text-[0.85rem] leading-relaxed text-ink-2">{p.blurb}</p>
-                  <div className="mt-3 flex gap-4 font-mono text-[11px]">
-                    <Link href={`/projects/${p.slug}`} className="text-cobalt hover:underline">
-                      Details →
-                    </Link>
-                    {p.github && (
-                      <a href={p.github} target="_blank" rel="noopener noreferrer" className="text-ink-3 hover:text-cobalt">
-                        GitHub ↗
-                      </a>
-                    )}
-                    {p.live && (
-                      <a href={p.live} target="_blank" rel="noopener noreferrer" className="text-ink-3 hover:text-cobalt">
-                        Live ↗
-                      </a>
-                    )}
-                  </div>
-                </Reveal>
-              ))}
-            </div>
           </div>
         </section>
 
         {/* ---------- EXPERIENCE & EDUCATION ---------- */}
         <section id="experience" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Track record" title="Real work, research, and pressure." index="05 / RECORD" />
+          <div className={SECTION}>
+            <SectionHeader eyebrow="Track record" title="Real work, research, and pressure." index="RECORD" />
 
             <div className="grid grid-cols-1 gap-14 md:grid-cols-2">
               <div>
                 {experience.map((e, i) => (
-                  <Reveal key={e.org} className={`py-5 ${i === 0 ? '' : 'border-t border-hair'}`}>
-                    <div className="font-mono text-[11px] tracking-[0.06em] text-ink-3">
+                  <div key={e.org} className={`py-5 ${FADE} ${i === 0 ? '' : 'border-t border-hair'}`}>
+                    <div className="font-mono text-xs tracking-[0.06em] text-ink-3">
                       {e.when} · {e.location}
                     </div>
-                    <h4 className="mt-1.5 font-semibold">{e.role}</h4>
+                    <h3 className="mt-1.5 font-semibold">{e.role}</h3>
                     <div className="text-sm text-cobalt">{e.org}</div>
-                    <ul className="mt-3 flex flex-col gap-2">
+                    <ul className="marker-list mt-3 flex flex-col gap-2">
                       {e.bullets.map((b, bi) => (
-                        <li key={bi} className="pl-4 text-sm leading-relaxed text-ink-2 [text-indent:-1rem]">
-                          <span className="mr-2 text-cobalt">—</span>
-                          {b}
+                        <li key={bi} className="pl-4 text-sm leading-relaxed text-ink-2">
+                          {b.text}
+                          {b.note && <span className="mt-1 block text-[13px] text-ink-3">{b.note}</span>}
                         </li>
                       ))}
                     </ul>
-                  </Reveal>
+                  </div>
                 ))}
               </div>
 
               <div>
-                <Reveal className="py-5">
-                  <div className="font-mono text-[11px] tracking-[0.06em] text-ink-3">
+                <div className={`py-5 ${FADE}`}>
+                  <div className="font-mono text-xs tracking-[0.06em] text-ink-3">
                     {education.when} · {education.location}
                   </div>
-                  <h4 className="mt-1.5 font-semibold">
-                    {education.degree} – {education.honours}
-                  </h4>
+                  <h3 className="mt-1.5 font-semibold">
+                    {education.degree}, {education.honours}
+                  </h3>
                   <div className="text-sm text-cobalt">{education.org}</div>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-2">
-                    Two live full-stack SaaS products on Next.js, TypeScript, and Supabase, backed by 790+ automated
-                    tests, CI/CD, and Row-Level Security on every table. Final-year project: an automated NASDAQ-100
-                    futures strategy, followed by a six-phase, pre-registered research program that honestly
-                    disproved its backtest edge. Industrial placement: DLT Capital.
-                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-2">{education.summary}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {education.coursework.map((c) => (
-                      <span key={c} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-[11px] text-ink-3">
+                      <span key={c} className="rounded-sm border border-hair px-2.5 py-1 font-mono text-xs text-ink-3">
                         {c}
                       </span>
                     ))}
                   </div>
-                </Reveal>
+                </div>
 
-                <Reveal className="border-t border-hair py-5">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">Certifications</div>
+                <div className={`border-t border-hair py-5 ${FADE}`}>
+                  <div className="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">Certifications</div>
                   <ul className="mt-2.5 flex flex-col gap-1.5">
                     {education.certifications.map((c) => (
                       <li key={c} className="text-sm text-ink-2">
@@ -372,31 +257,87 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
-                </Reveal>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
+        {/* ---------- AI-AGENT-BUILT ---------- */}
+        {/* After his own record and before the archive; no nav item (plan section 4.4). */}
+        <section id="ai-built" className="border-t border-hair">
+          <div className={SECTION}>
+            <AgentBuiltBlock />
+          </div>
+        </section>
+
+        {/* ---------- ARCHIVE ---------- */}
+        {/* One line per project: its name, and its short status in words under it (plan section 4.5). */}
+        <section id="archive" className="border-t border-hair">
+          <div className={SECTION}>
+            <SectionHeader eyebrow="Archive" title={archiveTitle()} index="ARCHIVE" />
+            <ul className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
+              {archive.map((p) => (
+                <li key={p.slug} className="flex flex-col items-start border-t border-hair py-2.5">
+                  <Link
+                    href={`/projects/${p.slug}`}
+                    className="inline-flex min-h-6 items-center font-medium text-ink transition-colors hover:text-cobalt"
+                  >
+                    {p.title}
+                  </Link>
+                  <span className="text-sm text-ink-3">{shortStatus(p.status)}</span>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/archive"
+              className="mt-8 inline-flex min-h-6 items-center font-mono text-xs uppercase tracking-[0.08em] text-cobalt hover:underline"
+            >
+              Full archive<span aria-hidden="true">&nbsp;→</span>
+            </Link>
+          </div>
+        </section>
+
         {/* ---------- SKILLS ---------- */}
         <section id="skills" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
-            <SectionHeader eyebrow="Toolbox" title="The stack I can actually work in." index="06 / STACK" />
+          <div className={SECTION}>
+            <SectionHeader eyebrow="Stack" title="What I build with" index="STACK" />
 
-            <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-              {skillGroups.map((g, i) => (
-                <Reveal key={g.name} delay={i * 60}>
-                  <h5 className="mb-3.5 border-b border-hair pb-2.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">
+            <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
+              {skillGroups.map((g) => (
+                <div key={g.name} className={FADE}>
+                  <h3 className="mb-3.5 border-b border-hair pb-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink-3">
                     {g.name}
-                  </h5>
+                  </h3>
+                  {g.note && <p className="mb-3.5 text-[13px] leading-snug text-ink-2">{g.note}</p>}
                   <ul className="flex flex-col gap-2">
-                    {g.items.map((s) => (
-                      <li key={s} className="text-sm text-ink">
-                        {s}
-                      </li>
-                    ))}
+                    {g.items.map((s) => {
+                      // Each working-knowledge language links a project on this site that uses it.
+                      const project = g.linkProjects && s.project ? getCaseStudy(s.project) : undefined
+                      return (
+                        <li
+                          key={s.name}
+                          className={
+                            g.name === STRONGEST_LANGUAGE
+                              ? 'font-serif text-[1.35rem] leading-tight text-ink'
+                              : 'text-sm text-ink'
+                          }
+                        >
+                          {s.name}
+                          {s.detail && <span className="mt-2 block font-sans text-[13px] leading-snug text-ink-2">{s.detail}</span>}
+                          {project && (
+                            <Link
+                              href={`/projects/${project.slug}`}
+                              className="block text-[13px] leading-snug text-ink-3 transition-colors hover:text-cobalt"
+                            >
+                              {project.title}
+                            </Link>
+                          )}
+                        </li>
+                      )
+                    })}
                   </ul>
-                </Reveal>
+                </div>
               ))}
             </div>
           </div>
@@ -404,19 +345,18 @@ export default function Home() {
 
         {/* ---------- CHARACTER ---------- */}
         <section id="character" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
+          <div className={SECTION}>
             <SectionHeader
               eyebrow="The stuff that changes how I work"
               title="Composure, tested three ways."
-              index="07 / CHARACTER"
+              index="CHARACTER"
             />
             <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
-              {character.map((c, i) => (
-                <Reveal key={c.title} delay={i * 80} className="border-t border-ink pt-5">
-                  <div className="font-mono text-xs tracking-[0.06em] text-cobalt">0{i + 1}</div>
-                  <h4 className="mb-2.5 mt-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink">{c.title}</h4>
+              {character.map((c) => (
+                <div key={c.title} className={`border-t border-ink pt-5 ${FADE}`}>
+                  <h3 className="mb-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink">{c.title}</h3>
                   <p className="text-[0.95rem] leading-relaxed text-ink-2">{c.copy}</p>
-                </Reveal>
+                </div>
               ))}
             </div>
           </div>
@@ -424,42 +364,37 @@ export default function Home() {
 
         {/* ---------- CONTACT ---------- */}
         <section id="contact" className="border-t border-hair">
-          <div className={`${CONTAINER} py-20 md:py-28`}>
+          <div className={SECTION}>
             <span className="eyebrow">Get in touch</span>
-            <h2 className="mt-3.5 max-w-[16ch] text-balance font-serif text-[clamp(1.9rem,5vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.02em]">
+            {/* Below the h1 at every width (40 px from 1024, 48 px from 1280). */}
+            <h2 className="mt-3.5 max-w-[16ch] text-balance font-serif text-[30px] font-medium leading-[1.05] tracking-[-0.02em] sm:text-[36px] xl:text-[42px]">
               Hiring a graduate engineer? <em className="italic text-cobalt">Let&rsquo;s talk.</em>
             </h2>
-            <p className="mt-5 max-w-[52ch] text-ink-2">
-              Available now in Dublin, or remote across the EU and UK. Graduate software engineering, quantitative
-              development, AI, fintech, and data-tooling roles. Best next step is email or LinkedIn.
-            </p>
+            <p className="mt-5 max-w-[52ch] text-ink-2">{contactParagraph}</p>
+            {/* On a narrow phone the address breaks after the @ and stays inside the viewport. */}
             <a
               href={`mailto:${site.email}`}
-              className="mt-8 inline-block border-b border-cobalt/25 font-serif text-[clamp(1.25rem,3vw,1.9rem)] text-cobalt transition-colors hover:border-cobalt"
+              className="mt-8 inline-block max-w-full border-b border-cobalt/25 font-serif text-[clamp(1.25rem,3vw,1.9rem)] text-cobalt transition-colors [overflow-wrap:anywhere] hover:border-cobalt"
             >
-              {site.email}
+              {emailUser}@<wbr />
+              {emailDomain}
             </a>
             <div className="mt-8 flex flex-wrap gap-6 font-mono text-[13px] text-ink-2">
-              <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-cobalt">
-                LinkedIn ↗
+              <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center hover:text-cobalt">
+                LinkedIn<span aria-hidden="true">&nbsp;↗</span>
               </a>
-              <a href={site.github} target="_blank" rel="noopener noreferrer" className="hover:text-cobalt">
-                GitHub ↗
+              <a href={site.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center hover:text-cobalt">
+                GitHub<span aria-hidden="true">&nbsp;↗</span>
               </a>
-              <a href={site.cvUrl} download={site.cvFileName} className="hover:text-cobalt">
+              <a href={site.cvUrl} download={site.cvFileName} className="inline-flex min-h-6 items-center hover:text-cobalt">
                 Download CV
               </a>
             </div>
           </div>
         </section>
-
-        <footer className="border-t border-hair">
-          <div className={`${CONTAINER} flex flex-col items-center justify-between gap-3 py-9 font-mono text-[11px] tracking-[0.04em] text-ink-3 sm:flex-row`}>
-            <span>© 2026 Aleksandrs Drozdovs</span>
-            <span>Built with Next.js · Tailwind · Deployed on Vercel</span>
-          </div>
-        </footer>
       </main>
+
+      <SiteFooter />
     </>
   )
 }

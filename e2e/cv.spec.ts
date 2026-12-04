@@ -24,6 +24,25 @@ test('every CV control on / points at /cv.pdf', async ({ page }) => {
   }
 })
 
+// A case study is a landing page (plan section 3): a reader who arrives from a
+// shared link sees a CV control at scroll 0, at every width, without opening
+// anything, and it saves under his name.
+for (const route of ['/projects/jobq', '/archive']) {
+  test(`a CV control is in view at scroll 0 and saves under his name: ${route}`, async ({ page }) => {
+    await page.goto(route)
+    const controls = page.getByRole('link', { name: /\bCV\b/ })
+    let inView = 0
+    for (const control of await controls.all()) {
+      if (!(await control.isVisible())) continue
+      await expect(control).toHaveAttribute('href', '/cv.pdf')
+      await expect(control).toHaveAttribute('download', CV_FILE_NAME)
+      const box = (await control.boundingBox())!
+      if (box.y >= 0 && box.y + box.height <= page.viewportSize()!.height) inView++
+    }
+    expect(inView, 'a CV control fully in view at scroll 0').toBeGreaterThan(0)
+  })
+}
+
 test(`the CV saves as ${CV_FILE_NAME}`, async ({ page }) => {
   const where = { route: '/', viewport: viewportName(page.viewportSize()!), mode: 'default' as const }
   // While the check is listed in e2e/known-failures.json, the file must save

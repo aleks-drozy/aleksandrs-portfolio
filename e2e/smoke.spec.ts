@@ -1,14 +1,18 @@
 import { expect, test } from '@playwright/test'
 import { compareConsole } from './helpers/known-failures'
 import { describeModes, figureKind, runsScripts, SMOKE_MODES, type Mode } from './helpers/modes'
-import { documentSize, openFigurePanels, revealAll, trackNetwork, watchPage, type PageProblem } from './helpers/page'
+import { documentSize, fontsReady, openFigurePanels, revealAll, trackNetwork, watchPage, type PageProblem } from './helpers/page'
 import { CHECKED_ROUTES, expectedStatus, NOT_FOUND_ROUTE } from './helpers/routes'
 import { viewportName } from './helpers/viewports'
 
 // V-06: no console errors and no failed requests on any checked route, in
 // every mode. The only failures a mode may cause are its own: JavaScript off
 // refuses script requests, and blocked-chunks aborts every script chunk.
-// Also logs the homepage height for M-09.
+// Also M-09: logs the homepage height, and fails when the homepage is not
+// shorter than it was at c2d2176 at either end (panels closed).
+
+// The homepage height at c2d2176 (plan section 5.4, M-09), by viewport.
+const HOMEPAGE_BASELINE: Record<string, number> = { '375x812': 17_322, '1440x900': 9_992 }
 
 // The script chunks that blocked-chunks mode aborts (SCRIPT_CHUNKS in helpers/modes.ts).
 const SCRIPT_CHUNK_URL = /\/_next\/static\/chunks\/[^/?#]+\.js(\?|#|$)/
@@ -57,8 +61,12 @@ describeModes(SMOKE_MODES, (mode) => {
       const viewport = viewportName(page.viewportSize()!)
       if (runsScripts(mode)) await revealAll(page)
       if (route === '/') {
+        await fontsReady(page)
         const { scrollHeight } = await documentSize(page)
         testInfo.annotations.push({ type: 'homepage-height', description: `${scrollHeight} px at ${viewport}, mode ${mode}, panels closed` })
+        // M-09: shorter than the c2d2176 baseline at both ends.
+        const baseline = HOMEPAGE_BASELINE[viewport]
+        if (baseline) expect(scrollHeight, `the homepage at ${viewport} should be shorter than the ${baseline} px baseline`).toBeLessThan(baseline)
       }
       if (runsScripts(mode)) await openFigurePanels(page, figureKind(mode))
       await network.quiet()

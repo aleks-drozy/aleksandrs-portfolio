@@ -1,4 +1,4 @@
-# Portfolio Redesign — Design Spec
+# Portfolio Redesign: Design Spec
 
 **Date:** 2026-04-17
 **Owner:** Aleksandrs Drozdovs
@@ -11,7 +11,7 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 ## Goals
 
 1. Signal competence to both **tech** hiring managers and **quant/finance** recruiters in a single artefact.
-2. Convert the FYP Trading Strategy from a card into a dedicated case study — the highest-leverage single change.
+2. Convert the FYP Trading Strategy from a card into a dedicated case study: the highest-leverage single change.
 3. Elevate visual craft to a level that signals "this person can design/build real product UX."
 4. Keep the site fast, accessible, and maintainable.
 
@@ -20,7 +20,7 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 - No CMS, no backend, no database. Content lives in typed TS modules.
 - No live trading data feeds. The trading metrics are static numbers.
 - No analytics or tracking in the first pass.
-- No dark/light toggle — dark only.
+- No dark/light toggle: dark only.
 
 ## Audience & Priorities
 
@@ -28,16 +28,16 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 
 ## Visual Direction
 
-**Finance-Tech Hybrid** — structured, data-dense, dark base, single teal accent. Reads professional to both audiences without committing fully to a developer gradient or a trading-terminal amber.
+**Finance-Tech Hybrid**: structured, data-dense, dark base, single teal accent. Reads professional to both audiences without committing fully to a developer gradient or a trading-terminal amber.
 
 ## Scope
 
-**Full Premium** — home page redesign + dedicated FYP case study + detail pages for the two smaller projects + `/writings` stub + craft touches (view transitions, count-up metrics, animated equity curve SVG).
+**Full Premium**: home page redesign + dedicated FYP case study + detail pages for the two smaller projects + `/writings` stub + craft touches (view transitions, count-up metrics, animated equity curve SVG).
 
 **Phasing:**
-1. Phase 1 — Home page end-to-end (this is what the user asked to start with).
-2. Phase 2 — `/projects/fyp-trading-strategy` case study page.
-3. Phase 3 — `/projects/[slug]` detail pages + `/writings` stub.
+1. Phase 1: Home page end-to-end (this is what the user asked to start with).
+2. Phase 2: `/projects/fyp-trading-strategy` case study page.
+3. Phase 3: `/projects/[slug]` detail pages + `/writings` stub.
 
 ## Visual System
 
@@ -53,7 +53,7 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 | `text-primary` | `#f1f5f9` | Headings, key numbers |
 | `text-secondary` | `#94a3b8` | Body copy |
 | `text-muted` | `#475569` | Labels, captions |
-| `accent` | `#2dd4bf` | Single accent — CTAs, links, highlights, status dot |
+| `accent` | `#2dd4bf` | Single accent: CTAs, links, highlights, status dot |
 | `signal-green` | `#22c55e` | Positive metrics, "open to opportunities" pill |
 | `signal-red` | `#ef4444` | Negative metrics (e.g. drawdown if shown negatively) |
 | `signal-gold` | `#fbbf24` | Sparing, for hero numbers only |
@@ -62,10 +62,10 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 
 ### Typography
 
-- **Display:** Geist Sans — 700/800 only, `letter-spacing: -0.02em` at ≥32px.
-- **Body:** Inter — 400/500.
-- **Mono:** Geist Mono — 500, for metric values, labels, code.
-- **Numbers:** `font-feature-settings: 'tnum' 1, 'ss01' 1;` globally — tabular figures for every numeral on the page.
+- **Display:** Geist Sans: 700/800 only, `letter-spacing: -0.02em` at ≥32px.
+- **Body:** Inter: 400/500.
+- **Mono:** Geist Mono: 500, for metric values, labels, code.
+- **Numbers:** `font-feature-settings: 'tnum' 1, 'ss01' 1;` globally: tabular figures for every numeral on the page.
 - **Scale (px):** 12, 14, 16, 18, 24, 32, 48, 64, 80. No sizes outside this set.
 - **Line heights:** 1.2 headlines, 1.5 body, 1.4 tight UI.
 
@@ -79,7 +79,7 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 ### Motion
 
 - Easing: `cubic-bezier(0.22, 1, 0.36, 1)` (ease-out-expo) for entrances.
-- Durations: **350–450ms** for reveals, 200ms for micro-interactions (hover/focus).
+- Durations: **350 to 450ms** for reveals, 200ms for micro-interactions (hover/focus).
 - Reveal pattern: 24px y-offset, opacity 0→1, triggered once at 20% viewport.
 - Count-up animation on the three hero stats (`framer-motion` `useMotionValue` + `animate`).
 - View transitions between home and case study (`next-view-transitions` or Next.js App Router `viewTransition`).
@@ -89,39 +89,39 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 
 ### Routes
 
-- `/` — home, all home sections.
-- `/projects/fyp-trading-strategy` — full case study (Phase 2).
-- `/projects/gym-membership` — detail (Phase 3).
-- `/projects/login-signup` — detail (Phase 3).
-- `/writings` — index stub, empty state "Writings coming soon" (Phase 3).
+- `/`: home, all home sections.
+- `/projects/fyp-trading-strategy`: full case study (Phase 2).
+- `/projects/gym-membership`: detail (Phase 3).
+- `/projects/login-signup`: detail (Phase 3).
+- `/writings`: index stub, empty state "Writings coming soon" (Phase 3).
 
 ### Navigation
 
 - Sticky, backdrop blur on scroll, 64px height.
 - Left: `Aleksandrs D.` wordmark (text-primary, weight 700) + green-dot pill `● Open to opportunities` (signal-green dot, text-muted label, surface bg, border).
 - Centre: `Work · Experience · About · Writings · Contact` (text-secondary, hover text-primary; active section = text-primary + 2px underline in accent).
-- Right: `Download CV` — outline button, accent border on hover.
+- Right: `Download CV`: outline button, accent border on hover.
 - Mobile: hamburger → right-side drawer (existing pattern is fine).
 
 ### Home Section Order
 
-1. **Hero** — dual-identity headline, status pill, 3 hero stats with count-up.
-2. **Featured Work** — FYP strategy large card + animated equity curve + "Read case study →" CTA.
-3. **Experience** — vertical timeline, compact.
-4. **Education** — Maynooth + coursework chips + GPA.
-5. **Skills** — grouped (Languages / Frameworks / Tools), now with TypeScript, SQL, Git, Node.js added.
-6. **Other Projects** — 2 cards, each linking to its detail page.
-7. **Beyond The Code** — Judo + Algo Trading only (Fashion removed), each expanded.
-8. **Contact** — email button + social icons.
+1. **Hero**: dual-identity headline, status pill, 3 hero stats with count-up.
+2. **Featured Work**: FYP strategy large card + animated equity curve + "Read case study →" CTA.
+3. **Experience**: vertical timeline, compact.
+4. **Education**: Maynooth + coursework chips + GPA.
+5. **Skills**: grouped (Languages / Frameworks / Tools), now with TypeScript, SQL, Git, Node.js added.
+6. **Other Projects**: 2 cards, each linking to its detail page.
+7. **Beyond The Code**: Judo + Algo Trading only (Fashion removed), each expanded.
+8. **Contact**: email button + social icons.
 
 ## Page Specs
 
 ### Home / Hero
 
 - Min height `calc(100vh - 64px)`, vertically centred content.
-- Status pill (small, above H1): `● Open to opportunities` — signal-green 6px dot with subtle pulse, text-muted label, surface bg, border.
+- Status pill (small, above H1): `● Open to opportunities`: signal-green 6px dot with subtle pulse, text-muted label, surface bg, border.
 - Eyebrow label (mono, 12px, text-muted, letter-spacing widest): `SOFTWARE ENGINEER + QUANT DEVELOPER`.
-- H1 (display, 64–80px, text-primary): `Building at the intersection of` **`code and markets.`** — accent-coloured phrase, no gradient swap (flat teal).
+- H1 (display, 64 to 80px, text-primary): `Building at the intersection of` **`code and markets.`**, accent-coloured phrase, no gradient swap (flat teal).
 - Sub-copy (body, 18px, text-secondary, max-width 560px, leading-relaxed): "Final year Computer Science & Software Engineering @ Maynooth. I build software, trade NASDAQ-100 futures on a funded account, and throw people for fun."
 - **Three hero stat cards** in a row (surface bg, border, 16px radius, 24px padding):
   | Value | Label |
@@ -140,8 +140,8 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 
 - Full-width card, surface bg, border, border-top accent 2px line.
 - Two-column on desktop (55/45), stacked on mobile.
-  - **Left:** label `FEATURED CASE STUDY`, H2 title "Algorithmic Trading Strategy — NASDAQ-100 Futures", 2–3 sentence summary, tag chips (PineScript v6 · TradingView · Algorithmic Trading · SMC), `Read case study →` link + `GitHub ↗` link.
-  - **Right:** animated equity-curve SVG — a simple path that draws on viewport enter (stroke-dasharray animation, 1200ms). Placeholder shape derived from realistic equity growth; final version uses real data points from the backtest when user provides them.
+  - **Left:** label `FEATURED CASE STUDY`, H2 title "Algorithmic Trading Strategy: NASDAQ-100 Futures", 2 to 3 sentence summary, tag chips (PineScript v6 · TradingView · Algorithmic Trading · SMC), `Read case study →` link + `GitHub ↗` link.
+  - **Right:** animated equity-curve SVG: a simple path that draws on viewport enter (stroke-dasharray animation, 1200ms). Placeholder shape derived from realistic equity growth; final version uses real data points from the backtest when user provides them.
 - Below the two-column: a 4-up metric strip (Win Rate, Max Drawdown, Sharpe Ratio, Trades) same style as Hero stats but smaller (24px values).
 
 ### Experience (timeline)
@@ -149,15 +149,15 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 - Section label `EXPERIENCE` (mono, muted), H2 "Where I've worked" (or similar user-driven copy).
 - Vertical timeline, left rail 1px border with accent dots at each entry.
 - Each entry: role title + company (text-primary, 18px, 700), dates (mono, 12px, muted), 2-bullet summary (text-secondary, 14px).
-- **Content provided by user** — currently unknown; spec leaves typed `experience[]` array in `src/lib/data.ts` for user to fill.
+- **Content provided by user**: currently unknown; spec leaves typed `experience[]` array in `src/lib/data.ts` for user to fill.
 
 ### Education
 
 - Section label `EDUCATION`, H2 "Education".
 - Single card, surface bg, border.
 - Left: institution + degree (text-primary 18px 700), dates (mono 12px muted), GPA badge (accent border, accent text).
-- Right: coursework chips — small pills (surface-elevated bg, border, mono 11px text-secondary), wrap grid.
-- **Content provided by user** — GPA value, coursework list. Placeholder list seeded in `data.ts` with common relevant courses (Data Structures, Algorithms, Stats, Discrete Math, ML).
+- Right: coursework chips: small pills (surface-elevated bg, border, mono 11px text-secondary), wrap grid.
+- **Content provided by user**: GPA value, coursework list. Placeholder list seeded in `data.ts` with common relevant courses (Data Structures, Algorithms, Stats, Discrete Math, ML).
 
 ### Skills
 
@@ -177,17 +177,17 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 ### Beyond The Code (trimmed)
 
 - Two panels only (Judo, Algo Trading). Fashion removed.
-- Each panel expanded to a richer narrative (4–5 sentences):
+- Each panel expanded to a richer narrative (4 to 5 sentences):
   - **Judo:** 16 years, black belt (year), Irish national medal placings (years). Discipline narrative.
   - **Algo Trading:** funded account with real payouts, NQ futures focus, connection between quantitative thinking and engineering.
-- **Content provided by user** — specific medal years/placings, funded-account firm name (if disclosable).
+- **Content provided by user**: specific medal years/placings, funded-account firm name (if disclosable).
 
 ### Contact
 
 - Centred, max-w 600px.
 - Label + H2 ("Let's talk.").
 - Sub-copy: "Open to new graduate software engineering and quantitative developer roles for 2026."
-- Email button (surface, border, accent on hover) + three social icons (GitHub, LinkedIn, Instagram — keep Instagram link since it's the public handle but remove the fashion framing in copy).
+- Email button (surface, border, accent on hover) + three social icons (GitHub, LinkedIn, Instagram; keep Instagram link since it's the public handle but remove the fashion framing in copy).
 
 ## Case Study Page (Phase 2)
 
@@ -195,20 +195,20 @@ Current portfolio is a competent single-page Next.js/Tailwind site (Hero, About,
 
 1. Back link (`← All projects`).
 2. Eyebrow label, H1, tag chips, meta row (date, status, code link).
-3. **Metric strip** — 4 cards: Win Rate, Max Drawdown, Sharpe Ratio, Trades.
-4. **Equity curve** — full-width animated SVG using real data points.
+3. **Metric strip**: 4 cards: Win Rate, Max Drawdown, Sharpe Ratio, Trades.
+4. **Equity curve**: full-width animated SVG using real data points.
 5. **Sections** (H2 per):
-   - Thesis — what market hypothesis the strategy exploits.
-   - Methodology — IFVG + CSD confirmation entries, NY morning session, 28-minute execution window.
-   - Risk management — position sizing, stop logic, max daily loss.
-   - Results — full backtest breakdown.
-   - What I learned — candid engineering + trading reflections.
-6. Footer CTA — `Back to home` / `View code on GitHub`.
+   - Thesis: what market hypothesis the strategy exploits.
+   - Methodology: IFVG + CSD confirmation entries, NY morning session, 28-minute execution window.
+   - Risk management: position sizing, stop logic, max daily loss.
+   - Results: full backtest breakdown.
+   - What I learned: candid engineering + trading reflections.
+6. Footer CTA: `Back to home` / `View code on GitHub`.
 
 ## Detail Pages & Writings (Phase 3)
 
-- `/projects/[slug]` — one lightweight template, driven by the `projects[]` data. Hero + tags + description + GitHub link + any screenshots.
-- `/writings` — empty state: H1 "Writings", muted paragraph "Long-form posts on markets, engineering, and the intersection of the two. Coming soon.", no list yet.
+- `/projects/[slug]`: one lightweight template, driven by the `projects[]` data. Hero + tags + description + GitHub link + any screenshots.
+- `/writings`: empty state: H1 "Writings", muted paragraph "Long-form posts on markets, engineering, and the intersection of the two. Coming soon.", no list yet.
 
 ## Technical Notes
 
@@ -234,8 +234,8 @@ To be filled in once home scaffold ships; blockers on final polish:
 
 ## Open Questions (none blocking Phase 1)
 
-- Case study — does Aleksandrs have a rendered backtest report PDF he'd like embedded?
-- Writings — any draft posts to land before the stub is published, or keep empty?
+- Case study: does Aleksandrs have a rendered backtest report PDF he'd like embedded?
+- Writings: any draft posts to land before the stub is published, or keep empty?
 
 ## Success Criteria
 

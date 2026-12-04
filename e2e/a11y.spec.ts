@@ -4,7 +4,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { compareAxe } from './helpers/known-failures'
 import { describeModes, figureKind, THREE_MODES } from './helpers/modes'
-import { openFigurePanels, revealAll } from './helpers/page'
+import { openFigurePanels, revealAll, showAtRest } from './helpers/page'
 import { CHECKED_ROUTES, expectedStatus } from './helpers/routes'
 import { viewportName } from './helpers/viewports'
 
@@ -21,6 +21,9 @@ describeModes(THREE_MODES, (mode) => {
       expect(response?.status()).toBe(expectedStatus(route))
       await openFigurePanels(page, figureKind(mode))
       await revealAll(page)
+      // axe skips a block at opacity 0, so every faded block is scanned as it
+      // shows once scrolled to (WP-09 made the fade follow the scroll position).
+      await showAtRest(page)
 
       const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
 
@@ -46,4 +49,23 @@ describeModes(THREE_MODES, (mode) => {
       expect(problems, problems.join('\n')).toEqual([])
     })
   }
+})
+
+// One scan with the scroll effect live, as a reader meets it (round-2
+// accessibility review: name the scroll state of every scan). The scans
+// above put every block at rest; this one leaves the effect running and
+// stops at a named place: Experience at the top of the viewport, under the
+// header, so the blocks below it are still entering. Default mode.
+const LIVE_AT = '#experience'
+
+test(`axe with the scroll effect live, scrolled to ${LIVE_AT}: /`, async ({ page }) => {
+  const response = await page.goto('/', { waitUntil: 'networkidle' })
+  expect(response?.status()).toBe(200)
+  await page.locator(LIVE_AT).evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await page.waitForTimeout(200)
+
+  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
+  const viewport = viewportName(page.viewportSize()!)
+  const problems = compareAxe(results.violations, { route: '/', viewport, mode: 'default' })
+  expect(problems, problems.join('\n')).toEqual([])
 })

@@ -1,54 +1,7 @@
 {
-  "about": "Failures that exist on master at c2d2176, measured on Windows and on the Linux CI runner on 2026-12-01 and 2026-12-02. The list may only shrink: a failure not listed here fails the run, and an entry that no longer fails fails the run until it is deleted. Each entry names the work package that removes it (owner). Scopes, where each section can match, and the rules are in e2e/helpers/known-failures.ts. The list is empty by the end of WP-11a.",
-  "axe": [
-    {
-      "rule": "heading-order",
-      "nodes": 4,
-      "routes": ["/"],
-      "owner": "WP-11a",
-      "note": "Heading levels skip from h2 to h4 and h5 on the homepage."
-    },
-    {
-      "rule": "scrollable-region-focusable",
-      "nodes": 1,
-      "routes": ["/"],
-      "viewports": ["375x812"],
-      "modes": ["reduced-motion", "no-webgl"],
-      "owner": "WP-11b",
-      "note": "The static Fig. 02b figure has a sideways scrolling region (.overflow-x-auto) that keyboard users cannot reach. The plan fixes it in WP-11b, but WP-11a needs this list empty; a plan amendment that moves it into WP-11a is asked for in the pull request."
-    },
-    {
-      "rule": "landmark-one-main",
-      "nodes": 1,
-      "routes": ["/this-page-does-not-exist"],
-      "owner": "WP-11a",
-      "note": "The default not-found page has no main landmark."
-    },
-    {
-      "rule": "region",
-      "nodes": 2,
-      "routes": ["/this-page-does-not-exist"],
-      "owner": "WP-11a",
-      "note": "The default not-found page has content outside any landmark."
-    }
-  ],
-  "scrollWidth": [
-    {
-      "scrollWidth": { "linux": 389, "win32": 382 },
-      "routes": ["/"],
-      "viewports": ["320x256", "360x640", "375x812"],
-      "owner": "WP-12a",
-      "note": "The contact email link runs past the viewport. The line renders 7 px wider on the Linux CI runner than on Windows."
-    }
-  ],
-  "console": [
-    {
-      "text": "Minified React error #418",
-      "routes": ["/", "/projects/options-pricing-engine", "/projects/fyp-trading-strategy", "/projects/jobq"],
-      "modes": ["reduced-motion"],
-      "owner": "WP-09",
-      "note": "Hydration text mismatch with reduced motion on: the count-up numbers (MetricValue) render the counter on the server and plain text on the client. WP-09 removes them."
-    }
-  ],
+  "about": "Failures that exist on master at c2d2176, measured on Windows and on the Linux CI runner on 2026-12-01 and 2026-12-02. The list may only shrink: a failure not listed here fails the run, and an entry that no longer fails fails the run until it is deleted. Each entry names the work package that removes it (owner). Scopes, where each section can match, and the rules are in e2e/helpers/known-failures.ts. Empty since WP-11a: the heading levels on / and the Fig. 02b values table region are fixed.",
+  "axe": [],
+  "scrollWidth": [],
+  "console": [],
   "checks": []
 }

@@ -5,8 +5,8 @@ import { CHECKED_ROUTES } from './helpers/routes'
 
 // R-03 (plan section 5.6): no smooth scrolling anywhere. In-page jumps land at
 // once, and after following an exhibit link with Enter the new page is at the
-// top and the route announcer names the new page. The skip link assertion
-// joins in WP-11a.
+// top, its first Tab stop is the skip link (added in WP-11a) and the route
+// announcer names the new page.
 //
 // Runs with and without reduced motion: neither may animate a scroll.
 
@@ -121,7 +121,7 @@ describeModes(['default', 'reduced-motion'], () => {
     ).toBeLessThanOrEqual(LANDING_TOLERANCE)
   })
 
-  test('following an exhibit link with Enter lands at the top and announces the new page by its title or h1', async ({ page }) => {
+  test('following an exhibit link with Enter lands at the top, starts Tab at the skip link and announces the new page by its title or h1', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' })
     const homeTitle = await page.title()
 
@@ -166,5 +166,39 @@ describeModes(['default', 'reduced-motion'], () => {
     // site, so either is accepted; nothing else is. WP-13 gives every route its
     // own title and tightens this to the title alone.
     await expect(page.locator('#__next-route-announcer__')).toHaveText(new RegExp(`^(${escapeRegExp(newTitle)}|${escapeRegExp(heading)})$`))
+
+    // The first Tab stop on the new page is its skip link, shown on focus,
+    // and the page is still at the top.
+    await page.keyboard.press('Tab')
+    const skip = page.getByRole('link', { name: 'Skip to main content' })
+    await expect(skip).toBeFocused()
+    await expect(skip).toBeInViewport()
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
+  // A link back to a place on the homepage keeps the keyboard there: after
+  // Enter on "Back to all work" (/#work) the page is at #work and the next Tab
+  // goes into it, as on a fresh load of /#work, not back to the skip link.
+  test('following a link to /#work with Enter starts Tab inside #work', async ({ page }) => {
+    await page.goto('/projects/jobq', { waitUntil: 'networkidle' })
+    const back = page.locator('main a[href="/#work"]').last()
+    await hydrated(back)
+    await back.focus()
+    await page.evaluate(() => ((window as unknown as Record<string, boolean>).__beforeRouteChange = true))
+    await page.keyboard.press('Enter')
+    await page.waitForURL((url) => url.pathname === '/' && url.hash === '#work')
+    expect(
+      await page.evaluate(() => (window as unknown as Record<string, boolean>).__beforeRouteChange === true),
+      'Enter on the link should navigate on the client, without a full reload',
+    ).toBe(true)
+    await scrollsSettled(page)
+    await expect.poll(() => page.locator('#work').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(200)
+
+    await page.keyboard.press('Tab')
+    const inWork = await page.evaluate(() => {
+      const el = document.activeElement
+      return { inside: !!el && !!document.getElementById('work')?.contains(el), name: (el?.textContent ?? '').trim().slice(0, 40) }
+    })
+    expect(inWork.inside, `the next Tab landed on "${inWork.name}", outside #work`).toBe(true)
   })
 })

@@ -1,13 +1,13 @@
 import { expect, type Download, type Locator, type Page, type Request } from '@playwright/test'
 import { WEBGL_REQUEST_COUNTER } from './modes'
 
-// Disclosure buttons (Fig. 02a, Fig. 02b) carry aria-controls; the menu button does not.
+// Disclosure buttons (Fig. 02a, Fig. 02b) in main. The menu button carries
+// aria-controls too, but it sits in the header, outside main.
 const CLOSED_DISCLOSURE = 'main button[aria-expanded="false"][aria-controls]'
 
 // Waits until React has hydrated the element and the main thread is idle.
 // Before that, a click is handled by the server HTML alone: a disclosure
-// button does nothing, a link does a full page load, and under reduced motion
-// the hydration mismatch that WP-09 removes swaps the page's DOM mid jump.
+// button does nothing and a link does a full page load.
 export async function hydrated(locator: Locator): Promise<void> {
   await expect
     .poll(() => locator.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactProps$'))), {
@@ -97,8 +97,12 @@ export async function openFigurePanels(page: Page, kind: 'webgl' | 'fallback'): 
   return panelIds.length
 }
 
-// Scrolls through the whole page so scroll-triggered blocks reveal themselves,
-// returns to the top, and waits for finite animations and transitions to end.
+// Scrolls through the whole page so anything that loads or starts on scroll
+// does, returns to the top, and waits for time-based animations and
+// transitions to end. The CSS scroll effect (WP-09) follows the scroll
+// position, so back at the top the blocks below the first screen sit 8 px low
+// again; a check that reads every block as a visitor sees it once scrolled to
+// calls showAtRest() as well.
 export async function revealAll(page: Page): Promise<void> {
   await page.evaluate(async () => {
     // 'instant' overrides any CSS smooth scrolling, so each jump lands at once.
@@ -115,8 +119,22 @@ export async function revealAll(page: Page): Promise<void> {
   await settleAnimations(page)
 }
 
-// Waits until no finite animation or transition is running, and stays quiet
-// for three checks in a row, so a transition that starts late is caught too.
+// The class of the CSS scroll effect (globals.css). It moves a block 8 px and
+// never touches its opacity.
+export const SCROLL_FADE = 'scroll-fade'
+
+// Puts every scroll effect block in the state it reaches once scrolled into
+// view (no offset), whatever the scroll position. For checks that read the
+// whole page at once, such as the axe scan: the effect itself is
+// checked by e2e/scroll-fade.spec.ts.
+export async function showAtRest(page: Page): Promise<void> {
+  await page.addStyleTag({ content: `.${SCROLL_FADE} { animation: none !important; }` })
+}
+
+// Waits until no time-based animation or transition is running, and stays
+// quiet for three checks in a row, so a transition that starts late is caught
+// too. Scroll-driven animations (the scroll fade) follow the scroll position,
+// not time, so they are not waited for.
 export async function settleAnimations(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const pause = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)))
@@ -124,6 +142,7 @@ export async function settleAnimations(page: Page): Promise<void> {
     for (let i = 0; i < 200 && quiet < 3; i++) {
       const running = document
         .getAnimations()
+        .filter((a) => a.timeline === document.timeline)
         .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity)
       if (running.length === 0) {
         quiet++
@@ -187,4 +206,59 @@ export function waitForAnyDownload(page: Page, timeout = 15_000): Promise<Downlo
     page.once('download', done)
     context.on('page', (opened) => opened.once('download', done))
   })
+}
+
+// The characters on each line of an element's text, each line trimmed, so a
+// space where the line breaks is not counted.
+export function lineTexts(locator: Locator): Promise<string[]> {
+  return locator.evaluate((el) => {
+    const lines: { top: number; text: string }[] = []
+    const range = document.createRange()
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent ?? ''
+      for (let i = 0; i < text.length; i++) {
+        range.setStart(node, i)
+        range.setEnd(node, i + 1)
+        const rect = [...range.getClientRects()].find((r) => r.height > 0)
+        if (!rect) continue
+        const line = lines.find((l) => Math.abs(l.top - rect.top) < rect.height / 2)
+        if (line) line.text += text[i]
+        else lines.push({ top: rect.top, text: text[i] })
+      }
+    }
+    return lines.sort((a, b) => a.top - b.top).map((l) => l.text.trim())
+  })
+}
+
+// Resolves once the page's web fonts have loaded, so text is measured in the
+// face it is shown in.
+export async function fontsReady(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
+}
+
+// How many line boxes each element's text takes up. The text's client rects
+// are taken top to bottom; a rect starts a new line when its top is more
+// than half its own height below the current line's top. (Grouping by
+// vertical overlap would miss a wrap in tightly set text, where the glyph
+// boxes of two lines overlap.)
+export async function lineBoxes(locator: Locator): Promise<number[]> {
+  return locator.evaluateAll((elements) =>
+    elements.map((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).sort((a, b) => a.top - b.top)
+      let lines = 0
+      let lineTop = -Infinity
+      for (const rect of rects) {
+        if (rect.top - lineTop > rect.height / 2) {
+          lines++
+          lineTop = rect.top
+        }
+      }
+      return lines
+    }),
+  )
 }

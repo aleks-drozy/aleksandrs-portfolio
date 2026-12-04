@@ -1,23 +1,20 @@
 import '@testing-library/jest-dom'
 
-// jsdom ships neither matchMedia nor IntersectionObserver; framer-motion's
-// useReducedMotion and useInView require both. Tests can override matchMedia
-// to simulate prefers-reduced-motion.
-export function mockMatchMedia(matchingQueries: string[] = []) {
-  window.matchMedia = (query: string): MediaQueryList =>
-    ({
-      matches: matchingQueries.includes(query),
-      media: query,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    }) as MediaQueryList
-}
-
-mockMatchMedia()
+// jsdom ships neither matchMedia nor IntersectionObserver, and components
+// that read them (framer-motion, the figure scenes) need both. This stub
+// matches no media query, so every component renders as it would with no
+// preference set.
+window.matchMedia = (query: string): MediaQueryList =>
+  ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }) as MediaQueryList
 
 class IntersectionObserverStub {
   observe() {}

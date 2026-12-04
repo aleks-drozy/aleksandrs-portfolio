@@ -1,7 +1,7 @@
 // Closed-form Black-Scholes call pricer, kept dependency-free so the same
 // function drives both the WebGL surface and the reduced-motion/no-WebGL SVG
 // fallback. Formula matches the closed-form pricer in
-// https://github.com/aleks-drozy/options-pricing-engine — see
+// https://github.com/aleks-drozy/options-pricing-engine; see
 // `black_scholes.py` in that repo for the reference implementation this
 // mirrors.
 
@@ -18,7 +18,7 @@ export const SPOT_RANGE: [number, number] = [70, 130]
 export const DAYS_RANGE: [number, number] = [9, 90]
 
 // Abramowitz & Stegun 7.1.26 rational approximation of erf, accurate to
-// ~1.5e-7 — more than enough precision for a visual surface.
+// ~1.5e-7, more than enough precision for a visual surface.
 function erf(x: number): number {
   const sign = x < 0 ? -1 : 1
   const ax = Math.abs(x)

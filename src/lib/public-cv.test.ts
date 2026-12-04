@@ -5,9 +5,9 @@ import { createElement } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
-import nextConfig from '../../next.config'
-import { SiteNav } from '@/components/SiteNav'
-import { site } from './data'
+import { nextConfig } from '../../next.config'
+import { SiteHeader } from '@/components/SiteHeader'
+import { OPEN_TO, site } from './data'
 
 // WP-01: what a visitor reads in public/cv.pdf (H-01 and H-02 for the CV
 // text). scripts/public-cv-text.mjs reads the PDF in its own Node process, so
@@ -133,6 +133,33 @@ describe('public/cv.pdf', () => {
     expect(JAVA_AND_CLAUDE_CODE.test(text), 'the Java and Claude Code sentence is missing or changed').toBe(true)
   })
 
+  // The round-3 board: the CV and the site name the same role types. The
+  // site's status line is "Dublin · " and this sentence; the CV says it word
+  // for word.
+  it('names the role types in the words of the site’s status line', () => {
+    expect(site.status.endsWith(OPEN_TO), 'the site status line no longer ends with OPEN_TO').toBe(true)
+    expect(text.includes(`${OPEN_TO}.`), 'the CV role sentence does not match the site status line').toBe(true)
+  })
+
+  // Alex, 2026-12-02: Claude Code writes the code of every project, Java ones
+  // included, so the CV never sets his Java apart from it.
+  it('says Claude Code writes all the code, and never "in other languages"', () => {
+    expect(text.includes('Claude Code writes all the code'), 'the How I build sentence is missing or changed').toBe(true)
+    expect(/in other languages|outside Java|elsewhere I/i.test(text), 'the CV implies hand-written Java projects').toBe(false)
+  })
+
+  it('says the DLT Capital PineScript and workflows were built with AI-assisted development, as cv.md does', () => {
+    expect(text.includes('building it in PineScript on TradingView with AI-assisted development'), 'the PineScript bullet is missing or changed').toBe(true)
+    expect(text.includes('also with AI-assisted development'), 'the workflows bullet is missing or changed').toBe(true)
+  })
+
+  // The round-3 recruiter review: yfinance #2936 changes only a docstring and
+  // holidays #3748 is a translation, so "bug and feature" overclaims.
+  it('counts six merged contributions, without calling them bug and feature fixes', () => {
+    expect(text.includes('Six merged contributions'), '"Six merged contributions" is missing').toBe(true)
+    expect(/bug and feature/i.test(text), 'the CV says "bug and feature"').toBe(false)
+  })
+
   it.each([
     ['from scratch', /from scratch/i],
     ['solo', /\bsolo\b/i],
@@ -199,18 +226,18 @@ describe('the CV download', () => {
       .map((file) => path.join(src, file))
     const links = files.flatMap(cvLinksIn)
     const where = links.map((link) => link.where.split(':')[0].replaceAll('\\', '/'))
-    expect(where).toContain('src/components/SiteNav.tsx')
+    expect(where).toContain('src/components/SiteHeader.tsx')
     expect(where).toContain('src/app/page.tsx')
     for (const link of links) {
       expect(link.download, `${link.where} has no download={site.cvFileName}`).toBe('{site.cvFileName}')
     }
   })
 
-  it('the header gives both of its CV links the file name', () => {
-    const { container } = render(createElement(SiteNav))
-    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+  it('the header gives its CV button the file name, with the menu open or closed', () => {
+    const { container } = render(createElement(SiteHeader))
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     const links = [...container.querySelectorAll(`a[href="${site.cvUrl}"]`)]
-    expect(links).toHaveLength(2)
+    expect(links).toHaveLength(1)
     for (const link of links) {
       expect(link.getAttribute('download')).toBe(CV_FILE_NAME)
       expect(link.hasAttribute('target'), 'a download link opens no new tab').toBe(false)

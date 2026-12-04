@@ -1,4 +1,5 @@
 import { BS_PARAMS, buildSurfaceGrid, nearestSpotIndex } from '@/lib/black-scholes'
+import { KeepHyphenated } from '@/components/KeepHyphenated'
 
 const RES_X = 24
 const RES_Y = 24
@@ -32,9 +33,11 @@ export function OptionSurfaceHeatmap() {
 
   return (
     <figure className="m-0 border border-hair bg-surface p-5 shadow-[0_18px_40px_-28px_rgba(18,21,28,0.35)]">
-      <figcaption className="mb-3 flex items-baseline justify-between font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-3">
+      {/* The two parts wrap onto their own lines on a narrow screen instead
+          of running into each other (the round-3 accessibility review). */}
+      <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-3">
         <span>
-          Fig. 02a live model – <span className="text-ink">Black-Scholes price surface</span>
+          Fig. 02a live model · <span className="text-ink"><KeepHyphenated text="Black-Scholes price surface" /></span>
         </span>
         <span>Static · reduced motion</span>
       </figcaption>
@@ -74,13 +77,14 @@ export function OptionSurfaceHeatmap() {
             strokeDasharray="5 4"
           />
         </svg>
+      </div>
 
-        <span className="pointer-events-none absolute bottom-1.5 left-0 font-mono text-[10px] text-ink-3">
-          Spot ${BS_PARAMS.strike - 30}
-        </span>
-        <span className="pointer-events-none absolute bottom-1.5 right-0 font-mono text-[10px] text-ink-3">
-          Spot ${BS_PARAMS.strike + 30}
-        </span>
+      {/* The axis ends sit below the heatmap at every width, on the plain
+          surface: drawn over the darkest cells they fell to 1.03:1 (the
+          round-3 accessibility review). */}
+      <div className="mt-1.5 flex justify-between font-mono text-[10px] text-ink-3">
+        <span>Spot ${BS_PARAMS.strike - 30}</span>
+        <span>Spot ${BS_PARAMS.strike + 30}</span>
       </div>
 
       <div className="mt-3.5 flex flex-wrap gap-6 border-t border-hair pt-3.5 font-mono text-[11px] text-ink-3">

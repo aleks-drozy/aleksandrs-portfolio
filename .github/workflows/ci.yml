@@ -92,3 +92,37 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  # The release gate (README, "The release gate"): on a pull request to
+  # master, the release build and the README label check. It stays red while
+  # a claims ledger row is pending, the exhibit order is not settled, or an
+  # AI-agent-built repo's README lacks its role line. Do not merge into
+  # master while it is red. Vercel's production build runs the same
+  # release check (VERCEL_ENV=production), so a merge made anyway fails to
+  # deploy and the live site stays up.
+  release-gate:
+    if: ${{ github.event_name == 'pull_request' && github.base_ref == 'master' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Release build (RELEASE=1)
+        run: npm run build
+        env:
+          RELEASE: '1'
+
+      # Runs even when the build fails, so one run lists every open gate.
+      - name: README labels on the AI-agent-built repos
+        if: ${{ !cancelled() }}
+        run: node scripts/check-readme-labels.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -9,7 +9,7 @@
 //
 // Usage (the server must already be running):
 //   node scripts/lighthouse.mjs [--base http://localhost:3000] [--runs 5]
-//     [--pages /,/projects/options-pricing-engine] [--presets mobile,desktop]
+//     [--pages /,/archive,/projects/options-pricing-engine] [--presets mobile,desktop]
 //     [--label head] [--out lighthouse-reports/head] [--summary <file>]
 //
 // Raw JSON reports go to --out (git ignored; attach them to the pull request).
@@ -28,8 +28,8 @@ const { values: args } = parseArgs({
   options: {
     base: { type: 'string', default: 'http://localhost:3000' },
     runs: { type: 'string', default: '5' },
-    // `/archive` joins the default pages once WP-07 has built it.
-    pages: { type: 'string', default: '/,/projects/options-pricing-engine' },
+    // The pages of plan section 5.3. `/archive` joined in WP-07, which built it.
+    pages: { type: 'string', default: '/,/archive,/projects/options-pricing-engine' },
     presets: { type: 'string', default: 'mobile,desktop' },
     label: { type: 'string', default: 'local' },
     out: { type: 'string' },

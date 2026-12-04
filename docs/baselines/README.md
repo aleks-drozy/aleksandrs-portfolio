@@ -43,7 +43,9 @@ to another origin, so Lighthouse does not flag that it names the homepage.
 The canonical URLs are checked by their own tests (S-01), not by these
 scores. Compare local numbers only with local numbers.
 
-`/archive` joins the measured pages once WP-07 has built it.
+`/archive` did not exist at this commit or at `2ebaa66`, so neither
+baseline has a row for it. It is a measured page from WP-07 on, which
+built it (it is in the script's default pages).
 
 ## 2ebaa66 (after the WP-03 framework upgrade), measured 2026-12-02
 
