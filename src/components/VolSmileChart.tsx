@@ -106,7 +106,9 @@ export function VolSmileChart() {
             strokeWidth={1.25}
             strokeDasharray="4 4"
           />
-          <text x={W - PX} y={yFor(FLAT_VOL_REFERENCE) - 5} textAnchor="end" className="font-mono" fontSize={9} fill="var(--color-ink-3)">
+          {/* ink-2, not ink-3: at 375 on Linux a smile curve runs behind this
+              label, and ink-3 measured 4.44:1 there in CI. */}
+          <text x={W - PX} y={yFor(FLAT_VOL_REFERENCE) - 5} textAnchor="end" className="font-mono" fontSize={9} fill="var(--color-ink-2)">
             flat vol 15%
           </text>
 
